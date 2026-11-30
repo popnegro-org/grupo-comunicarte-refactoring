@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { createMediaKitPdf, createMediaKitPpt } from '../../src/lib/adminMediaKitExport.ts';
 
 // Avoid recording browser state, form values or traces in deployment artifacts.
 // The suite keeps its explicit non-sensitive screenshots via page.screenshot().
@@ -443,10 +444,32 @@ test.describe('Media Kit exports · R2 Preview isolated', () => {
     const kitId = 'KIT-QA-EXPORT-C4A280BC3D34';
     let kitSaved = false;
     let requestId: string | null = null;
-    const pdfBytes = Buffer.from('%PDF-1.4\\n% Grupo Comunicarte QA export\\n1 0 obj <<>> endobj\\ntrailer <<>>\\n%%EOF', 'ascii');
-    // The storage smoke validates ZIP signature and round-trip bytes. Real PPTX generation
-    // is covered by the dedicated export unit tests and browser workflow tests.
-    const pptxBytes = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0x00, 0x00]);
+    const exportLead = {
+      name: 'QA Export Recovery',
+      email: 'qa-export-recovery@example.invalid',
+      company: 'QA',
+      phone: '',
+      proposalPeriod: '7 días',
+      proposalAmount: 'ARS 10.000',
+    };
+    const exportSupport = [{
+      canonical_id: support.canonical_id,
+      name: support.name,
+      ciudad: support.ciudad || 'Mendoza',
+      tipo_soporte: support.tipo_soporte || 'tradicional',
+      address: support.address || 'Mendoza',
+      // Node-based deployment tests do not fetch remote media; the generator
+      // uses its normal no-image fallback and still creates complete documents.
+      imageUrl: 'https://example.invalid/qa-support.webp',
+    }];
+    const [pdfBlob, pptxBlob] = await Promise.all([
+      createMediaKitPdf(exportLead, exportSupport, kitId),
+      createMediaKitPpt(exportLead, exportSupport, kitId),
+    ]);
+    const pdfBytes = Buffer.from(await pdfBlob.arrayBuffer());
+    const pptxBytes = Buffer.from(await pptxBlob.arrayBuffer());
+    expect(pdfBytes.length).toBeGreaterThan(1000);
+    expect(pptxBytes.length).toBeGreaterThan(1000);
 
     try {
       const requestResponse = await page.request.post('/api/mediakit/request', {
