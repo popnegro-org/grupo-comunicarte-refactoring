@@ -13,9 +13,117 @@ export const ALLOWED_MEDIA_MIME_TYPES = new Set([
   'video/mp4', 'video/webm', 'video/quicktime',
 ]);
 
+function isValidPdfPayload(body: Buffer): boolean {
+  if (body.length < 512 || body.subarray(0, 5).toString('ascii') !== '%PDF-') return false;
+
+  const source = body.toString('latin1');
+  const eof = /%%EOF\s*$/.exec(source);
+  if (!eof) return false;
+
+  const beforeEof = source.slice(0, eof.index);
+  const startXref = /startxref\s+(\d+)\s*$/.exec(beforeEof);
+  if (!startXref) return false;
+
+  const xrefOffset = Number(startXref[1]);
+  if (!Number.isSafeInteger(xrefOffset) || xrefOffset < 0 || xrefOffset >= body.length) return false;
+  if (!source.startsWith('xref', xrefOffset)) return false;
+
+  return /\/Type\s*\/Catalog\b/.test(source)
+    && /\/Type\s*\/Pages\b/.test(source)
+    && /trailer\s*<</.test(beforeEof);
+}
+
+function isValidPptxPayload(body: Buffer): boolean {
+  const minimumZipLength = 22;
+  if (body.length < minimumZipLength || body.readUInt32LE(0) !== 0x04034b50) return false;
+
+  // EOCD may be followed by a ZIP comment of up to 65,535 bytes.
+  const searchStart = Math.max(0, body.length - minimumZipLength - 0xffff);
+  let eocdOffset = -1;
+  for (let offset = body.length - minimumZipLength; offset >= searchStart; offset -= 1) {
+    if (body.readUInt32LE(offset) === 0x06054b50) {
+      eocdOffset = offset;
+      break;
+    }
+  }
+  if (eocdOffset < 0) return false;
+
+  const diskNumber = body.readUInt16LE(eocdOffset + 4);
+  const centralDirectoryDisk = body.readUInt16LE(eocdOffset + 6);
+  const entriesOnDisk = body.readUInt16LE(eocdOffset + 8);
+  const totalEntries = body.readUInt16LE(eocdOffset + 10);
+  const centralDirectorySize = body.readUInt32LE(eocdOffset + 12);
+  const centralDirectoryOffset = body.readUInt32LE(eocdOffset + 16);
+  const commentLength = body.readUInt16LE(eocdOffset + 20);
+
+  // ZIP64 and multi-disk archives are deliberately unsupported by this upload path.
+  if (
+    diskNumber !== 0 ||
+    centralDirectoryDisk !== 0 ||
+    entriesOnDisk !== totalEntries ||
+    totalEntries === 0 ||
+    totalEntries === 0xffff ||
+    totalEntries > 10_000 ||
+    centralDirectorySize === 0xffffffff ||
+    centralDirectoryOffset === 0xffffffff ||
+    eocdOffset + minimumZipLength + commentLength !== body.length ||
+    centralDirectoryOffset + centralDirectorySize > eocdOffset
+  ) return false;
+
+  const entries = new Set<string>();
+  let cursor = centralDirectoryOffset;
+
+  for (let index = 0; index < totalEntries; index += 1) {
+    if (cursor + 46 > eocdOffset || body.readUInt32LE(cursor) !== 0x02014b50) return false;
+
+    const flags = body.readUInt16LE(cursor + 8);
+    const compressionMethod = body.readUInt16LE(cursor + 10);
+    const compressedSize = body.readUInt32LE(cursor + 20);
+    const nameLength = body.readUInt16LE(cursor + 28);
+    const extraLength = body.readUInt16LE(cursor + 30);
+    const entryCommentLength = body.readUInt16LE(cursor + 32);
+    const localHeaderOffset = body.readUInt32LE(cursor + 42);
+    const entryEnd = cursor + 46 + nameLength + extraLength + entryCommentLength;
+
+    if (
+      (flags & 0x0001) !== 0 ||
+      (compressionMethod !== 0 && compressionMethod !== 8) ||
+      nameLength === 0 ||
+      entryEnd > eocdOffset ||
+      localHeaderOffset + 30 > centralDirectoryOffset
+    ) return false;
+
+    const name = body.subarray(cursor + 46, cursor + 46 + nameLength).toString('utf8');
+    if (body.readUInt32LE(localHeaderOffset) !== 0x04034b50) return false;
+
+    const localNameLength = body.readUInt16LE(localHeaderOffset + 26);
+    const localExtraLength = body.readUInt16LE(localHeaderOffset + 28);
+    const localNameStart = localHeaderOffset + 30;
+    const dataOffset = localNameStart + localNameLength + localExtraLength;
+    const localName = body.subarray(localNameStart, localNameStart + localNameLength).toString('utf8');
+
+    if (
+      localName !== name ||
+      dataOffset + compressedSize > centralDirectoryOffset
+    ) return false;
+
+    entries.add(name);
+    cursor = entryEnd;
+  }
+
+  if (cursor !== centralDirectoryOffset + centralDirectorySize) return false;
+
+  const hasSlide = [...entries].some((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name));
+  return entries.has('[Content_Types].xml')
+    && entries.has('_rels/.rels')
+    && entries.has('ppt/presentation.xml')
+    && entries.has('ppt/_rels/presentation.xml.rels')
+    && hasSlide;
+}
+
 export function isValidMediaKitExportPayload(format: 'pdf' | 'pptx', body: Buffer): boolean {
-  if (format === 'pdf') return body.subarray(0, 5).toString('ascii') === '%PDF-';
-  return body.length >= 4 && body[0] === 0x50 && body[1] === 0x4b && body[2] === 0x03 && body[3] === 0x04;
+  if (!Buffer.isBuffer(body) || body.length === 0) return false;
+  return format === 'pdf' ? isValidPdfPayload(body) : isValidPptxPayload(body);
 }
 
 const EXTENSIONS: Record<string, string> = {
