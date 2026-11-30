@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createMediaKitPdf, createMediaKitPpt } from '../../src/lib/adminMediaKitExport.ts';
 import {
   ALLOWED_DOCUMENT_MIME_TYPES,
   ALLOWED_MEDIA_MIME_TYPES,
@@ -25,9 +26,36 @@ test('document MIME types are allowed only by the dedicated Media Kit export pat
   assert.equal(MAX_DOCUMENT_UPLOAD_BYTES, 4 * 1024 * 1024);
 });
 
-test('PDF and PPTX uploads require their matching file signatures', () => {
-  assert.equal(isValidMediaKitExportPayload('pdf', Buffer.from('%PDF-1.4\\n')), true);
-  assert.equal(isValidMediaKitExportPayload('pdf', Buffer.from('PK\\x03\\x04')), false);
-  assert.equal(isValidMediaKitExportPayload('pptx', Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00])), true);
-  assert.equal(isValidMediaKitExportPayload('pptx', Buffer.from('%PDF-1.4')), false);
+test('Media Kit upload rejects signature-only placeholder documents', () => {
+  const placeholderPdf = Buffer.from('%PDF-1.4\n% placeholder');
+  const placeholderPptx = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0x00, 0x00]);
+
+  assert.equal(isValidMediaKitExportPayload('pdf', placeholderPdf), false);
+  assert.equal(isValidMediaKitExportPayload('pptx', placeholderPptx), false);
+  assert.equal(isValidMediaKitExportPayload('pdf', placeholderPptx), false);
+  assert.equal(isValidMediaKitExportPayload('pptx', placeholderPdf), false);
+});
+
+test('Media Kit upload accepts structurally complete files from the canonical export generators', async () => {
+  const lead = {
+    name: 'Cliente de prueba',
+    email: 'qa@example.test',
+    company: 'Marca de prueba',
+    phone: '2610000000',
+    proposalPeriod: '4 semanas',
+    proposalAmount: 'ARS 1.200.000',
+  };
+  const supports = [
+    { canonical_id: 'qa-1', name: 'Cartel Centro', ciudad: 'Mendoza', tipo_soporte: 'Cartel tradicional' },
+  ];
+
+  const pdfBlob = await createMediaKitPdf(lead, supports, 'QA-STORAGE');
+  const pptxBlob = await createMediaKitPpt(lead, supports, 'QA-STORAGE');
+  const pdf = Buffer.from(await pdfBlob.arrayBuffer());
+  const pptx = Buffer.from(await pptxBlob.arrayBuffer());
+
+  assert.ok(pdf.length > 1000);
+  assert.ok(pptx.length > 1000);
+  assert.equal(isValidMediaKitExportPayload('pdf', pdf), true);
+  assert.equal(isValidMediaKitExportPayload('pptx', pptx), true);
 });
