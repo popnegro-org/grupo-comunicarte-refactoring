@@ -30,18 +30,15 @@ import { db, pool, isDatabaseConfigured } from '../db/index.ts';
 import { and, count, eq, isNotNull } from 'drizzle-orm';
 
 const ADMIN_USER = process.env.ADMIN_USER;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH;
 const ADMIN_SECRET = process.env.JWT_SECRET || process.env.ADMIN_SECRET;
 const MAX_FEATURED_SUPPORTS = 9;
 
 const adminUser = ADMIN_USER ?? '';
-const adminPassword = ADMIN_PASSWORD;
 const adminPasswordHash = ADMIN_PASSWORD_HASH;
 const adminSecret = ADMIN_SECRET ?? '';
 export const isAdminAuthConfigured = hasAdminAuthConfiguration({
   ADMIN_USER,
-  ADMIN_PASSWORD,
   ADMIN_PASSWORD_HASH,
   JWT_SECRET: process.env.JWT_SECRET,
   ADMIN_SECRET: process.env.ADMIN_SECRET,
@@ -75,7 +72,7 @@ export function authenticateAdmin(username: string, password: string): { success
   }
   const user = String(username ?? '').trim();
   const pass = String(password ?? '');
-  if (user === adminUser && verifyAdminPassword(pass, adminPassword, adminPasswordHash)) {
+  if (user === adminUser && verifyAdminPassword(pass, adminPasswordHash)) {
     const expiresAt = Date.now() + 8 * 3600 * 1000;
     const payload = `${user}:${expiresAt}`;
     const signature = crypto.createHmac('sha256', adminSecret).update(payload).digest('hex');
