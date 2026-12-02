@@ -274,13 +274,40 @@ test('public support DTO strips pricing and ownership while admin DTO preserves 
     characteristics: '',
     mapa_url: '',
     pricing: { exhibition_price: 123456, installation_price: 654321 },
+    media: [{
+      id: 1,
+      media_type: 'image',
+      url: '/api/media/1',
+      metadata: {
+        storage_key: 'soporte/qa-tenant-dto/private.webp',
+        storage_bucket: 'private-bucket',
+        original_filename: 'cartel.webp',
+        nested: { object_key: 'private/object', caption: 'Vista frontal' },
+      },
+    }],
+    technical: {
+      metadata: {
+        tenant_id: 'tenant-ba',
+        pricing: { monthly_price: 999999 },
+        monthly_impacts: 120000,
+      },
+    },
   } as import('../../src/types').InventoryItem;
-  const publicItem = sanitizePublicSupport(item);
+  const publicItem = sanitizePublicSupport(item) as any;
   assert.equal('tenant_id' in publicItem, false);
   assert.equal('tenant_ownership_evidence' in publicItem, false);
   assert.equal('pricing' in publicItem, false);
+  assert.equal('storage_key' in publicItem.media[0].metadata, false);
+  assert.equal('storage_bucket' in publicItem.media[0].metadata, false);
+  assert.equal('object_key' in publicItem.media[0].metadata.nested, false);
+  assert.equal(publicItem.media[0].metadata.original_filename, 'cartel.webp');
+  assert.equal(publicItem.media[0].metadata.nested.caption, 'Vista frontal');
+  assert.equal('tenant_id' in publicItem.technical.metadata, false);
+  assert.equal('pricing' in publicItem.technical.metadata, false);
+  assert.equal(publicItem.technical.metadata.monthly_impacts, 120000);
   const adminItem = sanitizePublicSupport(item, true) as any;
   assert.equal(adminItem.tenant_id, 'tenant-ba');
   assert.equal(adminItem.tenant_ownership_evidence, 'PDF privado · posición 01');
   assert.equal('pricing' in adminItem, false);
+  assert.equal('storage_key' in adminItem.media[0].metadata, false);
 });
