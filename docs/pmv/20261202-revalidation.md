@@ -95,3 +95,26 @@ En Neon Preview hay 10 Media Kits: 5 `draft`, 5 `ready`; ninguno tiene `pdf_url`
 6. **HUMAN GATE:** aprobación explícita para merge a `main` y promoción a Production.
 
 No se modificaron secretos, variables, deployments, roles, grants, datos, ownership ni objetos R2. No se ejecutó DDL/DML. El release continúa **NO-GO**.
+
+
+## 9. CI posterior al registro y auditoría R2 — 02/12/2026
+
+- CI run `46885469220`: SUCCESS.
+- CI Candidate run `46885469318`: validate (audit de dependencias, typecheck, unit tests y build) SUCCESS; Authenticated Preview Smoke · Render Preview FAIL: 8/9 tests pasaron; el login administrativo falla porque el servicio Render Preview no tiene configurados `ADMIN_PASSWORD_HASH` scrypt y `ADMIN_SECRET`. El código falla de forma cerrada y explica la configuración requerida.
+- Los jobs dependientes Preview Deployment E2E y Vercel Preview E2E fueron SKIPPED al fallar el smoke de Render Preview.
+- QA Deployment E2E · Neon QA seguía RUNNING en el último sondeo.
+- Visual QA seguía en el paso de bootstrap de baseline; no se adjudica PASS hasta el resultado final.
+- Vercel Preview deployment `dpl_5KQmTXQSBS5sGfAfrorktqAJA7Yp`: READY, commit exacto `19f9b4dfc592c5f463badc5e3634c4dcf7f15c64`. HTTP health 200, Neon Preview conectado, 28 soportes públicos activos/disponibles, sin `storage_key` en metadata pública; admin anónimo 401.
+
+### Cloudflare R2 — solo lectura
+La cuenta conectada tiene tres buckets, todos Standard en ubicación ENAM:
+- `gc-mediakit-preview`
+- `gc-mediakit-qa`
+- `gc-storage`
+
+Las consultas de objetos de los buckets `gc-mediakit-preview` y `gc-mediakit-qa` devolvieron arrays vacíos. No se realizaron escrituras ni eliminaciones.
+
+No existe `R2_EXPORTS_BUCKET_NAME` en ningún target Vercel. El código candidato exige esta variable explícita y no usa el bucket compartido como fallback para exportaciones Media Kit. Hay buckets Preview y QA creados, pero falta su vinculación explícita por entorno. No se creó un bucket Production ni se modificaron variables.
+
+### Gate operativo
+Para continuar con el E2E autenticado se requiere configurar directamente en Render Preview `ADMIN_PASSWORD_HASH` (formato scrypt) y `ADMIN_SECRET`, y sincronizar las credenciales QA mediante el canal seguro de operación. No solicitar ni recibir secretos en el chat. La separación/rotación de secretos compartidos en Vercel y la retirada de `ADMIN_PASSWORD` legado requieren aprobación operativa. No se modificaron variables ni secretos.
