@@ -118,3 +118,37 @@ No existe `R2_EXPORTS_BUCKET_NAME` en ningún target Vercel. El código candidat
 
 ### Gate operativo
 Para continuar con el E2E autenticado se requiere configurar directamente en Render Preview `ADMIN_PASSWORD_HASH` (formato scrypt) y `ADMIN_SECRET`, y sincronizar las credenciales QA mediante el canal seguro de operación. No solicitar ni recibir secretos en el chat. La separación/rotación de secretos compartidos en Vercel y la retirada de `ADMIN_PASSWORD` legado requieren aprobación operativa. No se modificaron variables ni secretos.
+
+## 10. Resultado final de workflows — HEAD `c9287bcb44e32180c78f42ca5bc32a5df38c59a8`
+
+Sondeo final de los workflows asociados al HEAD auditado:
+
+| Workflow/job | Run / Job | Resultado | Evidencia |
+|---|---:|---|---|
+| CI | `46886117967` | SUCCESS | lint, typecheck, tests, build y auditoría |
+| CI Candidate · validate | `46886117838` / `143477629320` | SUCCESS | dependency audit, typecheck, unit tests y build |
+| Visual QA | `46886117705` / `143477667309` | SUCCESS | 150 tests passed, 2 skipped; no cambios a snapshots existentes |
+| Authenticated Preview Smoke · Render Preview | `143477993476` | FAILURE | 8/9 tests pasan; el login falla porque el runtime Render no tiene `ADMIN_PASSWORD_HASH` scrypt y `ADMIN_SECRET`. Las credenciales E2E del repositorio sí están presentes, pero no configuran la autenticación del servidor |
+| QA Deployment E2E · Neon QA | `143477993362` | FAILURE | 8 tests pasan y 4 fallan; los fallos dependen del login administrativo en Render QA, con timeout esperando `/dashboard` |
+| Preview Deployment E2E · Neon Preview | — | SKIPPED | dependía del smoke autenticado Render Preview |
+| Vercel Preview E2E · Neon Preview | — | SKIPPED | dependía de Preview Deployment E2E |
+
+### Interpretación de Visual QA
+
+El workflow completó dos ejecuciones Playwright de 152 casos: 150 passed y 2 skipped en cada ejecución. También verificó que los snapshots ya versionados no se modificaron. Sin embargo, el propio workflow identifica esta ejecución como **baseline bootstrap**: generó únicamente snapshots faltantes. Por tanto, el resultado es PASS del workflow y de las pruebas, pero todavía no acredita comparación de regresión contra una baseline visual aprobada.
+
+### Deployment Vercel Preview
+
+- Deployment: `dpl_9LzQ89kvHWsYb3LZ33JhU4T95PDA`.
+- Estado: READY.
+- Commit: `c9287bcb44e32180c78f42ca5bc32a5df38c59a8`.
+- URL: https://grupo-comunicarte-refactoring-d6k9fp32c-popnegros-projects.vercel.app
+- `GET /api/health`: HTTP 200, DB connected, Neon Preview branch `br-muddy-cell-au64infb`, commit esperado.
+- `GET /api/supports`: HTTP 200, 28 soportes activos y disponibles; metadata pública sin `storage_key`.
+- `GET /api/admin/supports` sin token: HTTP 401.
+
+### Estado de PR y decisión
+
+PR #90 permanece OPEN, base `main`, head `pmv-validation-candidate`, sin merge. En la última lectura GitHub informa 729 commits, 181 archivos cambiados y HEAD `c9287bcb44e32180c78f42ca5bc32a5df38c59a8`. El tamaño y antigüedad del delta requieren revisión de alcance antes de cualquier merge.
+
+**NO-GO se mantiene.** No hay corrección de código segura que pueda suplir los secretos operativos ausentes. Se requiere provisionar de forma segura `ADMIN_PASSWORD_HASH` y `ADMIN_SECRET` en Render Preview y en el entorno QA correspondiente, y asegurar que el usuario/contraseña E2E coincidan con el hash del entorno. No compartir secretos en chat. No se cambió ninguna configuración ni se promovió el candidato.
