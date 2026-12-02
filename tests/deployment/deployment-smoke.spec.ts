@@ -161,9 +161,11 @@ test.describe('Preview deployment · PMV smoke', () => {
         const message = (await alert.innerText()).toLowerCase();
         await passwordInput.fill('');
         throw new Error(
-          message.includes('credenciales inválidas') || message.includes('credenciales invalidas')
-            ? 'El backend rechazó las credenciales QA configuradas. Verificar que coincidan con ADMIN_USER y ADMIN_PASSWORD del entorno Preview.'
-            : 'El inicio de sesión fue rechazado. Revisar el estado de autenticación sin registrar credenciales.',
+          message.includes('no está configurado') || message.includes('no esta configurado')
+            ? 'La autenticación administrativa está deshabilitada: configurar ADMIN_USER, ADMIN_PASSWORD_HASH scrypt y ADMIN_SECRET en Render Preview. E2E_ADMIN_USER/PASSWORD solo aportan las credenciales de prueba.'
+            : message.includes('credenciales inválidas') || message.includes('credenciales invalidas')
+              ? 'El backend rechazó las credenciales QA configuradas. Verificar que E2E_ADMIN_USER/PASSWORD correspondan al usuario y a la contraseña del hash ADMIN_PASSWORD_HASH de Render Preview.'
+              : 'El inicio de sesión fue rechazado. Revisar el estado de autenticación sin registrar credenciales.',
         );
       }
 
