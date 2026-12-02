@@ -255,10 +255,9 @@ export function getStorageAdapter(): StorageAdapter {
 
 /** Media Kit documents are written to an environment-isolated bucket. */
 export function getMediaKitExportStorageAdapter(): StorageAdapter {
-  const bucketEnvName = process.env.R2_EXPORTS_BUCKET_NAME?.trim()
-    ? 'R2_EXPORTS_BUCKET_NAME'
-    : 'R2_BUCKET_NAME';
-  return mediaKitExportAdapter ??= new CloudflareR2StorageAdapter(bucketEnvName, bucketEnvName);
+  // Never fall back to the shared catalogue bucket: exports require an explicit
+  // environment-scoped bucket and fail closed until it is provisioned.
+  return mediaKitExportAdapter ??= new CloudflareR2StorageAdapter('R2_EXPORTS_BUCKET_NAME', 'R2_EXPORTS_BUCKET_NAME');
 }
 
 export function createMediaKitAssetKey(kitId: string, format: 'pdf' | 'pptx'): string {
