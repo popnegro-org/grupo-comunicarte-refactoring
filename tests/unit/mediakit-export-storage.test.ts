@@ -6,6 +6,7 @@ import {
   ALLOWED_MEDIA_MIME_TYPES,
   MAX_DOCUMENT_UPLOAD_BYTES,
   createMediaKitAssetKey,
+  getMediaKitExportStorageAdapter,
   isValidMediaKitExportPayload,
 } from '../../src/server/r2StorageAdapter.ts';
 
@@ -58,4 +59,22 @@ test('Media Kit upload accepts structurally complete files from the canonical ex
   assert.ok(pptx.length > 1000);
   assert.equal(isValidMediaKitExportPayload('pdf', pdf), true);
   assert.equal(isValidMediaKitExportPayload('pptx', pptx), true);
+});
+
+test('Media Kit exports fail closed without a dedicated export bucket', () => {
+  const keys = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET_NAME', 'R2_EXPORTS_BUCKET_NAME'] as const;
+  const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+  try {
+    process.env.R2_ACCOUNT_ID = 'test-account';
+    process.env.R2_ACCESS_KEY_ID = 'test-access-key';
+    process.env.R2_SECRET_ACCESS_KEY = 'test-secret-key';
+    process.env.R2_BUCKET_NAME = 'shared-catalogue-bucket';
+    delete process.env.R2_EXPORTS_BUCKET_NAME;
+    assert.throws(() => getMediaKitExportStorageAdapter(), /R2_EXPORTS_BUCKET_NAME/);
+  } finally {
+    for (const key of keys) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key]!;
+    }
+  }
 });
