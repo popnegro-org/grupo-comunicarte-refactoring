@@ -37,7 +37,7 @@ test.describe('Inicio · navegación principal', () => {
 
       const heading = page.getByRole('heading', {
         level: 1,
-        name: 'Tu marca, en los lugares que todos ven.',
+        name: 'Publicidad exterior en Mendoza y Buenos Aires.',
       });
       const hero = page.locator('section').filter({ has: heading });
       const cta = hero.getByRole('link', { name: 'Explorar inventario' });
@@ -80,7 +80,7 @@ test.describe('Inicio · navegación principal', () => {
   test('el CTA principal navega al inventario', async ({ page }) => {
     const heading = page.getByRole('heading', {
       level: 1,
-      name: 'Tu marca, en los lugares que todos ven.',
+      name: 'Publicidad exterior en Mendoza y Buenos Aires.',
     });
     const hero = page.locator('section').filter({ has: heading });
     await hero.getByRole('link', { name: 'Explorar inventario' }).click();
