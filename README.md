@@ -40,7 +40,7 @@ Los indicadores del dashboard se calculan sobre los registros persistidos en Neo
 DATABASE_URL=
 ```
 
-Las variables `ADMIN_USER`, `ADMIN_PASSWORD` (o `ADMIN_PASSWORD_HASH`) y `JWT_SECRET` (o `ADMIN_SECRET`) son necesarias únicamente para habilitar el acceso administrativo. Sin ellas, las rutas públicas pueden iniciar y el login administrativo permanece deshabilitado con HTTP 503.
+El acceso administrativo requiere `ADMIN_USER`, `ADMIN_PASSWORD_HASH` en formato scrypt y `ADMIN_SECRET` dedicado. `ADMIN_PASSWORD` en texto plano no es aceptado y `JWT_SECRET` no sustituye al secreto de sesión administrativa. Si falta cualquiera de las tres variables requeridas, las rutas públicas pueden iniciar y el login administrativo permanece deshabilitado con HTTP 503.
 
 Para multimedia, completar las variables R2 definidas por el adaptador del proyecto.
 
@@ -52,7 +52,7 @@ Para multimedia, completar las variables R2 definidas por el adaptador del proye
 - La limitación de frecuencia del formulario es best-effort por instancia serverless; no equivale a un rate limit distribuido.
 - `/coming-soon` permite validar la experiencia comercial en Preview. Los dominios canónicos mantienen esa experiencia; los hostnames de Preview/QA conservan el PMV funcional.
 
-El acceso administrativo requiere `ADMIN_USER`, una fuente de contraseña (`ADMIN_PASSWORD` o `ADMIN_PASSWORD_HASH`) y `JWT_SECRET` o `ADMIN_SECRET`. La API pública puede iniciar sin esas credenciales; el login administrativo responde HTTP 503 cuando el acceso no está configurado.
+
 
 **Importante:** `DATABASE_URL` es obligatoria para ejecutar el backend. Si Neon no está disponible, la aplicación falla de forma explícita en lugar de presentar datos estáticos como si fueran datos operativos.
 
