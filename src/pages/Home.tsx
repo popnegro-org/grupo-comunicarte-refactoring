@@ -38,13 +38,13 @@ export default function Home() {
         <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-3xl text-center text-white">
             <div className="mb-5 inline-flex items-center rounded-full border border-gray-200 bg-white px-2.5 py-1">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-800">Espacios Publicitarios Premium</span>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-800">OOH · DOOH · LED MÓVIL</span>
             </div>
             <h1 className="mx-auto mb-4 max-w-2xl text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl md:text-[3.5rem]">
-              Tu marca, en los lugares que todos ven.
+              Publicidad exterior en Mendoza y Buenos Aires.
             </h1>
             <p className="mx-auto max-w-lg text-base leading-7 text-white/90 md:text-lg md:leading-7">
-              Espacios publicitarios estratégicos en Mendoza y Buenos Aires.
+              Soportes tradicionales, pantallas LED y LED móvil. Consultá ubicaciones y disponibilidad.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link to="/inventario" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-gray-950 shadow-sm transition-colors hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
@@ -62,7 +62,7 @@ export default function Home() {
         <div className="absolute inset-x-0 bottom-0 z-10 border-t border-gray-200 bg-white">
           <div className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8">
             <h2 className="text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-700 sm:text-xs">
-              Vía pública que conecta marcas con audiencias
+              Inventario de publicidad exterior
             </h2>
           </div>
         </div>
@@ -93,7 +93,7 @@ export default function Home() {
                 <div className="absolute inset-0 bg-black/10" />
                 <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-800">
                   <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                  Cobertura nacional
+                  Mendoza y Buenos Aires
                 </div>
               </div>
 
@@ -106,15 +106,15 @@ export default function Home() {
                 </div>
                 <h2 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight text-gray-950 md:text-4xl">Elegí dónde querés estar</h2>
                 <p className="mt-3 max-w-xl text-base leading-7 text-gray-700 md:text-lg md:leading-7">
-                  Explorá nuestra cobertura y encontrá soportes estratégicos según la ciudad y el alcance de tu campaña.
+                  Consultá los soportes publicados en cada plaza y revisá su ubicación, formato y disponibilidad.
                 </p>
                 <div className="mt-7 grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                   <button onClick={() => navigate('/inventario?plaza=mendoza')} className="group flex items-center justify-between gap-4 rounded-xl border border-gray-200 px-4 py-3.5 text-left transition-colors hover:border-gray-900 hover:bg-gray-50">
-                    <span><span className="block text-base font-semibold text-gray-950">Mendoza</span><span className="mt-1 block text-xs leading-5 text-gray-700">{allItems.filter(item => item.ciudad === 'mendoza').length} soportes estratégicos</span></span>
+                    <span><span className="block text-base font-semibold text-gray-950">Mendoza</span><span className="mt-1 block text-xs leading-5 text-gray-700">{allItems.filter(item => item.ciudad === 'mendoza').length} soportes publicados</span></span>
                     <MoveRight className="h-4 w-4 shrink-0 text-gray-700 transition-transform group-hover:translate-x-1 group-hover:text-gray-950" aria-hidden="true" />
                   </button>
                   <button onClick={() => navigate('/inventario?plaza=buenos-aires')} className="group flex items-center justify-between gap-4 rounded-xl border border-gray-200 px-4 py-3.5 text-left transition-colors hover:border-gray-900 hover:bg-gray-50">
-                    <span><span className="block text-base font-semibold text-gray-950">Buenos Aires</span><span className="mt-1 block text-xs leading-5 text-gray-700">{allItems.filter(item => item.ciudad === 'buenos-aires').length} soportes estratégicos</span></span>
+                    <span><span className="block text-base font-semibold text-gray-950">Buenos Aires</span><span className="mt-1 block text-xs leading-5 text-gray-700">{allItems.filter(item => item.ciudad === 'buenos-aires').length} soportes publicados</span></span>
                     <MoveRight className="h-4 w-4 shrink-0 text-gray-700 transition-transform group-hover:translate-x-1 group-hover:text-gray-950" aria-hidden="true" />
                   </button>
                 </div>
