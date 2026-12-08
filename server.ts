@@ -231,7 +231,7 @@ export async function createApp() {
       });
     }
     try {
-      const allowed = await allowLoginAttempt(pool, clientIp(req), process.env.JWT_SECRET || process.env.ADMIN_SECRET || '');
+      const allowed = await allowLoginAttempt(pool, clientIp(req), process.env.ADMIN_SECRET || '');
       if (!allowed) {
         return res.status(429).json({
           status: 'error',
