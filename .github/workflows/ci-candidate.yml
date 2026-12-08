@@ -8,6 +8,7 @@ on:
       - pmv-validation-candidate
       - canonical-candidate
       - canonical-refinement
+      - uxui-evolution-candidate
 
 # Every candidate run validates its own immutable commit and never reuses a pinned Preview URL.
 concurrency:
@@ -511,3 +512,106 @@ jobs:
             playwright-report/
           retention-days: 14
 
+  uxui-vercel-preview-e2e:
+    name: UX/UI Vercel Preview E2E · Neon Preview
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.ref == 'uxui-evolution-candidate' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    needs: [validate]
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    timeout-minutes: 35
+    env:
+      PLAYWRIGHT_BASE_URL: https://grupo-comunicarte-refactoring-4mu0qj1x3-popnegros-projects.vercel.app
+      EXPECTED_DATABASE_BRANCH: br-lively-field-aul0b0ou
+      EXPECTED_DEPLOYMENT_COMMIT: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify isolated Vercel Preview runtime and archived support
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          const base = process.env.PLAYWRIGHT_BASE_URL;
+          const expectedBranch = process.env.EXPECTED_DATABASE_BRANCH;
+          const expectedCommit = process.env.EXPECTED_DEPLOYMENT_COMMIT;
+          const [healthResponse, catalogResponse, archivedResponse, sessionResponse, pricingResponse] = await Promise.all([
+            fetch(new URL('/api/health', base), { signal: AbortSignal.timeout(20000) }),
+            fetch(new URL('/api/supports', base), { signal: AbortSignal.timeout(20000) }),
+            fetch(new URL('/api/supports/mza-trad-16', base), { signal: AbortSignal.timeout(20000) }),
+            fetch(new URL('/api/admin/session', base), { signal: AbortSignal.timeout(20000) }),
+            fetch(new URL('/api/admin/support-pricing', base), { signal: AbortSignal.timeout(20000) }),
+          ]);
+          if (!healthResponse.ok) throw new Error('Health HTTP ' + healthResponse.status);
+          const health = await healthResponse.json();
+          if (health.status !== 'ok' || health.database !== 'connected' || health.databaseBranch !== expectedBranch) {
+            throw new Error('Unexpected Preview runtime/database: ' + JSON.stringify(health));
+          }
+          if (health.commit !== expectedCommit) {
+            execFileSync('git', ['fetch', '--no-tags', 'origin', health.commit, '--depth=1'], { stdio: 'inherit' });
+            const changed = execFileSync('git', ['diff', '--name-only', health.commit, expectedCommit], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+            const runtimeChanged = changed.filter((file) =>
+              !file.startsWith('docs/') && !file.startsWith('tests/') &&
+              !file.startsWith('.github/workflows/') && !file.endsWith('.md')
+            );
+            if (runtimeChanged.length) throw new Error('Preview stale; runtime files differ: ' + runtimeChanged.join(', '));
+            console.log('Preview runtime commit differs only in tests/docs/workflows; runtime equivalence accepted.');
+          }
+          if (!catalogResponse.ok) throw new Error('Catalog HTTP ' + catalogResponse.status);
+          const catalog = await catalogResponse.json();
+          if (!Array.isArray(catalog.data) || catalog.data.length !== 28 ||
+              catalog.data.some((item) => item.canonical_id === 'mza-trad-16')) {
+            throw new Error('Public catalog must contain exactly 28 supports and exclude mza-trad-16.');
+          }
+          if (archivedResponse.status !== 404) throw new Error('Archived support must return 404; got ' + archivedResponse.status);
+          if (sessionResponse.status !== 401 || pricingResponse.status !== 401) {
+            throw new Error('Admin session and pricing endpoints must reject anonymous access.');
+          }
+          console.log('UX/UI Preview preflight PASS: isolated Neon branch, 28 public supports, archived support hidden, pricing private.');
+          NODE
+
+      - name: Verify E2E credentials are configured
+        shell: bash
+        env:
+          E2E_ADMIN_USER: ${{ secrets.E2E_ADMIN_USER }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+        run: |
+          if [[ -z "$E2E_ADMIN_USER" || -z "$E2E_ADMIN_PASSWORD" ]]; then
+            echo "::error::E2E_ADMIN_USER and E2E_ADMIN_PASSWORD must be configured."
+            exit 1
+          fi
+          echo "E2E credentials are present; values are not logged."
+
+      - name: Run authenticated UX/UI deployment E2E against isolated Neon Preview
+        env:
+          E2E_ADMIN_USER: ${{ secrets.E2E_ADMIN_USER }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+        run: npx playwright test --config=playwright.deployment.config.ts
+
+      - name: Upload UX/UI Preview E2E evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: uxui-vercel-preview-e2e-evidence
+          path: |
+            test-results/deployment/
+            playwright-report/
+          retention-days: 14
