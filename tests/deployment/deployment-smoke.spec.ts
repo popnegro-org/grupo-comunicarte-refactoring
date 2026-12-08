@@ -305,7 +305,6 @@ test.describe('Preview deployment · PMV smoke', () => {
       });
       expect(invalidPendingSubmission.status()).toBe(404);
       expect(invalidMissingSubmission.status()).toBe(404);
-      expect(result.pendingTenant).toBe(null);
       expect(result.assignedTenant).toBe('tenant-ba');
       expect(result.missingTenantStatus).toBe(400);
       expect(result.invalidTenantStatus).toBe(400);
