@@ -29,7 +29,7 @@ Principios:
 | Inventario | `src/pages/Inventario.tsx`, componentes `map/` e `inventory/` | Es el núcleo del producto: mapa, filtros, detalle, selección y Media Kit. Mantener el patrón mapa + ficha, mejorar la jerarquía de información y la lectura técnica de cada soporte. | P1 |
 | Tarjetas y detalle | `SupportCard.tsx`, `LocationDetail.tsx`, `DetailTabs.tsx` | Hay información distribuida entre tarjeta, pestañas y panel. Normalizar el orden de datos y las etiquetas para comparar soportes con menos navegación. | P1 |
 | Media Kit público | `MediaKits.tsx`, `MediakitPanel.tsx`, `Contacto.tsx` | El flujo conserva la selección y permite solicitar propuesta. Diferenciar claramente selección, solicitud recibida y propuesta emitida; no sugerir que seleccionar genera un documento o una cotización. | P1 |
-| Contacto | `Contacto.tsx`, `Layout.tsx` | Se detectaron dos teléfonos distintos: página de contacto `+54 261 583 0208` y enlace del footer `+54 261 670 6710`. No se debe elegir uno por inferencia: requiere confirmación comercial. | P0 |
+| Contacto | `Contacto.tsx`, `Layout.tsx` | El teléfono comercial fue confirmado por el usuario como `+54 9 2617 50-0100` y actualizado en el enlace de WhatsApp de Contacto. El enlace del footer corresponde a SmartWeb (`Powered by SmartWeb`), no es un teléfono comercial de Grupo Comunicarte. | Resuelto |
 | Navegación | `Navbar.tsx`, `Layout.tsx` | Estructura simple y responsive. Se puede mejorar la agrupación semántica de formatos y el acceso al inventario sin agregar más CTAs. | P2 |
 
 ### 2.2 Login y administración
@@ -81,7 +81,7 @@ Principios:
 3. Tres bloques de formato: Tradicional, Pantallas LED y LED móvil, con descripción técnica respaldada.
 4. Plazas y acceso directo al inventario filtrado.
 5. Soportes destacados solo si el flag y los datos del inventario lo respaldan.
-6. Contacto comercial con un único teléfono confirmado.
+6. Contacto comercial: WhatsApp `+54 9 2617 50-0100`.
 
 Copy de referencia, sujeto a validación de cobertura:  
 **“Publicidad exterior en Mendoza y Buenos Aires”**  
@@ -144,7 +144,7 @@ Cada etapa debe indicar qué falta para avanzar, qué se guardó y cuál es la s
 
 | Etapa | Alcance | Criterio de salida |
 |---|---|---|
-| 0 — Integridad | Confirmar teléfono comercial; validar afirmaciones de capacidades DOOH/LED móvil; definir denominadores de KPIs. | Contenido y métricas sin contradicciones. |
+| 0 — Integridad | Teléfono comercial confirmado y actualizado; validar afirmaciones de capacidades DOOH/LED móvil; definir denominadores de KPIs. | Contenido y métricas sin contradicciones. |
 | 1 — Sistema visual | Tokens, tipografía, botones, campos, badges, tablas, paneles y responsive. | Componentes compartidos consistentes sin regresión funcional. |
 | 2 — Administración | Shell, Dashboard, Inventario, Login. | Tareas frecuentes localizables y completables en desktop/móvil. |
 | 3 — Media Kit | Solicitudes, constructor, estados, exportación y entrega. | Flujo secuencial; estados y bloqueos comprensibles; pricing confidencial. |
@@ -165,7 +165,7 @@ Cada etapa debe indicar qué falta para avanzar, qué se guardó y cuál es la s
 
 - La auditoría de esta iteración es de código y documentación del commit indicado. No se declara una inspección visual manual autenticada de cada pantalla en el despliegue actual.
 - El QA previo del candidato registró 150 pruebas visuales aprobadas y 2 skips esperados; eso no reemplaza la validación visual del nuevo diseño.
-- Confirmar cuál de los dos teléfonos publicados es el comercial correcto.
+- **Resuelto:** teléfono comercial confirmado `+54 9 2617 50-0100`; enlace actualizado en `Contacto.tsx`. El footer conserva el enlace de atribución de SmartWeb.
 - Confirmar si las pantallas LED admiten actualización en tiempo real y segmentación horaria como se afirma actualmente.
 - Confirmar qué campos técnicos y métricas comerciales están autorizados para publicación.
 - Esta propuesta no modifica datos Neon, credenciales, secretos, Production, DNS ni el PR #90. La implementación visual se realizará en esta rama candidata y se validará antes de solicitar revisión independiente.
