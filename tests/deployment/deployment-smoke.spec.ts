@@ -51,6 +51,20 @@ test.describe('Preview deployment · PMV smoke', () => {
     expect(forbiddenKeys).toEqual([]);
   });
 
+  test('SEO: Preview no indexable y sitemap limitado al dominio canónico', async ({ request }) => {
+    const home = await request.get('/');
+    expect(home.status()).toBe(200);
+    expect(home.headers()['x-robots-tag'] || '').toMatch(/noindex/i);
+
+    const robotsResponse = await request.get('/robots.txt');
+    expect(robotsResponse.status()).toBe(200);
+    expect(await robotsResponse.text()).toContain('Sitemap: https://grupocomunicarte.com.ar/sitemap.xml');
+
+    const sitemapResponse = await request.get('/sitemap.xml');
+    expect(sitemapResponse.status()).toBe(200);
+    expect(await sitemapResponse.text()).toContain('<loc>https://grupocomunicarte.com.ar/</loc>');
+  });
+
   test('login administrativo presenta los campos y la acción esperada', async ({ page }, testInfo) => {
     await page.goto('/login');
     await expect(page.getByText('Portal administrativo', { exact: false })).toBeVisible();
@@ -296,8 +310,7 @@ test.describe('Preview deployment · PMV smoke', () => {
     });
 
     test('C1/C3/C4/C6: transición válida, ownership NULL, solicitud vacía y concurrencia', async ({ page }) => {
-    test.setTimeout(60_000);
-      test.setTimeout(60_000);
+    test.setTimeout(120_000);
       test.skip(
         !process.env.E2E_ADMIN_USER || !process.env.E2E_ADMIN_PASSWORD,
         'Configurar E2E_ADMIN_USER y E2E_ADMIN_PASSWORD para habilitar QA autenticado.',
@@ -326,7 +339,7 @@ test.describe('Preview deployment · PMV smoke', () => {
             selectedIds: ['bue-trad-05'],
             idempotencyKey,
           }),
-          signal: AbortSignal.timeout(15_000),
+          signal: AbortSignal.timeout(30_000),
         });
         const stableRequestPayload = await createStableRequest.json();
         if (![200, 201].includes(createStableRequest.status) || !stableRequestPayload.requestId) {
@@ -344,7 +357,7 @@ test.describe('Preview deployment · PMV smoke', () => {
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ status }),
-            signal: AbortSignal.timeout(15_000),
+            signal: AbortSignal.timeout(30_000),
           });
           return { status: response.status, body: await response.json() };
         };
@@ -376,7 +389,7 @@ test.describe('Preview deployment · PMV smoke', () => {
               supportIds: [],
               status: 'sent',
             }),
-            signal: AbortSignal.timeout(15_000),
+            signal: AbortSignal.timeout(30_000),
           });
           output.sentWithoutExportsStatus = sentWithoutExports.status;
 

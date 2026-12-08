@@ -63,18 +63,19 @@ jobs:
           npx playwright test
           git diff --exit-code -- tests/visual/__snapshots__
           {
-            echo "## Visual QA: committed candidate baseline"
-            echo "Playwright compared the candidate against the snapshots committed in this branch. No snapshot was generated or overwritten."
+            echo "## Visual QA: candidate snapshot comparison"
+            echo "Playwright compared the candidate against snapshots committed in this branch. No snapshot was generated or overwritten. This is a candidate-branch regression check, not approval of a trusted visual baseline; manual baseline review remains a release criterion."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Bootstrap trusted baseline and validate Playwright
-        if: github.event_name == 'push' && github.ref_name != 'pmv-validation-candidate' && steps.baseline.outputs.cache-matched-key == ''
+      - name: Validate committed snapshots and establish trusted cache
+        if: github.event_name == 'push' && github.ref_name != 'pmv-validation-candidate' && steps.baseline.outputs.cache-matched-key == '' && !startsWith(github.event.head_commit.message, 'visual-baseline:')
         run: |
-          npx playwright test --update-snapshots=all
+          test -d tests/visual/__snapshots__
           npx playwright test
+          git diff --exit-code -- tests/visual/__snapshots__
           {
-            echo "## Visual QA: trusted baseline bootstrap"
-            echo "No previous trusted-branch baseline was available. Playwright tests passed against newly generated snapshots; this run establishes a baseline but is not a regression comparison."
+            echo "## Visual QA: trusted baseline cache established"
+            echo "No previous trusted-branch cache was available. Existing committed snapshots passed Playwright and were cached without generating or overwriting files. Missing snapshots require an explicitly reviewed visual-baseline commit."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Refresh manually reviewed visual snapshots

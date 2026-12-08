@@ -1,24 +1,22 @@
 import type { InventoryItem } from '../types.ts';
 
 const PRIVATE_METADATA_KEYS = new Set([
-  'storage_key',
-  'storage_bucket',
+  'storagekey',
   'storagebucket',
   'bucket',
-  'bucket_name',
   'bucketname',
-  'object_key',
   'objectkey',
-  'r2_bucket',
   'r2bucket',
-  'tenant_id',
   'tenantid',
-  'tenant_ownership_evidence',
   'tenantownershipevidence',
-  'tenant_ownership_assigned_by',
-  'tenant_ownership_assigned_at',
-  'pricing',
+  'tenantownershipassignedby',
+  'tenantownershipassignedat',
 ]);
+
+function isPrivateMetadataKey(key: string): boolean {
+  const normalized = key.replace(/[-_\s]/g, '').toLowerCase();
+  return PRIVATE_METADATA_KEYS.has(normalized) || normalized.includes('price');
+}
 
 function sanitizeMetadata(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sanitizeMetadata);
@@ -26,7 +24,7 @@ function sanitizeMetadata(value: unknown): unknown {
 
   return Object.fromEntries(
     Object.entries(value as Record<string, unknown>)
-      .filter(([key]) => !PRIVATE_METADATA_KEYS.has(key.replace(/[-\s]/g, '').toLowerCase()))
+      .filter(([key]) => !isPrivateMetadataKey(key))
       .map(([key, nested]) => [key, sanitizeMetadata(nested)]),
   );
 }
