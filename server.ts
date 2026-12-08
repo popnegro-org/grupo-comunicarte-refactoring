@@ -47,6 +47,15 @@ export async function createApp() {
   // so Express derives the public HTTPS origin and client IP without trusting arbitrary hops.
   app.set('trust proxy', process.env.VERCEL || process.env.RENDER ? 1 : false);
 
+  // Preview, QA and local hosts must never compete with the canonical public domain.
+  app.use((req, res, next) => {
+    const hostname = (req.hostname || '').toLowerCase();
+    if (!['grupocomunicarte.com.ar', 'www.grupocomunicarte.com.ar'].includes(hostname)) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    }
+    next();
+  });
+
   const configuredOrigins = (process.env.CORS_ORIGINS || 'https://grupocomunicarte.vercel.app,http://localhost:5173')
     .split(',')
     .map((origin) => origin.trim())
