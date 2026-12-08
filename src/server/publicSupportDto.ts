@@ -2,6 +2,8 @@ import type { InventoryItem } from '../types.ts';
 
 const PRIVATE_METADATA_KEYS = new Set([
   'storagekey',
+  'r2storagekey',
+  'r2storagebucket',
   'storagebucket',
   'bucket',
   'bucketname',
@@ -11,6 +13,7 @@ const PRIVATE_METADATA_KEYS = new Set([
   'tenantownershipevidence',
   'tenantownershipassignedby',
   'tenantownershipassignedat',
+  'pricing',
 ]);
 
 function isPrivateMetadataKey(key: string): boolean {
