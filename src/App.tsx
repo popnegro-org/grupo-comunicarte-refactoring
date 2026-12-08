@@ -13,6 +13,7 @@ const Soportes = lazy(() => import('./pages/Soportes'));
 const Nosotros = lazy(() => import('./pages/Nosotros'));
 const Soluciones = lazy(() => import('./pages/Soluciones'));
 const Contacto = lazy(() => import('./pages/Contacto'));
+const Novedades = lazy(() => import('./pages/Novedades'));
 
 const Login = lazy(() => import('./pages/auth/Login'));
 const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'));
@@ -65,6 +66,7 @@ export default function App() {
               <Route path="/inventario" element={<PageTransition><Inventario /></PageTransition>} />
               <Route path="/mediakits" element={<PageTransition><MediaKits /></PageTransition>} />
               <Route path="/contacto" element={<PageTransition><Contacto /></PageTransition>} />
+              <Route path="/novedades" element={<PageTransition><Novedades /></PageTransition} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
