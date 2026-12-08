@@ -15,7 +15,7 @@ test.describe('Inicio · navegación principal', () => {
   test('presenta el mensaje principal y accesos directos a inventario y ventas', async ({ page }) => {
     const heading = page.getByRole('heading', {
       level: 1,
-      name: 'Tu marca, en los lugares que todos ven.',
+      name: 'Publicidad exterior en Mendoza y Buenos Aires.',
     });
     await expect(heading).toBeVisible();
 
