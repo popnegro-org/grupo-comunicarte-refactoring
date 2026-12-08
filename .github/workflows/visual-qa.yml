@@ -6,8 +6,9 @@ on:
   push:
     branches: [main, pmv-validation-candidate, pmv-production-refinement]
 
+# PR code is executed by Playwright; never expose a write-capable token to it.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: visual-qa-${{ github.event.pull_request.number || github.ref }}
@@ -24,6 +25,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v6
@@ -79,27 +82,14 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Refresh manually reviewed visual snapshots
-        if: github.event_name == 'push' && startsWith(github.event.head_commit.message, 'visual-baseline:')
+        if: github.event_name == 'push' && github.ref_name == 'pmv-validation-candidate' && startsWith(github.event.head_commit.message, 'visual-baseline:')
         run: |
           npx playwright test --update-snapshots=changed
           npx playwright test
           {
             echo "## Visual QA: reviewed baseline refresh"
-            echo "Only changed snapshots were refreshed by an explicitly named visual-baseline commit."
+            echo "Snapshots were refreshed only by an explicitly named baseline commit. Review the uploaded artifact and commit the accepted PNG changes manually; this workflow has no write token and never pushes code."
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Commit reviewed visual snapshots
-        if: github.event_name == 'push' && github.ref_name == 'pmv-validation-candidate' && startsWith(github.event.head_commit.message, 'visual-baseline:')
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tests/visual/__snapshots__
-          if git diff --cached --quiet; then
-            echo "No visual snapshot changes to commit."
-          else
-            git commit -m "test(visual): refresh reviewed dashboard snapshots"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
 
       - name: Compare against previous trusted baseline
         if: github.event_name == 'push' && github.ref_name != 'pmv-validation-candidate' && steps.baseline.outputs.cache-matched-key != '' && !startsWith(github.event.head_commit.message, 'visual-baseline:')
