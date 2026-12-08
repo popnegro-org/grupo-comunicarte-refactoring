@@ -88,7 +88,7 @@ test.describe('Coming Soon · contacto comercial', () => {
           '@type': 'Organization',
           name: 'Grupo Comunicarte',
           email: 'comercial@grupocomunicarte.com.ar',
-          telephone: '+542615830208',
+          telephone: '+5492617500100',
           address: expect.objectContaining({
             streetAddress: '9 de Julio 891',
             addressLocality: 'Godoy Cruz',
@@ -118,6 +118,7 @@ test.describe('Coming Soon · contacto comercial', () => {
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.ok()).toBeTruthy();
     expect(await sitemap.text()).toContain('<loc>https://grupocomunicarte.com.ar/</loc>');
+    expect(await sitemap.text()).toContain('<loc>https://grupocomunicarte.com.ar/novedades</loc>');
   });
 
   test('mantiene el diseño sin desbordamiento horizontal en móvil y escritorio', async ({ page }) => {
@@ -140,7 +141,7 @@ test.describe('Coming Soon · contacto comercial', () => {
     await expect(floatingWhatsApp).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, window.innerHeight));
     await expect(floatingWhatsApp).toBeVisible();
-    await expect(floatingWhatsApp).toHaveAttribute('href', 'https://wa.me/542615830208');
+    await expect(floatingWhatsApp).toHaveAttribute('href', 'https://wa.me/5492617500100');
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(floatingWhatsApp).toHaveCount(0);
   });
@@ -177,4 +178,14 @@ test.describe('Coming Soon · contacto comercial', () => {
     await expect(page).toHaveScreenshot('coming-soon-mobile.png', { fullPage: true });
   });
 
+});
+
+
+test.describe('Novedades · ruta pública', () => {
+  test('muestra el estado vacío y permite acceder al contacto comercial', async ({ page }) => {
+    await page.goto('/novedades');
+    await expect(page.getByRole('heading', { name: 'Novedades' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No hay novedades publicadas.' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Contacto comercial' })).toHaveAttribute('href', '/contacto');
+  });
 });
