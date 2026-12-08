@@ -239,7 +239,7 @@ test.describe('Preview deployment · PMV smoke', () => {
         ]);
         const publicData = await json(publicResponse);
         const adminData = await json(adminResponse);
-        const pending = adminData.body.data?.find((item: any) => item.canonical_id === 'mza-trad-16');
+        const archived = adminData.body.data?.find((item: any) => item.canonical_id === 'mza-trad-16');
         const assigned = adminData.body.data?.find((item: any) => item.canonical_id === 'bue-trad-06');
         const pendingDetail = await json(await fetch('/api/supports/mza-trad-16', { credentials: 'include' }));
 
@@ -266,7 +266,9 @@ test.describe('Preview deployment · PMV smoke', () => {
           publicHasSensitiveKeys: hasSensitiveKey(publicData.body.data),
           pendingDetailStatus: pendingDetail.status,
           adminStatus: adminData.status,
-          pendingTenant: pending?.tenant_id ?? null,
+          archivedActive: archived?.active ?? null,
+          archivedAvailability: archived?.disponibilidad ?? null,
+          archivedTenant: archived?.tenant_id ?? null,
           assignedTenant: assigned?.tenant_id ?? null,
           missingTenantStatus: missingTenant.status,
           invalidTenantStatus: invalidTenant.status,
@@ -281,6 +283,9 @@ test.describe('Preview deployment · PMV smoke', () => {
       expect(result.publicHasSensitiveKeys).toBe(false);
       expect(result.pendingDetailStatus).toBe(404);
       expect(result.adminStatus).toBe(200);
+      expect(result.archivedActive).toBe(false);
+      expect(result.archivedAvailability).toBe('disponible');
+      expect(result.archivedTenant).toBe('tenant-default');
 
       const invalidPendingSubmission = await page.request.post('/api/mediakit/request', {
         data: {
