@@ -184,7 +184,7 @@ test.describe('Coming Soon · contacto comercial', () => {
 test.describe('Novedades · ruta pública', () => {
   test('muestra el estado vacío y permite acceder al contacto comercial', async ({ page }) => {
     await page.goto('/novedades');
-    await expect(page.getByRole('heading', { name: 'Novedades' })).toBeVisible();
+    await expect(page.locator('main').getByRole('heading', { name: 'Novedades', level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'No hay novedades publicadas.' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Contacto comercial' })).toHaveAttribute('href', '/contacto');
   });
