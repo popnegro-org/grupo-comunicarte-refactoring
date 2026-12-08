@@ -56,7 +56,7 @@ jobs:
           restore-keys: |
             visual-baseline-${{ github.event.pull_request.head.ref || github.ref_name }}-
 
-      - name: Validate committed candidate visual baseline
+      - name: Compare candidate against its committed visual snapshots
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'pmv-validation-candidate' && !startsWith(github.event.head_commit.message, 'visual-baseline:'))
         run: |
           test -d tests/visual/__snapshots__
