@@ -86,7 +86,7 @@ export function Navbar() {
               <Layers className="h-4 w-4" aria-hidden="true" />
               <span>Media Kit</span>
               {selectedCount > 0 && (
-                <span aria-live="polite" className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#009966] px-1 text-[10px] font-bold text-white">
+                <span aria-live="polite" className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#007D54] px-1 text-[10px] font-bold text-white">
                   {selectedCount}
                 </span>
               )}

@@ -6,9 +6,9 @@
   --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --color-background: #F9F9F9;
   --color-foreground: #1A1A1A;
-  --color-primary: #007D54;
+  --color-primary: #173B57;
   --color-primary-foreground: #FFFFFF;
-  --color-brand-green: #01993F;
+  --color-brand-green: #087A52;
   --color-brand-interaction: #009966;
   --color-brand-green-light: #EAF7EF;
   --color-secondary: #F3F4F6;
@@ -22,8 +22,8 @@
   --color-brand-emerald-light: #ECFDF5;
   --color-brand-amber: #D97706;
   --color-brand-amber-light: #FFFBEB;
-  --color-brand-blue: #2563EB;
-  --color-brand-blue-light: #EFF6FF;
+  --color-brand-blue: #173B57;
+  --color-brand-blue-light: #EAF0F5;
   --color-border-subtle: #F3F4F6;
   --color-border-strong: #E5E7EB;
 }
@@ -31,7 +31,7 @@
 :root {
   --background: #F9F9F9;
   --foreground: #1A1A1A;
-  --primary: #007D54;
+  --primary: #173B57;
   --primary-foreground: #FFFFFF;
   --secondary: #F3F4F6;
   --secondary-foreground: #111827;
@@ -40,12 +40,15 @@
   --border: #E5E7EB;
   --surface: #FFFFFF;
   --surface-elevated: #FFFFFF;
-  --brand-green: #01993F;
+  --brand-green: #087A52;
   --brand-interaction: #009966;
   --brand-green-light: #EAF7EF;
   --border-subtle: #F3F4F6;
   --border-strong: #E5E7EB;
   --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --brand-blue: #173B57;
+  --brand-blue-light: #EAF0F5;
+  --focus-ring: #009966;
   --page-padding-x: 1rem;
   --page-padding-x-sm: 1.5rem;
   --page-padding-x-lg: 2rem;
@@ -63,9 +66,9 @@
 html { scroll-behavior: smooth; }
 body { font-family: var(--font-sans); color: var(--foreground); background-color: var(--background); }
 
-/* Brand accents: institutional green for identity, #009966 for interactive states. */
+/* Identidad institucional azul; verde #009966 reservado para interacción y confirmación. */
 ::selection { color: #ffffff; background: #009966; }
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: #009966; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: var(--focus-ring); }
 
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 
@@ -112,7 +115,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 /* Interaction polish: visible keyboard focus without changing the visual language. */
 :where(a, button, input, select, textarea):focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -125,3 +128,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     scroll-behavior: auto !important;
   }
 }
+
+/* Shared administrative and public form primitives. */
+:where(input, select, textarea) {
+  color: var(--foreground);
+}
+:where(input, select, textarea):disabled {
+  cursor: not-allowed;
+  background: #f3f4f6;
+  color: #6b7280;
+}
+::placeholder { color: #9ca3af; opacity: 1; }
