@@ -246,7 +246,7 @@ export async function saveMediaKit(input: SaveMediaKitInput): Promise<MediaKitRe
          JOIN clientes c ON c.id = m.cliente_id
         WHERE m.kit_id = $1
           AND c.tenant_id IS NOT DISTINCT FROM $2
-        FOR UPDATE OF m, c`,
+        FOR UPDATE OF m`,
       [kitId, tenantId],
     );
     const existingClientId = existingKit.rows[0]?.cliente_id as string | undefined;
@@ -259,8 +259,7 @@ export async function saveMediaKit(input: SaveMediaKitInput): Promise<MediaKitRe
               WHERE LOWER(email) = LOWER($1)
                 AND tenant_id IS NOT DISTINCT FROM $2
               ORDER BY created_at ASC
-              LIMIT 1
-              FOR UPDATE`,
+              LIMIT 1`,
             [clientEmail, tenantId],
           )
         : { rows: [] as Array<{ id: string }> };
