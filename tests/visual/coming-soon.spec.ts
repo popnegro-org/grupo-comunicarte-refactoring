@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Coming Soon · contacto comercial', () => {
   test.beforeEach(async ({ page }) => {
@@ -160,6 +161,15 @@ test.describe('Coming Soon · contacto comercial', () => {
     await skipLink.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#main-content')).toBeFocused();
+  });
+
+
+  test('cumple los criterios automatizables WCAG 2.1 AA en la página comercial', async ({ page }) => {
+    const accessibility = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+
+    expect(accessibility.violations).toEqual([]);
   });
 
   test('captura la experiencia comercial en escritorio', async ({ page }, testInfo) => {
