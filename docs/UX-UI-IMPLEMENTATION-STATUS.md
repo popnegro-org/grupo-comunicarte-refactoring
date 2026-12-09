@@ -3,7 +3,7 @@
 **Rama:** `uxui-evolution-candidate`  
 **PR:** [#105](https://github.com/popnegro-org/grupo-comunicarte-refactoring/pull/105) — Draft  
 **Base:** `pmv-validation-candidate`  
-**Última actualización:** 9 dic 2026 · QA automatizado completo sobre el HEAD `21b24b7339e5d9d92a2ac6a4d51c44885c396664`.
+**HEAD documentado:** `15f15649c59bcbaeaf621f3a2ad2f1ef992cb414` (este commit de documentación no modifica la aplicación).
 
 ## Implementado
 
@@ -20,7 +20,7 @@
 - Detalle lateral de soporte: ID canónico, plaza, formato, disponibilidad, datos técnicos existentes, ubicación, información y acción contextual.
 - Pestañas del detalle con relaciones ARIA estables, foco visible y navegación por teclado (flechas, Home y End).
 - El detalle no completa métricas ni características ausentes con estimaciones.
-- La ruta `/novedades` conserva su estado vacío para navegación directa, pero se excluye del sitemap para no recomendar indexación de contenido sin publicaciones.
+- `/novedades` conserva su estado vacío para navegación directa, pero se excluye del sitemap.
 
 ### Administración y Media Kit
 - Shell y navegación administrativa, Dashboard/KPIs, tabla y filtros de inventario y Login.
@@ -29,16 +29,18 @@
 - Estados de exportación y entrega preservan la distinción entre generar, descargar y registrar entrega.
 - Descargas y eliminaciones de exportaciones exigen la clave R2 determinística correspondiente al Media Kit y formato solicitado.
 
-## QA automatizado verificado sobre HEAD `21b24b7339e5d9d92a2ac6a4d51c44885c396664`
+## QA automatizado verificado
 
-- CI [48347442528](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48347442528): PASS — lint/typecheck, unit tests, build y bundle budget.
-- CI Candidate [48347442553](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48347442553): PASS — preflight aislado y Playwright E2E autenticado **13/13 PASS**.
-- Visual QA [48347442746](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48347442746): PASS — **154 PASS / 2 SKIP**, sin modificación de snapshots.
-- Responsive smoke: 8 anchos — 320, 360, 390, 414, 768, 1024, 1280 y 1440 px.
+Runs ejecutados sobre el código de aplicación del candidato y repetidos en HEAD `15f15649c59bcbaeaf621f3a2ad2f1ef992cb414`:
+
+- CI [48348835825](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48348835825): **PASS** — lint/typecheck, unit tests, build y bundle budget.
+- CI Candidate [48348835797](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48348835797): **PASS** — preflight aislado y Playwright E2E autenticado **13/13 PASS**.
+- Visual QA [48348835845](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48348835845): **PASS — 154 PASS / 2 SKIP**. Los 156 tests finalizaron; no se modificaron snapshots.
+- Responsive smoke automatizado: 8 anchos — 320, 360, 390, 414, 768, 1024, 1280 y 1440 px. Esto no equivale a aprobación visual manual.
 - E2E cubre guardado de Media Kit, persistencia y recuperación de PDF/PPTX, integridad SHA-256, auditoría de entrega y limpieza del fixture sintético.
 - Preflight Preview: Neon branch `br-lively-field-aul0b0ou`, 28 soportes documentados, `mza-trad-16` excluido y endpoints administrativos privados con 401 anónimo.
-- Evidencia E2E: [artefacto 16306846267](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48347442553/artifacts/16306846267).
-- Evidencia Visual QA: [artefacto 16307280559](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48347442746/artifacts/16307280559).
+- Evidencia E2E: [artefacto 16306846267](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48348835797/artifacts/16306846267).
+- Evidencia Visual QA actual: [artefacto 16308756344](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48348835845/artifacts/16308756344).
 
 ## Integridad de datos y entornos
 
@@ -49,16 +51,15 @@
 - 33/33 endpoints de medios devuelven URL firmada; 32/32 miniaturas validadas; video MP4 con tipo de contenido esperado.
 - No se modificaron disponibilidad, ownership, tenant, pricing, reglas comerciales ni datos de Production.
 
-## Pendiente para declarar cierre
+## Pendientes reales para declarar cierre
 
-2. QA visual manual autenticado del mapa, panel de detalle, editor, preview y reserva en viewports 320, 360, 390, 414, 768, 1024, 1280 y 1440 px.
-3. QA manual de teclado y lector de pantalla en el flujo público completo y en administración.
-4. Inspección manual de consola en el happy path autenticado, distinguiendo respuestas negativas esperadas de pruebas de seguridad.
-5. Comparación visual con baseline aprobada; los snapshots versionados constituyen una regresión automatizada, no aprobación visual independiente.
-6. Revisión formal independiente de `smartweb-pmv`; al último chequeo no había reviews formales ni threads.
-7. QA manual de consola en navegador autenticado y validación manual con lector de pantalla siguen pendientes; el análisis de errores agrupados de Vercel registra únicamente rechazos esperados por las pruebas negativas de ownership, tenant, soportes archivados y estados inválidos.
-8. No hay revisión independiente formal de `smartweb-pmv` todavía.
+1. **QA visual manual autenticado:** revisar mapa, panel de detalle, editor, preview y reserva en los 8 viewports indicados. Las capturas y snapshots automatizados son evidencia de regresión, no una aprobación visual independiente.
+2. **Accesibilidad manual:** recorrer con teclado y lector de pantalla el flujo público completo y administración. La navegación de pestañas del detalle sí tiene cobertura automatizada; el recorrido completo no.
+3. **Consola del navegador:** inspeccionar el happy path autenticado y clasificar errores, warnings y respuestas negativas esperadas. El análisis automatizado de Vercel previo identificó rechazos esperados de pruebas negativas; no sustituye DevTools. En esta continuación, la API de observabilidad de Vercel devolvió 403, por lo que no se pudo ampliar la inspección.
+4. **Revisión independiente:** no hay reviews formales ni threads en PR #105; falta la revisión de `smartweb-pmv`. No se envió recordatorio ni comunicación real.
 
-## Límites
+## Bloqueos y límites
 
-El PR permanece Draft y NO-GO para merge hasta completar las verificaciones manuales, obtener revisión independiente y recibir autorización humana. No se modifican `main`, Production, DNS ni se envían comunicaciones reales.
+- Se intentó reabrir el escritorio de QA existente, pero Vercel indicó que esa sesión ya no existe. No se creó otra sesión facturable ni se simuló una validación manual.
+- PR #105 permanece Draft y NO-GO para merge hasta completar QA manual, revisión independiente y recibir autorización humana.
+- No se modifican `main`, Production, DNS, disponibilidad, ownership, tenant, pricing ni se envían comunicaciones reales.
