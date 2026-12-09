@@ -138,4 +138,4 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   background: #f3f4f6;
   color: #6b7280;
 }
-::placeholder { color: #9ca3af; opacity: 1; }
+::placeholder { color: #64748b; opacity: 1; }
