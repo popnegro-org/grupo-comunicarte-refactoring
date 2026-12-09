@@ -41,6 +41,7 @@ export default function Novedades() {
     <div className="flex w-full flex-1 flex-col bg-white">
       <InteriorHero
         eyebrow="Grupo Comunicarte · Ideas y recursos"
+        tone="dark"
         title="Novedades"
         description="Ideas, guías y recursos para conocer los formatos de publicidad exterior y planificar mejor tus campañas."
         compact
