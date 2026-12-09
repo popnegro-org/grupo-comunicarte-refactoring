@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { buttonStyles } from '../components/ui/Button';
 import { InteriorHero } from '../components/layout/InteriorHero';
+import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 
 export default function Soportes() {
   const soportes = [
@@ -93,6 +94,7 @@ export default function Soportes() {
           </div>
         </div>
       </section>
+      <PublicPageCTA />
     </div>
   );
 }
