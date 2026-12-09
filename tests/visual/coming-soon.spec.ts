@@ -191,11 +191,17 @@ test.describe('Coming Soon · contacto comercial', () => {
 });
 
 
-test.describe('Novedades · ruta pública', () => {
-  test('muestra el estado vacío y permite acceder al contacto comercial', async ({ page }) => {
+test.describe('Novedades · contenido editorial de muestra', () => {
+  test('presenta los tres bloques mockup y sus rutas de consulta', async ({ page }) => {
     await page.goto('/novedades');
     await expect(page.locator('main').getByRole('heading', { name: 'Novedades', level: 1 })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'No hay novedades publicadas.' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Contacto comercial' })).toHaveAttribute('href', '/contacto');
+    await expect(page.getByText('Contenido de muestra')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cómo planificar una campaña de publicidad exterior' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pantallas LED: qué tener en cuenta al elegir un formato digital' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Del relevamiento a una propuesta: organizar tu selección de soportes' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Explorar inventario' })).toHaveAttribute('href', '/inventario');
+    await expect(page.getByRole('link', { name: 'Conocer los formatos' })).toHaveAttribute('href', '/soportes');
+    await expect(page.getByRole('link', { name: 'Crear un Media Kit' })).toHaveAttribute('href', '/mediakits');
+    await expect(page.getByText(/no representa noticias, anuncios ni publicaciones oficiales/i)).toBeVisible();
   });
 });
