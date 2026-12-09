@@ -588,7 +588,22 @@ jobs:
           console.log('UX/UI Preview preflight PASS: isolated Neon branch, 28 public supports, archived support hidden, pricing private.');
           NODE
 
-      - name: Run public UX/UI deployment E2E against isolated Neon Preview
+      - name: Verify isolated Preview E2E credentials are configured
+        shell: bash
+        env:
+          E2E_ADMIN_USER: ${{ secrets.E2E_ADMIN_USER }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+        run: |
+          if [[ -z "$E2E_ADMIN_USER" || -z "$E2E_ADMIN_PASSWORD" ]]; then
+            echo "::error::E2E_ADMIN_USER and E2E_ADMIN_PASSWORD are required for authenticated Vercel Preview QA."
+            exit 1
+          fi
+          echo "Isolated Preview E2E credentials are present; values are not logged."
+
+      - name: Run authenticated UX/UI admin workflow against isolated Neon Preview
+        env:
+          E2E_ADMIN_USER: ${{ secrets.E2E_ADMIN_USER }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
         run: npx playwright test --config=playwright.deployment.config.ts --grep-invert "Media Kit exports"
 
       - name: Upload UX/UI Preview E2E evidence
