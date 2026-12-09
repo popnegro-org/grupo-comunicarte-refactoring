@@ -5,6 +5,7 @@ import { useSelection } from '../context/SelectionContext';
 import { SupportCard } from '../components/inventory/SupportCard';
 import { buttonStyles } from '../components/ui/Button';
 import { Loader2, AlertCircle } from 'lucide-react';
+import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 
 /** Public Media Kit review page (/mediakits). */
 export default function MediaKits() {
@@ -119,6 +120,7 @@ export default function MediaKits() {
           </p>
         )}
       </div>
+      <PublicPageCTA />
     </div>
   );
 }
