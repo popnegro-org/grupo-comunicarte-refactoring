@@ -8,7 +8,8 @@ on:
       - pmv-validation-candidate
       - canonical-candidate
       - canonical-refinement
-      - uxui-evolution-candidate
+      # uxui-evolution-candidate is validated by its PR event against pmv-validation-candidate.
+      # Avoid a simultaneous push + pull_request pair cancelling itself under the shared concurrency group.
 
 # Every candidate run validates its own immutable commit and never reuses a pinned Preview URL.
 concurrency:
