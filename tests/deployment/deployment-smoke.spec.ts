@@ -88,10 +88,25 @@ test.describe('Preview deployment · PMV smoke', () => {
       '/api/admin/support-pricing',
       '/api/admin/requests',
       '/api/admin/mediakits',
+      '/api/admin/mediakits/KIT-QA-EXPORT-C4A280BC3D34/exports/pdf',
+      '/api/admin/mediakits/KIT-QA-EXPORT-C4A280BC3D34/exports/pptx',
     ]) {
       const response = await request.get(path);
       expect(response.status(), path).toBe(401);
       expect(await response.json()).toMatchObject({ status: 'error' });
+    }
+
+    for (const format of ['pdf', 'pptx'] as const) {
+      const path = `/api/admin/mediakits/KIT-QA-EXPORT-C4A280BC3D34/exports/${format}`;
+      const contentType = format === 'pdf'
+        ? 'application/pdf'
+        : 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+      const [upload, remove] = await Promise.all([
+        request.put(path, { data: Buffer.from('unauthorized'), headers: { 'Content-Type': contentType } }),
+        request.delete(path),
+      ]);
+      expect(upload.status(), `${format} upload must reject anonymous access`).toBe(401);
+      expect(remove.status(), `${format} delete must reject anonymous access`).toBe(401);
     }
   });
 
@@ -427,6 +442,10 @@ test.describe('Preview deployment · PMV smoke', () => {
 test.describe('Media Kit exports · R2 Preview isolated', () => {
   test('PDF/PPTX se persisten, se recuperan con autorización y la entrega queda auditada', async ({ page }) => {
     test.setTimeout(120_000);
+    test.skip(
+      process.env.R2_EXPORT_E2E_ENABLED !== 'true',
+      'Habilitar R2_EXPORT_E2E_ENABLED solo después de verificar credenciales S3 exclusivas de Preview y limitadas a gc-mediakit-preview y gc-mediakit-preview-exports.',
+    );
     test.skip(
       !process.env.E2E_ADMIN_USER || !process.env.E2E_ADMIN_PASSWORD,
       'Configurar E2E_ADMIN_USER y E2E_ADMIN_PASSWORD para habilitar QA de exportaciones.',
