@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, MapPin, MoveRight, Target, Trend
 import { useInventory } from '../hooks/useInventory';
 import { InventoryItem } from '../types';
 import { SupportCard } from '../components/inventory/SupportCard';
+import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -227,20 +228,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* Call to action */}
-      <section className="px-4 py-14 sm:px-6 md:py-20 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="rounded-2xl border border-gray-200 bg-gray-50 px-6 py-12 text-center md:px-12 md:py-16">
-            <div className="mx-auto max-w-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gray-700">Empezá por una ubicación</p>
-              <h2 className="mt-3 text-3xl font-semibold leading-[1.08] tracking-tight text-gray-950 md:text-5xl">Elegí tus soportes y armá tu solicitud</h2>
-              <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-gray-700 md:text-lg md:leading-7">La selección queda guardada mientras recorrés el inventario. Cuando estés listo, Solicitar Media Kit te lleva a Contacto para completar y enviar la solicitud.</p>
-              <Link to="/inventario" className="mt-7 inline-flex items-center gap-2 rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800">Explorar inventario <ArrowRight className="h-4 w-4" /></Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PublicPageCTA />
     </div>
   );
 }
