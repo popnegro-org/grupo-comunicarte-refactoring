@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { buttonStyles } from '../components/ui/Button';
 import { InteriorHero } from '../components/layout/InteriorHero';
+import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 
 export default function Soluciones() {
   const soluciones = [
@@ -79,6 +80,7 @@ export default function Soluciones() {
           </div>
         </div>
       </section>
+      <PublicPageCTA />
     </div>
   );
 }
