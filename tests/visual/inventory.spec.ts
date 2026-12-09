@@ -120,6 +120,12 @@ test.describe('Inventario · regresión visual', () => {
     const infoTab = tablist.getByRole('tab', { name: 'Información' });
     const characteristicsTab = tablist.getByRole('tab', { name: 'Características' });
     const locationTab = tablist.getByRole('tab', { name: 'Ubicación' });
+    for (const tab of [infoTab, characteristicsTab, locationTab]) {
+      const panelId = await tab.getAttribute('aria-controls');
+      expect(panelId).toBeTruthy();
+      await expect(page.locator('[id="' + panelId + '"]')).toHaveCount(1);
+    }
+    await expect(page.getByRole('tabpanel').filter({ hidden: true })).toHaveCount(2);
     await infoTab.focus();
     await page.keyboard.press('ArrowRight');
     await expect(characteristicsTab).toHaveAttribute('aria-selected', 'true');
