@@ -86,8 +86,11 @@ export function DetailTabs({ tabs }: DetailTabsProps) {
             id={baseId + '-panel-' + tab.id}
             role="tabpanel"
             aria-labelledby={baseId + '-tab-' + tab.id}
+            tabIndex={-1}
             hidden
-          />
+          >
+            {tab.content}
+          </div>
         ))}
         <AnimatePresence mode="wait">
           <motion.div
