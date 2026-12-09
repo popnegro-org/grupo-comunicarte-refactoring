@@ -113,7 +113,19 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.getByText('Soporte seleccionado')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Pantalla LED Centro' })).toBeVisible();
     await expect(page.getByText('ID: qa-led-01')).toBeVisible();
-    await expect(page.getByText('Pantallas LED', { exact: true })).toBeVisible();
+    const detailHeading = page.getByRole('heading', { name: 'Pantalla LED Centro' });
+    await expect(detailHeading.locator('..').getByText('Pantallas LED', { exact: true })).toBeVisible();
+
+    const tablist = page.getByRole('tablist', { name: 'Detalle del soporte' });
+    const infoTab = tablist.getByRole('tab', { name: 'Información' });
+    const characteristicsTab = tablist.getByRole('tab', { name: 'Características' });
+    const locationTab = tablist.getByRole('tab', { name: 'Ubicación' });
+    await infoTab.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(characteristicsTab).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('End');
+    await expect(locationTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toContainText('Centro · Mendoza');
   });
 
   test('elimina encabezado redundante y contadores duplicados del mapa y toolbar', async ({ page }) => {
