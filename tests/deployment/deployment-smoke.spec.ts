@@ -124,8 +124,12 @@ test.describe('Preview deployment · PMV smoke', () => {
 
     for (const viewport of [
       { width: 320, height: 800 },
+      { width: 360, height: 800 },
       { width: 390, height: 844 },
+      { width: 414, height: 896 },
       { width: 768, height: 900 },
+      { width: 1024, height: 900 },
+      { width: 1280, height: 900 },
       { width: 1440, height: 900 },
     ]) {
       await page.setViewportSize(viewport);
