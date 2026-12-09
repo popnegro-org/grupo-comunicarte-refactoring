@@ -80,6 +80,15 @@ export function DetailTabs({ tabs }: DetailTabsProps) {
       </div>
 
       <div className="min-h-[120px] p-4 sm:p-5">
+        {tabs.filter((tab) => tab.id !== activeTab.id).map((tab) => (
+          <div
+            key={tab.id}
+            id={baseId + '-panel-' + tab.id}
+            role="tabpanel"
+            aria-labelledby={baseId + '-tab-' + tab.id}
+            hidden
+          />
+        ))}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab.id}
