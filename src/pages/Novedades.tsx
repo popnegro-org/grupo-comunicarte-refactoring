@@ -2,6 +2,7 @@ import { ArrowRight, CalendarDays, MapPin, MonitorPlay, PanelsTopLeft } from 'lu
 import { Link } from 'react-router-dom';
 import { buttonStyles } from '../components/ui/Button';
 import { InteriorHero } from '../components/layout/InteriorHero';
+import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 
 const articles = [
   {
@@ -82,22 +83,11 @@ export default function Novedades() {
             </article>
           ))}
         </div>
-
-        <div className="flex flex-col gap-4 rounded-xl bg-[#173B57] p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70">¿Estás planificando una campaña?</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight">Conversemos sobre tu próxima propuesta.</h2>
-            <p className="mt-2 text-sm leading-6 text-white/80">Nuestro equipo puede ayudarte a revisar formatos, ubicaciones y disponibilidad.</p>
-          </div>
-          <Link to="/contacto" className={buttonStyles({ variant: 'secondary', className: 'w-fit shrink-0' })}>
-            Contacto comercial <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
         <p className="mt-5 text-xs leading-5 text-gray-500">
           Esta versión contiene textos de muestra para validar estructura y diseño. No representa noticias, anuncios ni publicaciones oficiales.
         </p>
       </section>
+      <PublicPageCTA />
     </div>
   );
 }
