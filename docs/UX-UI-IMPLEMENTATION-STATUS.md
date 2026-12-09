@@ -3,7 +3,7 @@
 **Rama:** `uxui-evolution-candidate`  
 **PR:** [#105](https://github.com/popnegro-org/grupo-comunicarte-refactoring/pull/105) — Draft  
 **Base:** `pmv-validation-candidate`  
-**HEAD documentado:** `15f15649c59bcbaeaf621f3a2ad2f1ef992cb414` (este commit de documentación no modifica la aplicación).
+**Último código de aplicación probado:** `15f15649c59bcbaeaf621f3a2ad2f1ef992cb414`. Los commits posteriores de esta rama solo actualizan documentación y no cambian la aplicación.
 
 ## Implementado
 
