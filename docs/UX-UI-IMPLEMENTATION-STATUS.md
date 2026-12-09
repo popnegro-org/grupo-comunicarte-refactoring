@@ -3,7 +3,7 @@
 **Rama:** `uxui-evolution-candidate`  
 **PR:** [#105](https://github.com/popnegro-org/grupo-comunicarte-refactoring/pull/105) — Draft  
 **Base:** `pmv-validation-candidate`  
-**Última revisión de código:** 9 dic 2026 · commit `3ba5a84dc8873a06e85702705951ae494629c00d`
+**Última revisión de código:** 9 dic 2026 · commit `8d7ab0e2d31c70379c001d89acc202491721ee29`
 
 ## Implementado
 
