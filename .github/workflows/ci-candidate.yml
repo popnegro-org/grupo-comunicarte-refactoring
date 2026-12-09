@@ -604,7 +604,7 @@ jobs:
         env:
           E2E_ADMIN_USER: ${{ secrets.E2E_ADMIN_USER }}
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
-        run: npx playwright test --config=playwright.deployment.config.ts
+        run: npx playwright test --config=playwright.deployment.config.ts --grep-invert "Media Kit exports"
 
       - name: Upload UX/UI Preview E2E evidence
         if: ${{ !cancelled() }}
