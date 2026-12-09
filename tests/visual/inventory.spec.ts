@@ -111,7 +111,9 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.locator('.leaflet-tooltip').first()).toContainText('Tradicional');
     await markers.nth(1).click();
     await expect(page.getByText('Soporte seleccionado')).toBeVisible();
-    await expect(page.getByRole('article').getByText('Pantallas LED')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pantalla LED Centro' })).toBeVisible();
+    await expect(page.getByText('ID: qa-led-01')).toBeVisible();
+    await expect(page.getByText('Pantallas LED', { exact: true })).toBeVisible();
   });
 
   test('elimina encabezado redundante y contadores duplicados del mapa y toolbar', async ({ page }) => {
