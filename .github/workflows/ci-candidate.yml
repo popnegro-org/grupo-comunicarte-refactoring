@@ -589,7 +589,7 @@ jobs:
           NODE
 
       - name: Run public UX/UI deployment E2E against isolated Neon Preview
-        run: npx playwright test --config=playwright.deployment.config.ts --grep-invert "Autenticación administrativa|Media Kit exports"
+        run: npx playwright test --config=playwright.deployment.config.ts --grep-invert "Media Kit exports"
 
       - name: Upload UX/UI Preview E2E evidence
         if: ${{ !cancelled() }}
