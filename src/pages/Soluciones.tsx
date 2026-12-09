@@ -34,7 +34,8 @@ export default function Soluciones() {
   return (
     <div className="flex w-full flex-col bg-white">
       <InteriorHero
-        eyebrow="Soluciones de comunicación exterior"
+        eyebrow="Soluciones de comunicación exterior"        tone="dark"
+
         title="Formatos de publicidad exterior"
         description="Publicidad exterior tradicional, pantallas LED y LED móvil. Consultá ubicaciones y disponibilidad en el inventario."
         align="left"
