@@ -38,9 +38,9 @@ export default function Home() {
         <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-3xl text-center text-white">
             <div className="mb-5 inline-flex items-center rounded-full border border-gray-200 bg-white px-2.5 py-1">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-800">OOH · DOOH · LED MÓVIL</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-800">OOH · DOOH · LED MÓVIL</span>
             </div>
-            <h1 className="mx-auto mb-4 max-w-2xl text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl md:text-[3.5rem]">
+            <h1 className="mx-auto mb-4 max-w-2xl text-[2rem] font-bold leading-[1.12] tracking-[-0.03em] sm:text-5xl md:text-5xl">
               Publicidad exterior en Mendoza y Buenos Aires.
             </h1>
             <p className="mx-auto max-w-lg text-base leading-7 text-white/90 md:text-lg md:leading-7">

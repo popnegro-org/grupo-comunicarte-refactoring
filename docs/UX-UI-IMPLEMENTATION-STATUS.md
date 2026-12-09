@@ -20,7 +20,7 @@
 - Detalle lateral de soporte: ID canónico, plaza, formato, disponibilidad, datos técnicos existentes, ubicación, información y acción contextual.
 - Pestañas del detalle con relaciones ARIA estables, foco visible y navegación por teclado (flechas, Home y End).
 - El detalle no completa métricas ni características ausentes con estimaciones.
-- `/novedades` conserva su estado vacío para navegación directa, pero se excluye del sitemap.
+- `/novedades` contiene tres bloques editoriales identificados como contenido de muestra; permanece fuera del sitemap mientras no sean publicaciones oficiales.
 
 ### Administración y Media Kit
 - Shell y navegación administrativa, Dashboard/KPIs, tabla y filtros de inventario y Login.
@@ -81,3 +81,40 @@ Runs ejecutados sobre el código de aplicación del candidato y repetidos en HEA
 - Preview usado por el E2E: [deployment candidato](https://grupo-comunicarte-refactoring-git-uxu-47dad8-popnegros-projects.vercel.app). El preflight confirmó branch Neon Preview esperada, 28 soportes públicos, soporte archivado oculto y pricing privado.
 
 **Pendientes que permanecen:** QA visual manual autenticado en los 8 viewports, recorrido manual completo de teclado/lector de pantalla, inspección DevTools de consola y revisión independiente formal. La prueba Axe de la página comercial no sustituye esos controles ni audita todas las rutas.
+
+
+## Refinamiento incremental basado en Stitch — 09/12/2026
+
+Se utilizaron las pantallas exportadas de Stitch como referencia visual, sin reemplazar páginas ni alterar la arquitectura existente.
+
+### Ajustes implementados
+- Escala compartida: Hero display 32/40/48 px; títulos de página 28/36/40 px; títulos de sección 24/28/32 px; eyebrows 12 px.
+- Home: H1 ajustado a 32 px en mobile y 48 px desde tablet; eyebrow más legible. Se conserva el hero existente, su imagen, contenido y CTAs.
+- Inventario: títulos de tarjetas ajustados a 16 px con peso semibold; se preservan datos, estados, acciones y estructura de cards.
+- Snapshots de inventario actualizados para desktop y mobile como referencia visual intencional del cambio.
+- Se agregó una prueba de escala tipográfica para Home y heroes interiores en 320, 390, 768 y 1440 px.
+- La auditoría Axe del catálogo ahora espera a que termine la transición de página antes de medir contraste, evitando falsos positivos por captura durante la animación.
+
+### Validación local sobre la rama candidata
+- `npm run lint`: PASS.
+- `npm run test:unit`: **118/118 PASS**.
+- `npm run build`: PASS.
+- `npm run check:bundle`: PASS; 407.39 KiB gzip total, dentro del presupuesto de 450 KiB.
+- Home/navigation y escala tipográfica: **12/12 PASS**.
+- Inventario público, mapa, cards, filtros y Axe desktop/mobile: **28/28 PASS**.
+- Dashboard, solicitudes, login, Media Kit builder y editor de soportes: **14/14 PASS**.
+- Accesibilidad crítica WCAG 2.1/2.2 AA, desktop: **18/18 PASS**.
+- Accesibilidad crítica WCAG 2.1/2.2 AA, mobile: **18/18 PASS**.
+- Accesibilidad de navegación y formularios: **10/10 PASS**.
+- Fases estéticas y responsive: **8/8 PASS**.
+
+Estas pruebas son verificaciones automatizadas locales del candidato; no equivalen a aprobación visual manual ni sustituyen la ejecución de los workflows completos en GitHub.
+
+### Alcance preservado
+- Sin nuevas pantallas ni funcionalidades.
+- Sin cambios en API, esquema Neon, datos, autenticación, permisos, pricing o reglas comerciales.
+- Sin cambios en `main` ni Production.
+
+### Pendiente
+- Esperar CI, CI Candidate y Visual QA de GitHub sobre el nuevo commit.
+- Mantener QA visual manual autenticado, recorrido con lector de pantalla, inspección DevTools y revisión independiente como requisitos pendientes de cierre.

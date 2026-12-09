@@ -57,6 +57,29 @@ test.describe('Inicio · navegación principal', () => {
   });
 
 
+  test('mantiene una escala tipográfica precisa entre Home y heroes interiores', async ({ page }) => {
+    for (const viewport of [
+      { width: 320, height: 800, home: '32px' },
+      { width: 390, height: 844, home: '32px' },
+      { width: 768, height: 900, home: '48px' },
+      { width: 1440, height: 900, home: '48px' },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      const homeTitle = page.getByRole('heading', { level: 1 });
+      await expect(homeTitle).toHaveCSS('font-size', viewport.home);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/soportes');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-size', '28px');
+    await expect(page.locator('.text-eyebrow').first()).toHaveCSS('font-size', '12px');
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-size', '40px');
+  });
+
   test('muestra la sección editorial de casos OOH y DOOH sin atribuir campañas o resultados no verificados', async ({ page }) => {
     const section = page.getByRole('region', { name: 'Casos de éxito' });
     await expect(section).toBeVisible();

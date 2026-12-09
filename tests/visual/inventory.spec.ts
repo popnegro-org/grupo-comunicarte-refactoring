@@ -27,6 +27,7 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('cumple criterios automatizables WCAG 2.1 AA en el catálogo público', async ({ page }) => {
+    await expect(page.getByTestId('page-transition')).toHaveCSS('opacity', '1');
     const accessibility = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
