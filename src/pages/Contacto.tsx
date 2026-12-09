@@ -12,10 +12,11 @@ export default function Contacto() {
     <div className="flex flex-1 flex-col bg-[#F9F9F9]">
       <InteriorHero
         eyebrow={isMediaKit ? 'Media Kit' : 'Contacto'}
+        tone="dark"
         title={isMediaKit ? 'Tu selección, lista para avanzar.' : 'Hablemos de tu próxima campaña.'}
         description={isMediaKit ? 'Este es el cierre de tu selección: completá tus datos y enviá la solicitud para que el equipo comercial prepare tu propuesta.' : 'Contanos qué necesitás comunicar y te ayudamos a encontrar la solución OOH o DOOH adecuada.'}
         compact
-        actions={<Link to="/inventario" className={buttonStyles({ variant: 'outline' })}>Volver al inventario</Link>}
+        actions={<Link to="/inventario" className={buttonStyles({ variant: 'outline', className: 'border-white/50 bg-white/5 text-white hover:border-white/70 hover:bg-white/10 hover:text-white' })}>Volver al inventario</Link>}
       />
 
       <div className="page-container py-7 md:py-9">
