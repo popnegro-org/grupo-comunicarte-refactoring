@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { cn } from '../../lib/utils';
 
 export interface DetailTab {
@@ -32,9 +32,6 @@ export function DetailTabs({ tabs }: DetailTabsProps) {
   };
 
   if (!tabs.length) return null;
-
-  const activeTabId = baseId + '-tab-' + activeTab.id;
-  const activePanelId = baseId + '-panel-' + activeTab.id;
 
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -80,34 +77,25 @@ export function DetailTabs({ tabs }: DetailTabsProps) {
       </div>
 
       <div className="min-h-[120px] p-4 sm:p-5">
-        {tabs.filter((tab) => tab.id !== activeTab.id).map((tab) => (
-          <div
-            key={tab.id}
-            id={baseId + '-panel-' + tab.id}
-            role="tabpanel"
-            aria-labelledby={baseId + '-tab-' + tab.id}
-            tabIndex={-1}
-            hidden
-          >
-            {tab.content}
-          </div>
-        ))}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab.id}
-            id={activePanelId}
-            role="tabpanel"
-            aria-labelledby={activeTabId}
-            tabIndex={0}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.15 }}
-            className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2"
-          >
-            {activeTab.content}
-          </motion.div>
-        </AnimatePresence>
+        {tabs.map((tab) => {
+          const isActive = tab.id === activeTab.id;
+          return (
+            <motion.div
+              key={tab.id}
+              id={baseId + '-panel-' + tab.id}
+              role="tabpanel"
+              aria-labelledby={baseId + '-tab-' + tab.id}
+              tabIndex={isActive ? 0 : -1}
+              hidden={!isActive}
+              initial={false}
+              animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
+              transition={{ duration: 0.15 }}
+              className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2"
+            >
+              {tab.content}
+            </motion.div>
+          );
+        })}
       </div>
     </div>
   );
