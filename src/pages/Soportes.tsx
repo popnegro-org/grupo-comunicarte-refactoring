@@ -43,7 +43,8 @@ export default function Soportes() {
   return (
     <div className="flex w-full flex-col bg-white">
       <InteriorHero
-        eyebrow="Ecosistema de medios"
+        eyebrow="Ecosistema de medios"        tone="dark"
+
         title="Soportes diseñados para hacerse notar."
         description="Un ecosistema de medios Out-of-Home que combina presencia tradicional, tecnología digital y formatos móviles para conectar tu marca con la ciudad."
         imageSrc="/images/soportes-tradicionales-mendoza.webp"
