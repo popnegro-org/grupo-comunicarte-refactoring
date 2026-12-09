@@ -110,7 +110,14 @@ Se utilizaron las pantallas exportadas de Stitch como referencia visual, sin ree
 - Accesibilidad de navegación y formularios: **10/10 PASS**.
 - Fases estéticas y responsive: **8/8 PASS**.
 
-Estas pruebas son verificaciones automatizadas locales del candidato; no equivalen a aprobación visual manual ni sustituyen la ejecución de los workflows completos en GitHub.
+### Workflows GitHub verificados sobre HEAD `1983c293d22c734b65a3447c64ef29952a77b105` (mismo código de aplicación `e611901`)
+- CI [48412392821](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48412392821): **SUCCESS** — lint/typecheck, 118 unit tests, build y bundle budget.
+- CI Candidate [48412393040](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48412393040): **SUCCESS** — preflight y E2E autenticado de administración contra Neon Preview aislado. Evidencia [16339660545](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48412393040/artifacts/16339660545).
+- Visual QA [48412392952](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48412392952): **SUCCESS — 160 PASS / 2 SKIP**. Los 162 tests finalizaron y los snapshots comprometidos se validaron sin regeneración automática. Artefacto [16338772013](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48412392952/artifacts/16338772013).
+- Vercel Preview deployment [dpl_4yz13DoFP9hSyryFiqUDwGANPqJH](https://vercel.com/popnegros-projects/grupo-comunicarte-refactoring/4yz13DoFP9hSyryFiqUDwGANPqJH): **READY**, branch `uxui-evolution-candidate`.
+- Smoke público sobre Preview: Home y Soportes con tipografía esperada; Inventario devuelve 28 soportes; sin overflow horizontal en 320, 390, 768, 1280 y 1440 px; mapa muestra marcadores y abre el detalle; consola sin errores JS. `/novedades` muestra 3 bloques de muestra, disclaimer visible y continúa fuera del sitemap.
+
+Estas verificaciones automatizadas y smoke público no reemplazan la revisión visual manual autenticada ni el recorrido manual con lector de pantalla.
 
 ### Alcance preservado
 - Sin nuevas pantallas ni funcionalidades.
@@ -118,5 +125,4 @@ Estas pruebas son verificaciones automatizadas locales del candidato; no equival
 - Sin cambios en `main` ni Production.
 
 ### Pendiente
-- Esperar CI, CI Candidate y Visual QA de GitHub sobre el nuevo commit.
-- Mantener QA visual manual autenticado, recorrido con lector de pantalla, inspección DevTools y revisión independiente como requisitos pendientes de cierre.
+- Mantener QA visual manual autenticado, recorrido con lector de pantalla, inspección DevTools del flujo autenticado y revisión independiente como requisitos pendientes de cierre.
