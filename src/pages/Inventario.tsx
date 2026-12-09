@@ -9,6 +9,7 @@ import { useSelection } from '../context/SelectionContext';
 import { Button } from '../components/ui/Button';
 import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { Loader2, AlertCircle, RefreshCw, Layers, ArrowRight } from 'lucide-react';
+import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 
 type DisponibilidadFilter = Disponibilidad | 'todos';
 
@@ -228,6 +229,7 @@ export default function Inventario() {
           </div>
         </div>
       )}
+      <PublicPageCTA />
     </div>
   );
 }
