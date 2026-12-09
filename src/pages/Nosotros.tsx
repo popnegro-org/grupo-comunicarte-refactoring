@@ -25,7 +25,8 @@ export default function Nosotros() {
   return (
     <div className="flex w-full flex-col bg-white">
       <InteriorHero
-        eyebrow="Grupo Comunicarte · Publicidad exterior"
+        eyebrow="Grupo Comunicarte · Publicidad exterior"        tone="dark"
+
         title="Conectamos marcas con audiencias en movimiento."
         description="Somos especialistas en Publicidad Exterior. Conectamos anunciantes con las ubicaciones más transitadas mediante una gestión ágil y transparente, pero sobre todo entendiendo las dinámicas demográficas de las plazas en las que operamos."
         imageSrc="/images/soportes-tradicionales-mendoza.webp"
