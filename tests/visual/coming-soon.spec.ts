@@ -118,7 +118,7 @@ test.describe('Coming Soon · contacto comercial', () => {
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.ok()).toBeTruthy();
     expect(await sitemap.text()).toContain('<loc>https://grupocomunicarte.com.ar/</loc>');
-    expect(await sitemap.text()).toContain('<loc>https://grupocomunicarte.com.ar/novedades</loc>');
+    expect(await sitemap.text()).not.toContain('<loc>https://grupocomunicarte.com.ar/novedades</loc>');
   });
 
   test('mantiene el diseño sin desbordamiento horizontal en móvil y escritorio', async ({ page }) => {
