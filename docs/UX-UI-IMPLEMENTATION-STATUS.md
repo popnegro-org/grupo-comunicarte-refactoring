@@ -1,52 +1,64 @@
 # Estado de implementación UX/UI — Grupo Comunicarte OOH
 
-**Rama:** `uxui-evolution-candidate`
-**PR:** [#105](https://github.com/popnegro-org/grupo-comunicarte-refactoring/pull/105)
-**Alcance:** implementación incremental de la propuesta `UX-UI-EVOLUTION-PROPOSAL.md`.
+**Rama:** `uxui-evolution-candidate`  
+**PR:** [#105](https://github.com/popnegro-org/grupo-comunicarte-refactoring/pull/105) — Draft  
+**Base:** `pmv-validation-candidate`  
+**Última revisión de código:** 9 dic 2026 · commit `3ba5a84dc8873a06e85702705951ae494629c00d`
 
-## Implementado en esta iteración
+## Implementado
 
 ### Sistema visual compartido
-- Tokens institucionales azul `#173B57`, verde de marca y verde de interacción `#009966`.
-- Foco visible unificado en `#009966`; los fondos de acciones con texto blanco usan un verde más oscuro para cumplir contraste AA.
-- Botones, campos, badges y estados administrativos con alturas, bordes y jerarquía más consistentes.
-- Estados de inventario y gestión mantienen etiqueta textual e iconografía; no se cambia su semántica.
-- Se redujeron sombras decorativas y radios excesivos en superficies operativas.
+- Tokens institucionales: azul `#173B57`, verde de marca y verde de interacción `#009966`.
+- Componentes compartidos para botones, campos, badges, estados y foco visible.
+- Contraste de acciones, bordes y superficies operativas más consistentes; sombras y radios decorativos reducidos.
+- Respeto por `prefers-reduced-motion`.
 
-### Administración
-- Shell del Dashboard con jerarquía azul institucional, navegación activa verde y grupos de navegación más legibles.
-- Dashboard con superficies y KPIs normalizados; se conservan cálculos y datos del endpoint.
-- Inventario administrativo con filtros, tabla, acciones y estados visualmente alineados.
-- Login con superficie, jerarquía, campos y foco alineados al sistema compartido.
+### Sitio público e inventario
+- Inicio, soluciones, navegación y contacto con lenguaje OOH/DOOH/LED móvil y cobertura Mendoza/Buenos Aires.
+- Toolbar pública de inventario, filtros, búsqueda, selección de vista mapa/catálogo y selección persistente para Media Kit.
+- Grilla de tarjetas responsive con formato, ubicación, estado, recursos multimedia y datos técnicos disponibles.
+- Detalle lateral de soporte actualizado: ID canónico, plaza, formato, disponibilidad, datos técnicos existentes, ubicación, información y acción contextual.
+- Pestañas del detalle con relaciones ARIA, foco visible, navegación por teclado (flechas, Inicio y Fin) y desplazamiento horizontal en pantallas estrechas.
+- El detalle no completa métricas ni características ausentes con estimaciones.
 
-### Inventario y Media Kit
-- Toolbar pública de inventario con campos, filtros y foco consistentes.
-- Revisión pública de selección Media Kit con jerarquía azul y acciones compartidas.
-- Constructor con secciones explícitas para cliente, inversión global, período y soportes; se preserva la separación entre tarifas internas y documentos para el cliente.
-- Bandeja de solicitudes y acciones del flujo Media Kit con superficies y estados más consistentes.
+### Administración y Media Kit
+- Shell y navegación administrativa, Dashboard/KPIs, tabla y filtros de inventario y Login.
+- Bandeja de solicitudes, constructor y flujo administrativo de Media Kit con cliente, soportes, período, inversión global y separación de tarifas internas.
+- El documento del cliente mantiene el importe global aprobado; las tarifas internas no se exponen como líneas comerciales.
+- Estados de exportación y entrega preservan la distinción entre generar, descargar y registrar entrega.
 
-## Validaciones ejecutadas
+## Validaciones verificadas antes de los últimos cambios de detalle
 
-- `npm ci`: PASS.
-- `npm run lint` (TypeScript): PASS.
-- `npm run test:unit`: 118/118 PASS.
-- `npm run build`: PASS.
-- `npm run check:bundle`: PASS; bundle dentro de los presupuestos del PMV.
-- Playwright Dashboard responsive + solicitudes + accesibilidad del constructor: 10/10 PASS.
-- Playwright inventario + selección + flujo de Media Kit: 42/42 PASS.
-- Playwright accesibilidad crítica para `/mediakits`, `/dashboard`, `/dashboard/solicitudes` y `/dashboard/mediakits/nuevo`, desktop y móvil: 8/8 PASS.
-- Playwright Login desktop/móvil + axe: 2/2 PASS.
-- Suite visual completa: 154 PASS, 2 SKIP (intencionales ya presentes en los escenarios Coming Soon), 0 FAIL; 156 casos en Chromium desktop y móvil.
+- `npm ci`, TypeScript/lint, unit tests 118/118, build y bundle budget: PASS.
+- Visual QA: 154 PASS, 2 SKIP intencionales, 0 FAIL.
+- E2E autenticado contra Vercel Preview: 13/13 PASS.
+- Exportación PDF y PPTX, persistencia, descargas autenticadas e integridad SHA-256: PASS.
+- Registro de entrega y evento de auditoría: PASS.
+- Fixture sintético de QA restaurado a `draft`; no se modificaron datos comerciales reales.
+- Evidencia E2E: [CI Candidate 48223616297](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48223616297).
+- Evidencia Visual QA: [Visual QA 48223616363](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48223616363).
 
-## Pendiente de esta evolución
+**Importante:** esos resultados corresponden al commit anterior a la última actualización del panel de detalle y las pestañas. La ejecución CI Candidate posterior asociada a los nuevos cambios quedó cancelada; no se atribuye PASS a los cambios más recientes hasta repetir CI y Visual QA.
 
-- QA autenticado contra despliegue de Preview con credenciales E2E configuradas.
-- Revisión visual autenticada de editor, preview y reserva de soportes en todos los viewports.
-- Completar la normalización visual del detalle lateral del Media Kit, estados de exportación/entrega y componentes secundarios restantes.
-- Revisar accesibilidad manual con teclado y lector de pantalla, además del análisis automatizado.
-- QA de consola y regresión visual completa contra una baseline aprobada.
-- Revisión independiente del PR antes de cualquier merge.
+## Estado operativo de Preview
+
+- Neon Preview: branch `br-lively-field-aul0b0ou`; no se modificó Production.
+- Catálogo API: 28 soportes documentados.
+- `mza-trad-16`: archivado y excluido del catálogo público en Preview; se conserva el registro y su histórico.
+- R2 Preview: buckets `gc-mediakit-preview` y `gc-mediakit-preview-exports`; credenciales y variables limitadas a Preview de `uxui-evolution-candidate`.
+- Medios: 33/33 referencias firmadas; 32/32 miniaturas respondieron correctamente; endpoint de video con tipo de contenido esperado.
+- PDF/PPTX: persistencia y descarga autenticadas verificadas en E2E.
+- No se reutilizaron credenciales ni buckets de Production.
+
+## Pendiente para declarar cierre
+
+1. Repetir CI Candidate, CI y Visual QA sobre el HEAD actual; resolver cualquier regresión.
+2. QA visual manual autenticado del mapa, panel de detalle, editor, preview y reserva en viewports 320, 360, 390, 414, 768, 1024, 1280 y 1440 px.
+3. QA manual de teclado y lector de pantalla en el flujo público completo y en administración.
+4. Revisar errores de consola del happy path, distinguiéndolos de respuestas negativas esperadas de pruebas de seguridad.
+5. Comparación visual con baseline aprobada.
+6. Obtener revisión independiente de `smartweb-pmv`; al último chequeo no había reviews formales ni threads.
 
 ## Límites respetados
 
-No se modificaron Neon, Production, DNS, disponibilidad, ownership, asignaciones de tenant, pricing, integraciones, credenciales ni reglas comerciales. No se generaron ni enviaron comunicaciones reales. El PR permanece en borrador y no se realizó merge.
+No se cambian disponibilidad, ownership, tenant, pricing, reglas comerciales ni datos productivos. No se modifican `main`, Production ni DNS. No se envían comunicaciones reales. El PR permanece Draft; NO-GO para merge hasta completar QA, revisión independiente y autorización humana.
