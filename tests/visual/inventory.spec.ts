@@ -125,7 +125,7 @@ test.describe('Inventario · regresión visual', () => {
       expect(panelId).toBeTruthy();
       await expect(page.locator('[id="' + panelId + '"]')).toHaveCount(1);
     }
-    await expect(page.getByRole('tabpanel').filter({ hidden: true })).toHaveCount(2);
+    await expect(page.locator('[role="tabpanel"][hidden]')).toHaveCount(2);
     await infoTab.focus();
     await page.keyboard.press('ArrowRight');
     await expect(characteristicsTab).toHaveAttribute('aria-selected', 'true');
