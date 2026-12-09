@@ -34,7 +34,7 @@ export default function Nosotros() {
         actions={
           <>
             <Link to="/inventario" className={buttonStyles()}>Explorar inventario <ArrowRight className="h-4 w-4" /></Link>
-            <Link to="/contacto" className={buttonStyles({ variant: 'outline' })}>Hablar con ventas</Link>
+            <Link to="/contacto" className={buttonStyles({ variant: 'outline', className: 'border-white/50 bg-white/5 text-white hover:border-white/70 hover:bg-white/10 hover:text-white' })}>Hablar con ventas</Link>
           </>
         }
       />
