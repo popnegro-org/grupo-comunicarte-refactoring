@@ -2,6 +2,7 @@ import { ArrowRight, Target, TrendingUp, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { buttonStyles } from '../components/ui/Button';
 import { InteriorHero } from '../components/layout/InteriorHero';
+import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 
 export default function Nosotros() {
   const pillars = [
@@ -119,6 +120,7 @@ export default function Nosotros() {
           </div>
         </div>
       </section>
+      <PublicPageCTA />
     </div>
   );
 }
