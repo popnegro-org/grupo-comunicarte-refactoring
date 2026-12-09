@@ -63,3 +63,10 @@ Runs ejecutados sobre el código de aplicación del candidato y repetidos en HEA
 - Se intentó reabrir el escritorio de QA existente, pero Vercel indicó que esa sesión ya no existe. No se creó otra sesión facturable ni se simuló una validación manual.
 - PR #105 permanece Draft y NO-GO para merge hasta completar QA manual, revisión independiente y recibir autorización humana.
 - No se modifican `main`, Production, DNS, disponibilidad, ownership, tenant, pricing ni se envían comunicaciones reales.
+
+
+## Iteración adicional — cobertura automatizada de accesibilidad
+- Se incorporó `@axe-core/playwright` en `tests/visual/coming-soon.spec.ts` para analizar la página comercial contra tags WCAG 2.1 A/AA.
+- Commit: `b5ae8c61ea5f6a7dc597003390fad5d014eab925`.
+- **Estado:** pendiente de ejecución CI/Preview en el nuevo HEAD. No se declara aprobado ni se reemplaza el recorrido manual con lector de pantalla.
+- El commit agrega 10 líneas de prueba y no modifica código de producción.
