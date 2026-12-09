@@ -3,7 +3,7 @@
 **Rama:** `uxui-evolution-candidate`  
 **PR:** [#105](https://github.com/popnegro-org/grupo-comunicarte-refactoring/pull/105) — Draft  
 **Base:** `pmv-validation-candidate`  
-**Último código de aplicación probado:** `15f15649c59bcbaeaf621f3a2ad2f1ef992cb414`. Los commits posteriores de esta rama solo actualizan documentación y no cambian la aplicación.
+**Último código de aplicación probado:** `e61190134480910e634ed74de3440f4829b9c11a` — refinamiento incremental de Stitch validado localmente; workflows completos de GitHub para este commit pendientes.
 
 ## Implementado
 
@@ -84,6 +84,8 @@ Runs ejecutados sobre el código de aplicación del candidato y repetidos en HEA
 
 
 ## Refinamiento incremental basado en Stitch — 09/12/2026
+
+**Commit:** `e61190134480910e634ed74de3440f4829b9c11a`.
 
 Se utilizaron las pantallas exportadas de Stitch como referencia visual, sin reemplazar páginas ni alterar la arquitectura existente.
 
