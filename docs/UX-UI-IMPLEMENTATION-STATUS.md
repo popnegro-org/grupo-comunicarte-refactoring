@@ -68,5 +68,16 @@ Runs ejecutados sobre el código de aplicación del candidato y repetidos en HEA
 ## Iteración adicional — cobertura automatizada de accesibilidad
 - Se incorporó `@axe-core/playwright` en `tests/visual/coming-soon.spec.ts` para analizar la página comercial contra tags WCAG 2.1 A/AA.
 - Commit: `b5ae8c61ea5f6a7dc597003390fad5d014eab925`.
-- **Estado:** pendiente de ejecución CI/Preview en el nuevo HEAD. No se declara aprobado ni se reemplaza el recorrido manual con lector de pantalla.
+- **Estado:** PASS en Visual QA [48372706613](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48372706613): 156 passed, 2 skipped. La prueba corre en la página comercial; no reemplaza el recorrido manual con lector de pantalla.
 - El commit agrega 10 líneas de prueba y no modifica código de producción.
+
+
+## Revalidación de cierre — HEAD `8b4b6b51b55ff924e66d06658831900057d9e944`
+
+- CI [48372706749](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48372706749): **SUCCESS**.
+- CI Candidate [48372706769](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48372706769): **SUCCESS**; preflight Preview aislado y Playwright E2E autenticado **13/13 PASS**. Artefacto [16318741336](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48372706769/artifacts/16318741336).
+- Visual QA [48372706613](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48372706613): **SUCCESS — 156 PASS / 2 SKIP**. Incluye la auditoría automatizada Axe WCAG 2.1 A/AA de la página comercial. No se modificaron snapshots.
+- Comparación GitHub entre `15f15649c59bcbaeaf621f3a2ad2f1ef992cb414` y este HEAD: solo cambios en `docs/UX-UI-IMPLEMENTATION-STATUS.md` y `tests/visual/coming-soon.spec.ts`; no cambió el código de aplicación.
+- Preview usado por el E2E: [deployment candidato](https://grupo-comunicarte-refactoring-git-uxu-47dad8-popnegros-projects.vercel.app). El preflight confirmó branch Neon Preview esperada, 28 soportes públicos, soporte archivado oculto y pricing privado.
+
+**Pendientes que permanecen:** QA visual manual autenticado en los 8 viewports, recorrido manual completo de teclado/lector de pantalla, inspección DevTools de consola y revisión independiente formal. La prueba Axe de la página comercial no sustituye esos controles ni audita todas las rutas.
