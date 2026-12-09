@@ -121,9 +121,9 @@ export async function handleMediaKitExportDelete(req: Request, res: Response) {
     if (!kitId || !format) return res.status(400).json({ status: 'error', message: 'Formato PDF/PPTX inválido.' });
 
     const existingKey = await getMediaKitExportStorageKey(kitId, format);
+    if (!existingKey) return res.status(404).json({ status: 'error', message: 'Documento del Media Kit no encontrado.' });
     if (existingKey !== createMediaKitAssetKey(kitId, format)) {
       return res.status(409).json({ status: 'error', message: 'La referencia de almacenamiento no coincide con el documento esperado.' });
-    }
     }
     await getMediaKitExportStorageAdapter().delete(existingKey);
     await removeMediaKitExport(kitId, format);
