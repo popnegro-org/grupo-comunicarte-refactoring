@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { LocationRecord, MobileRoute, InventoryItem, isMobileRoute, getDisponibilidad } from '../../types';
 import { MapPin, MonitorPlay, PanelTop, Navigation, Check, Plus } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { MediaCarousel } from './MediaCarousel';
+import { SupportMedia, mediaSlides } from '../inventory/SupportCardPrimitives';
 import { DetailTabs } from './DetailTabs';
 import { ContactSlide } from './ContactSlide';
 import { Button } from '../ui/Button';
@@ -43,9 +43,11 @@ function getKeyAttributes(item: InventoryItem): string[] {
 
 export function LocationDetail({ item }: LocationDetailProps) {
   const [view, setView] = useState<'detail' | 'contact'>('detail');
+  const [mediaIndex, setMediaIndex] = useState(0);
   const { isSelected, toggleSelect } = useSelection();
   const isRoute = isMobileRoute(item);
-  const hasImages = item.imageUrls && item.imageUrls.length > 0;
+  const slides = mediaSlides(item);
+  const activeMediaIndex = slides.length ? Math.min(mediaIndex, slides.length - 1) : 0;
   const disponibilidad = getDisponibilidad(item);
   const isAvailable = disponibilidad === 'disponible';
   const isReserved = disponibilidad === 'reservado';
@@ -77,7 +79,7 @@ export function LocationDetail({ item }: LocationDetailProps) {
           </motion.div>
         ) : (
           <motion.div key="detail" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }}>
-            {hasImages && <div className="mb-5 overflow-hidden rounded-xl border border-gray-200"><MediaCarousel urls={item.imageUrls!} altPrefix={item.name} /></div>}
+            {slides.length > 0 && <div className="mb-5 aspect-[16/9] overflow-hidden rounded-xl border border-gray-200 bg-slate-100"><SupportMedia slides={slides} index={activeMediaIndex} onPrevious={() => setMediaIndex((activeMediaIndex - 1 + slides.length) % slides.length)} onNext={() => setMediaIndex((activeMediaIndex + 1) % slides.length)} onSelect={setMediaIndex} alt={'Soporte publicitario ' + item.name} priority /></div>}
             <div className="mb-5 flex items-start gap-3">
               <div className={cn(
                 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border',
