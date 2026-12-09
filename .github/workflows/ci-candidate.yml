@@ -525,7 +525,7 @@ jobs:
       options: --user 1001
     timeout-minutes: 35
     env:
-      PLAYWRIGHT_BASE_URL: https://grupo-comunicarte-refactoring-4mu0qj1x3-popnegros-projects.vercel.app
+      PLAYWRIGHT_BASE_URL: https://grupo-comunicarte-refactoring-git-uxu-47dad8-popnegros-projects.vercel.app
       EXPECTED_DATABASE_BRANCH: br-lively-field-aul0b0ou
       EXPECTED_DEPLOYMENT_COMMIT: ${{ github.event.pull_request.head.sha }}
     steps:
