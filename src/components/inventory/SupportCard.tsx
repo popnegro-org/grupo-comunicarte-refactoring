@@ -167,7 +167,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           </div>
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain p-4 sm:p-5">
         {titleBlock}
         <div className="mt-5"><FactStrip item={item} /></div>
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
