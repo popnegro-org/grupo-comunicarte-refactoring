@@ -22,7 +22,7 @@ interface SupportCardProps {
   imagePriority?: boolean;
 }
 
-const cardBase = 'overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
+const cardBase = 'flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
 
 export function SupportCard({ item, variant = 'catalog', selectable = false, onRemove, imagePriority = false }: SupportCardProps) {
   const navigate = useNavigate();
@@ -66,7 +66,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   const titleBlock = (
     <div className="min-w-0">
       <div className="flex items-center gap-2"><TypeBadge item={item} /></div>
-      <h3 className="mt-1.5 line-clamp-2 text-base font-semibold leading-snug text-slate-950">{item.name}</h3>
+      <h3 className="mt-1.5 line-clamp-2 min-h-[2.75rem] break-words text-base font-semibold leading-snug text-slate-950">{item.name}</h3>
       <div className="mt-2"><LocationLine item={item} /></div>
     </div>
   );
@@ -75,11 +75,11 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
     return (
       <article className={`${cardBase} rounded-3xl`}>
         {media}
-        <div className="p-5 sm:p-6">
+        <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
           {titleBlock}
           <div className="mt-5"><FactStrip item={item} /></div>
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
-          <button type="button" onClick={openDetail} className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white hover:bg-slate-800">
+          <button type="button" onClick={openDetail} className="mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white hover:bg-slate-800">
             Ver soporte <ArrowRight className="h-4 w-4" />
           </button>
         </div>
@@ -92,17 +92,17 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
     return (
       <article className={`${cardBase} rounded-2xl border-slate-200`}>
         {media}
-        <div className="p-4 sm:p-5">
+        <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
           {titleBlock}
           <div className="mt-5"><FactStrip item={item} /></div>
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
-          <div className="mt-5 flex gap-3">
+          <div className="mt-auto flex flex-col gap-2 pt-5 sm:flex-row sm:gap-3">
             {canSelectMap ? (
-              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-slate-950 text-white hover:bg-slate-800'}`}>
+              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 w-full min-w-0 flex-1 items-center justify-center gap-2 whitespace-normal break-words rounded-xl px-3 py-2 text-center text-xs font-bold ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-slate-950 text-white hover:bg-slate-800'}`}>
                 {selected ? <Check className="h-4 w-4 text-emerald-600" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar selección' : 'Añadir al Mediakit'}
               </button>
             ) : status === 'reservado' ? (
-              <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-900">
+              <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 w-full min-w-0 flex-1 items-center justify-center whitespace-normal break-words rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs font-bold text-amber-900">
                 Consultar disponibilidad
               </button>
             ) : null}
@@ -129,7 +129,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
     return (
       <article className={`${cardBase} rounded-2xl`}>
         {media}
-        <div className="p-4 sm:p-5">
+        <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
           {titleBlock}
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
             <span className="text-xs font-semibold text-slate-800">Estado operativo</span>
@@ -165,11 +165,11 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           </div>
         )}
       </div>
-      <div className="p-4 sm:p-5">
+      <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
         {titleBlock}
         <div className="mt-5"><FactStrip item={item} /></div>
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
-        <div className="mt-5 flex gap-3">
+        <div className="mt-auto flex flex-col gap-2 pt-5 sm:flex-row sm:gap-3">
           {canSelect ? (
             <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-slate-950 text-white hover:bg-slate-800'}`}>
               {selected ? <Check className="h-4 w-4 text-emerald-600" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar selección' : 'Seleccionar'}
@@ -179,7 +179,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
               Consultar disponibilidad
             </button>
           ) : null}
-          <button type="button" onClick={openDetail} className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold ${canSelect || status === 'reservado' ? 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50' : 'bg-slate-950 text-white'}`}>
+          <button type="button" onClick={openDetail} className={`flex min-h-11 w-full min-w-0 items-center justify-center gap-2 whitespace-normal break-words rounded-xl px-3 py-2 text-center text-xs font-bold sm:w-auto ${canSelect || status === 'reservado' ? 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50' : 'bg-slate-950 text-white'}`}>
             Ver soporte <ArrowRight className="h-4 w-4" />
           </button>
         </div>
