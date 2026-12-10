@@ -1,16 +1,10 @@
 import { isMobileRoute } from '../types';
 import type { InventoryItem, MobileRoute } from '../types';
 
-const MISSING_FACT_VALUE = 'A confirmar';
-
 export interface SupportCardFact {
   label: string;
   value: string;
   priority: number;
-}
-
-function textOrPending(value?: string | null): string {
-  return typeof value === 'string' && value.trim() ? value.trim() : MISSING_FACT_VALUE;
 }
 
 export function formatImpacts(value?: number | string | null): string | null {
@@ -24,49 +18,47 @@ export function formatImpacts(value?: number | string | null): string | null {
 }
 
 /**
- * Every support family exposes its three canonical facts.
- * Missing editorial data is explicit; it is never calculated or invented.
+ * Show only source-backed facts. Missing editorial data is omitted, never invented.
  */
 export function getCardFacts(item: InventoryItem): SupportCardFact[] {
   const technical = item.technical;
-  const impacts: SupportCardFact = {
+  const impactsValue = formatImpacts(technical?.monthly_impacts);
+  const impacts: SupportCardFact | null = impactsValue ? {
     label: 'Impactos / mes',
-    value: formatImpacts(technical?.monthly_impacts) ?? MISSING_FACT_VALUE,
+    value: impactsValue,
     priority: 4,
-  };
+  } : null;
 
   if (item.family === 'led_mobile' || item.tipo_soporte === 'led_movil') {
     const route = isMobileRoute(item) ? item as MobileRoute : null;
     const spotSeconds = technical?.spot_duration_seconds;
     return [
-      { label: 'Duración', value: textOrPending(route?.duration), priority: 1 },
+      ...(route?.duration?.trim() ? [{ label: 'Duración', value: route.duration.trim(), priority: 1 }] : []),
       {
         label: 'Spot',
-        value: spotSeconds !== null && spotSeconds !== undefined && Number(spotSeconds) > 0
-          ? `${spotSeconds}s`
-          : MISSING_FACT_VALUE,
+        value: spotSeconds !== null && spotSeconds !== undefined && Number(spotSeconds) > 0 ? `${spotSeconds}s` : '',
         priority: 3,
       },
-      impacts,
-    ];
+      ...(impacts ? [impacts] : []),
+    ].filter((fact) => fact.value);
   }
 
   if (item.family === 'led' || item.tipo_soporte === 'led' || (item.tipo_soporte as string) === 'pantallas_led') {
     return [
-      { label: 'Medidas', value: textOrPending(technical?.measures), priority: 1 },
-      { label: 'Resolución', value: textOrPending(technical?.resolution), priority: 2 },
-      impacts,
+      ...(technical?.measures?.trim() ? [{ label: 'Medidas', value: technical.measures.trim(), priority: 1 }] : []),
+      ...(technical?.resolution?.trim() ? [{ label: 'Resolución', value: technical.resolution.trim(), priority: 2 }] : []),
+      ...(impacts ? [impacts] : []),
     ];
   }
 
   const faces = technical?.caras;
   return [
-    { label: 'Medidas', value: textOrPending(technical?.measures), priority: 1 },
+    ...(technical?.measures?.trim() ? [{ label: 'Medidas', value: technical.measures.trim(), priority: 1 }] : []),
     {
       label: 'Caras',
-      value: faces !== null && faces !== undefined && Number(faces) > 0 ? String(faces) : MISSING_FACT_VALUE,
+      value: faces !== null && faces !== undefined && Number(faces) > 0 ? String(faces) : '',
       priority: 3,
     },
-    impacts,
-  ];
+    ...(impacts ? [impacts] : []),
+  ].filter((fact) => fact.value);
 }
