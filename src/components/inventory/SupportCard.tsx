@@ -22,7 +22,7 @@ interface SupportCardProps {
   imagePriority?: boolean;
 }
 
-const cardBase = 'flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
+const cardBase = 'flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
 
 export function SupportCard({ item, variant = 'catalog', selectable = false, onRemove, imagePriority = false }: SupportCardProps) {
   const navigate = useNavigate();
