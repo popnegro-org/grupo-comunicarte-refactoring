@@ -81,5 +81,5 @@ export function FactStrip({ item }: { item: InventoryItem }) {
 export function LocationLine({ item }: { item: InventoryItem }) {
   const address = 'address' in item ? item.address : undefined;
   const city = item.ciudad === 'mendoza' ? 'Mendoza' : 'Buenos Aires';
-  return <p className="flex min-w-0 items-center gap-1.5 truncate text-xs text-slate-700"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{address || city}</span></p>;
+  return <p className="flex min-w-0 items-start gap-1.5 text-xs leading-snug text-slate-700"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span className="min-w-0 break-words">{address || city}</span></p>;
 }
