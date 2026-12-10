@@ -7,7 +7,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(({ className, ...pr
   <input
     ref={ref}
     className={cn(
-      "flex h-10 w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/15 focus-visible:border-gray-400 disabled:cursor-not-allowed disabled:opacity-50",
+      "flex h-10 w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder:text-[#64748b] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]/20 focus-visible:border-[#009966] disabled:cursor-not-allowed disabled:opacity-50",
       className
     )}
     {...props}
@@ -21,7 +21,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ classNa
   <textarea
     ref={ref}
     className={cn(
-      "flex min-h-28 w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/15 focus-visible:border-gray-400 disabled:cursor-not-allowed disabled:opacity-50 resize-none",
+      "flex min-h-28 w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-[#64748b] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]/20 focus-visible:border-[#009966] disabled:cursor-not-allowed disabled:opacity-50 resize-none",
       className
     )}
     {...props}

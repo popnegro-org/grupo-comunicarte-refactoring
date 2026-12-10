@@ -2,29 +2,30 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { buttonStyles } from '../components/ui/Button';
 import { InteriorHero } from '../components/layout/InteriorHero';
+import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 
 export default function Soluciones() {
   const soluciones = [
     {
       index: '01',
-      title: 'Campañas de Cobertura Masiva',
-      description: 'Maximizamos el alcance de tu marca utilizando circuitos estratégicos de cartelería tradicional en los principales nudos viales y accesos.',
+      title: 'Publicidad exterior tradicional',
+      description: 'Cartelería ubicada en espacios de vía pública. Consultá las ubicaciones y la disponibilidad de cada soporte en el inventario.',
       label: 'Vía pública',
       image: '/images/soportes-tradicionales-mendoza.webp',
       imageAlt: 'Campaña de publicidad exterior tradicional',
     },
     {
       index: '02',
-      title: 'Activaciones Digitales DOOH',
-      description: 'Formatos dinámicos en pantallas LED de alta resolución. Permiten actualizar creatividades en tiempo real y comunicar por franjas horarias.',
+      title: 'Pantallas LED (DOOH)',
+      description: 'Pantallas LED para exhibición de piezas digitales. Consultá las características y condiciones de cada soporte en el inventario.',
       label: 'Digital',
       image: '/images/pantallas-led-mendoza.webp',
       imageAlt: 'Pantallas LED digitales en entorno urbano',
     },
     {
       index: '03',
-      title: 'Circuitos Móviles',
-      description: 'Llevamos tu mensaje directamente a zonas de alto tránsito peatonal y vehicular, ideal para lanzamientos, eventos y posicionamiento de marca en movimiento.',
+      title: 'LED móvil',
+      description: 'Pantalla LED instalada en un vehículo para acciones de comunicación móvil. Consultá disponibilidad y condiciones para tu campaña.',
       label: 'LED Móvil',
       image: '/images/led-movil-feature.webp',
       imageAlt: 'Camión con pantalla LED móvil',
@@ -34,9 +35,10 @@ export default function Soluciones() {
   return (
     <div className="flex w-full flex-col bg-white">
       <InteriorHero
-        eyebrow="Soluciones de comunicación exterior"
-        title="Medios que conectan tu marca con la ciudad."
-        description="Soluciones OOH y DOOH diseñadas para combinar alcance, ubicación y tecnología según el objetivo de cada campaña."
+        eyebrow="Soluciones de comunicación exterior"        tone="dark"
+
+        title="Formatos de publicidad exterior"
+        description="Publicidad exterior tradicional, pantallas LED y LED móvil. Consultá ubicaciones y disponibilidad en el inventario."
         align="left"
         imageSrc="/images/pantallas-led-mendoza.webp"
         imageAlt="Pantalla LED publicitaria en entorno urbano"
@@ -48,7 +50,7 @@ export default function Soluciones() {
           <div className="mb-10 max-w-2xl border-b border-gray-200 pb-6">
             <p className="text-eyebrow">Cómo podemos ayudarte</p>
             <h2 className="text-section-title mt-3">Elegí el formato según tu objetivo.</h2>
-            <p className="text-body mt-3">Tres líneas de medios, una misma lógica: ubicación estratégica, claridad comercial y presencia medible.</p>
+            <p className="text-body mt-3">Tres formatos de publicidad exterior disponibles para consulta en el inventario.</p>
           </div>
 
           <div className="divide-y divide-gray-200 border-y border-gray-200">
@@ -78,6 +80,7 @@ export default function Soluciones() {
           </div>
         </div>
       </section>
+      <PublicPageCTA />
     </div>
   );
 }

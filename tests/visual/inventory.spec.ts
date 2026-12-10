@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 const image = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#e5e7eb"/><rect x="70" y="70" width="1460" height="760" rx="28" fill="#cbd5e1"/><circle cx="800" cy="390" r="100" fill="#94a3b8"/><path d="M650 610h300" stroke="#64748b" stroke-width="28" stroke-linecap="round"/></svg>',
@@ -23,6 +24,15 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.getByText('Impactos / mes').first()).toBeVisible();
     // UI readiness is established by the assertions above. Avoid networkidle: analytics,
     // map tiles, and deployment-level requests can keep the browser network active indefinitely.
+  });
+
+  test('cumple criterios automatizables WCAG 2.1 AA en el catálogo público', async ({ page }) => {
+    await expect(page.getByTestId('page-transition')).toHaveCSS('opacity', '1');
+    const accessibility = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+
+    expect(accessibility.violations).toEqual([]);
   });
 
   test('desktop mantiene jerarquía, estados y atributos de las tarjetas', async ({ page }, testInfo) => {
@@ -111,7 +121,27 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.locator('.leaflet-tooltip').first()).toContainText('Tradicional');
     await markers.nth(1).click();
     await expect(page.getByText('Soporte seleccionado')).toBeVisible();
-    await expect(page.getByRole('article').getByText('Pantallas LED')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pantalla LED Centro' })).toBeVisible();
+    await expect(page.getByText('ID: qa-led-01')).toBeVisible();
+    const detailHeading = page.getByRole('heading', { name: 'Pantalla LED Centro' });
+    await expect(detailHeading.locator('..').getByText('Pantallas LED', { exact: true })).toBeVisible();
+
+    const tablist = page.getByRole('tablist', { name: 'Detalle del soporte' });
+    const infoTab = tablist.getByRole('tab', { name: 'Información' });
+    const characteristicsTab = tablist.getByRole('tab', { name: 'Características' });
+    const locationTab = tablist.getByRole('tab', { name: 'Ubicación' });
+    for (const tab of [infoTab, characteristicsTab, locationTab]) {
+      const panelId = await tab.getAttribute('aria-controls');
+      expect(panelId).toBeTruthy();
+      await expect(page.locator('[id="' + panelId + '"]')).toHaveCount(1);
+    }
+    await expect(page.locator('[role="tabpanel"][hidden]')).toHaveCount(2);
+    await infoTab.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(characteristicsTab).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('End');
+    await expect(locationTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toContainText('Centro · Mendoza');
   });
 
   test('elimina encabezado redundante y contadores duplicados del mapa y toolbar', async ({ page }) => {

@@ -503,7 +503,7 @@ export default function DashboardMediaKitWorkflow() {
     <DashboardShell>
       <div className="mx-auto max-w-7xl space-y-6 px-4 pb-12 sm:px-6 lg:px-8">
         {toast && (
-          <div role="status" aria-live="polite" className="fixed right-6 top-20 z-[4500] rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-xs font-semibold text-white shadow-xl">
+          <div role="status" aria-live="polite" className="fixed right-6 top-20 z-[4500] rounded-xl border border-white/10 bg-[#173B57] px-4 py-3 text-xs font-semibold text-white shadow-xl">
             {toast}
           </div>
         )}
@@ -513,8 +513,8 @@ export default function DashboardMediaKitWorkflow() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Gestión Comercial
             </span>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Solicitudes de Media Kit</h1>
-            <p className="mt-1 text-xs text-slate-500 sm:text-sm">Flujo comercial: REQUEST → IN PROGRESS → DONE con cotización personalizada.</p>
+            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#173B57] sm:text-3xl">Solicitudes de Media Kit</h1>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm">Flujo comercial: REQUEST → IN PROGRESS → DONE con cotización personalizada.</p>
           </div>
           <button type="button" onClick={() => load().catch(() => notify('No pudimos actualizar la bandeja.'))} className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50">
             <RefreshCw className={`h-3.5 w-3.5 ${isFetchingLeads ? 'animate-spin' : ''}`} /> Actualizar bandeja
@@ -535,12 +535,12 @@ export default function DashboardMediaKitWorkflow() {
               className={`rounded-2xl border p-4 text-left transition sm:p-5 ${
                 filter === key
                   ? color === 'gray'
-                    ? 'border-slate-900 bg-slate-900 text-white'
+                    ? 'border-slate-900 bg-[#173B57] text-white'
                     : color === 'blue'
-                      ? 'border-blue-700 bg-blue-700 text-white'
+                      ? 'border-[#007D54] bg-[#007D54] text-white'
                       : color === 'amber'
                         ? 'border-amber-700 bg-amber-700 text-white'
-                        : 'border-emerald-700 bg-emerald-700 text-white'
+                        : 'border-[#087A52] bg-[#087A52] text-white'
                   : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'
               }`}
             >
@@ -550,7 +550,7 @@ export default function DashboardMediaKitWorkflow() {
           ))}
         </div>
 
-        <section className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs">
+        <section className="space-y-3 rounded-xl border border-[#dce4e9] bg-white p-4">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-10 rounded-xl border-slate-200 pl-10 text-xs sm:text-sm" placeholder="Buscar por cliente, empresa, correo o código…" aria-label="Buscar solicitudes" />
@@ -565,7 +565,7 @@ export default function DashboardMediaKitWorkflow() {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" aria-label="Tabla de solicitudes de Media Kit">
+        <section className="overflow-hidden rounded-xl border border-[#dce4e9] bg-white" aria-label="Tabla de solicitudes de Media Kit">
           {isFetchingLeads && leads.length === 0 ? (
             <div className="flex items-center gap-2 p-8 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Cargando solicitudes…</div>
           ) : loadError ? (
@@ -596,13 +596,13 @@ export default function DashboardMediaKitWorkflow() {
                     <div><p className="text-slate-500">Ingreso</p><p className="mt-0.5 font-medium text-slate-800">{formatRequestDate(lead.createdAt)}</p></div>
                   </div>
                   {lead.pendingOwnershipCount ? <p className="mt-2 text-[11px] font-medium text-amber-800">Ownership pendiente</p> : null}
-                  <button type="button" onClick={() => open(lead)} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-600">Ver solicitud</button>
+                  <button type="button" onClick={() => open(lead)} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#009966]">Ver solicitud</button>
                 </article>
               ))}
             </div>
             <div className="hidden overflow-x-auto md:block">
               <table aria-label="Tabla de solicitudes de Media Kit" className="w-full min-w-[760px] border-collapse text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50/90 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                <thead className="border-b border-[#dce4e9] bg-[#f5f7f8] text-[10px] font-bold uppercase tracking-wide text-slate-500">
                   <tr>
                     <th scope="col" className="px-4 py-3">ID</th>
                     <th scope="col" className="px-4 py-3">Cliente</th>
@@ -622,7 +622,7 @@ export default function DashboardMediaKitWorkflow() {
                       <td className="whitespace-nowrap px-4 py-3.5 text-slate-700">{lead.pendingOwnershipCount ? 'Ownership pendiente' : lead.supportNames.length ? 'Kit personalizado' : 'Pendiente'}</td>
                       <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">{formatRequestDate(lead.createdAt)}</td>
                       <td className="whitespace-nowrap px-4 py-3.5"><StatusBadge status={labels[lead.status]} /></td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-right"><button type="button" onClick={() => open(lead)} className="inline-flex min-h-9 items-center rounded-md border border-slate-200 bg-white px-3 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-600">Ver solicitud</button></td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right"><button type="button" onClick={() => open(lead)} className="inline-flex min-h-9 items-center rounded-md border border-slate-200 bg-white px-3 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#009966]">Ver solicitud</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -650,7 +650,7 @@ export default function DashboardMediaKitWorkflow() {
                   <p className="font-semibold">Solicitud en cuarentena comercial</p>
                   <p className="mt-1">{selected.pendingOwnershipCount} soporte(s) no tienen ownership conciliado. La solicitud se conserva para revisión, pero no se puede cotizar, exportar ni marcar como entregada hasta resolverlo.</p>
                 </div>}
-                <section aria-labelledby="commercial-client-heading" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <section aria-labelledby="commercial-client-heading" className="rounded-xl border border-[#dce4e9] bg-white p-4">
                   <div className="mb-3 flex items-center gap-2"><Building2 className="h-4 w-4 text-slate-500"/><h3 id="commercial-client-heading" className="text-xs font-bold uppercase tracking-wide text-slate-600">Cliente</h3></div>
                   <p className="text-base font-semibold text-slate-900">{selected.clientName}</p>
                   <p className="mt-0.5 text-xs text-slate-500">{selected.company || 'Empresa no informada'}</p>
@@ -661,7 +661,7 @@ export default function DashboardMediaKitWorkflow() {
                   {selected.message && <p className="mt-3 border-t border-slate-100 pt-3 text-xs leading-5 text-slate-600"><span className="font-semibold text-slate-800">Necesidad / mensaje:</span> {selected.message}</p>}
                 </section>
 
-                <section aria-labelledby="commercial-opportunity-heading" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <section aria-labelledby="commercial-opportunity-heading" className="rounded-xl border border-[#dce4e9] bg-white p-4">
                   <div className="mb-3 flex items-center justify-between gap-2"><div className="flex items-center gap-2"><BriefcaseBusiness className="h-4 w-4 text-slate-500"/><h3 id="commercial-opportunity-heading" className="text-xs font-bold uppercase tracking-wide text-slate-600">Oportunidad comercial</h3></div><StatusBadge status={labels[selected.status]}/></div>
                   <p className="font-semibold text-slate-900">Solicitud {selected.requestId}</p>
                   <div className="mt-2 grid grid-cols-2 gap-3 text-xs">
@@ -671,7 +671,7 @@ export default function DashboardMediaKitWorkflow() {
                   <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-900">Esta solicitud funciona como registro de seguimiento. No hay un negocio/pipeline de CRM vinculado en los datos disponibles; no se inventa una etapa ni un importe de oportunidad.</p>
                 </section>
 
-                <section aria-labelledby="commercial-activity-heading" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <section aria-labelledby="commercial-activity-heading" className="rounded-xl border border-[#dce4e9] bg-white p-4">
                   <div className="mb-3 flex items-center gap-2"><CalendarClock className="h-4 w-4 text-slate-500"/><h3 id="commercial-activity-heading" className="text-xs font-bold uppercase tracking-wide text-slate-600">Actividad registrada</h3></div>
                   <ol className="space-y-3">
                     <li className="flex gap-3"><span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-blue-50 text-blue-700"><Inbox className="h-3.5 w-3.5"/></span><div className="min-w-0"><p className="text-xs font-semibold text-slate-800">Solicitud recibida</p><p className="mt-0.5 text-[11px] text-slate-500">{formatRequestDate(selected.createdAt)} · {selected.requestId}</p></div></li>
@@ -681,7 +681,7 @@ export default function DashboardMediaKitWorkflow() {
                   <p className="mt-3 border-t border-slate-100 pt-3 text-[10px] leading-4 text-slate-500">Se registran la solicitud, el Media Kit, las exportaciones persistidas y la confirmación de entrega. No se registran llamadas, reuniones o tareas.</p>
                 </section>
 
-                <section aria-labelledby="commercial-mediakit-heading" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <section aria-labelledby="commercial-mediakit-heading" className="rounded-xl border border-[#dce4e9] bg-white p-4">
                   <div className="mb-3 flex items-center justify-between gap-2"><div className="flex items-center gap-2"><FileText className="h-4 w-4 text-slate-500"/><h3 id="commercial-mediakit-heading" className="text-xs font-bold uppercase tracking-wide text-slate-600">Media Kit asociado</h3></div>{relatedMediaKit && <StatusBadge status={{draft:'DRAFT',ready:'DONE',sent:'ENVIADO',archived:'ARCHIVED'}[relatedMediaKit.status]} label={{draft:'Borrador',ready:'Listo',sent:'Enviado',archived:'Archivado'}[relatedMediaKit.status]}/>}</div>
                   {relatedMediaKitLoading ? <p className="text-xs text-slate-500">Consultando documentos asociados…</p> : relatedMediaKit ? <>
                     <p className="font-semibold text-slate-900">{relatedMediaKit.kitId}</p>
@@ -734,7 +734,7 @@ export default function DashboardMediaKitWorkflow() {
                           min={0}
                           value={approvedPrices[s.canonical_id] || ''}
                           onChange={(e) => setApprovedPrices((p) => ({ ...p, [s.canonical_id]: e.target.value }))}
-                          className="mt-1 h-8 w-full rounded-md border border-slate-200 px-2 text-xs outline-none focus:border-slate-800"
+                          className="mt-1 h-8 w-full rounded-md border border-slate-200 px-2 text-xs outline-none focus:border-[#009966]"
                         />
                         <p className="mt-1 text-[10px] text-slate-500">Tarifa base interna (solo referencia; no se exporta): {formatSupportCurrency(calculateSupportTotal(s.pricing))}</p>
                       </div>

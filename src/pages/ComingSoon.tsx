@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpRight, Mail, MapPin, MessageCircle, Monitor, Users } from 'lucide-react';
 
-const WHATSAPP_URL = 'https://wa.me/542615830208';
+const WHATSAPP_URL = 'https://wa.me/5492617500100';
 const CONTACT_EMAIL = 'comercial@grupocomunicarte.com.ar';
 
 export default function ComingSoon() {

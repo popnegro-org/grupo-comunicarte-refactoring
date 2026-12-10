@@ -33,9 +33,9 @@ export const SupportCardGrid: React.FC<SupportCardGridProps> = ({
   }
 
   return (
-    <div className="h-full overflow-y-auto bg-gray-50/50 p-4 sm:p-6 lg:p-8 pb-28">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+    <div className="h-full min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain bg-gray-50/50 p-3 pb-28 sm:p-5 lg:p-6">
+      <div className="mx-auto h-full min-h-full min-w-0 max-w-7xl">
+        <div className="grid h-full min-h-full min-w-0 auto-rows-[100%] grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-5">
           {items.map((item, index) => (
             <SupportCard
               key={item.canonical_id}

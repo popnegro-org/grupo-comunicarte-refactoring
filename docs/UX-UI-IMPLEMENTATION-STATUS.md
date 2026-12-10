@@ -1,0 +1,128 @@
+# Estado de implementación UX/UI — Grupo Comunicarte OOH
+
+**Rama:** `uxui-evolution-candidate`  
+**PR:** [#105](https://github.com/popnegro-org/grupo-comunicarte-refactoring/pull/105) — Draft  
+**Base:** `pmv-validation-candidate`  
+**Último código de aplicación probado:** `e61190134480910e634ed74de3440f4829b9c11a` — refinamiento incremental de Stitch validado localmente; workflows completos de GitHub para este commit pendientes.
+
+## Implementado
+
+### Sistema visual compartido
+- Tokens institucionales: azul `#173B57`, verde de marca y verde de interacción `#009966`.
+- Componentes compartidos para botones, campos, badges, estados y foco visible.
+- Contraste de acciones, bordes y superficies operativas más consistentes; sombras y radios decorativos reducidos.
+- Respeto por `prefers-reduced-motion`.
+
+### Sitio público e inventario
+- Inicio, soluciones, navegación y contacto con lenguaje OOH/DOOH/LED móvil y cobertura Mendoza/Buenos Aires.
+- Toolbar pública de inventario, filtros, búsqueda, selección de vista mapa/catálogo y selección persistente para Media Kit.
+- Grilla de tarjetas responsive con formato, ubicación, estado, recursos multimedia y datos técnicos disponibles.
+- Detalle lateral de soporte: ID canónico, plaza, formato, disponibilidad, datos técnicos existentes, ubicación, información y acción contextual.
+- Pestañas del detalle con relaciones ARIA estables, foco visible y navegación por teclado (flechas, Home y End).
+- El detalle no completa métricas ni características ausentes con estimaciones.
+- `/novedades` contiene tres bloques editoriales identificados como contenido de muestra; permanece fuera del sitemap mientras no sean publicaciones oficiales.
+
+### Administración y Media Kit
+- Shell y navegación administrativa, Dashboard/KPIs, tabla y filtros de inventario y Login.
+- Bandeja de solicitudes, constructor y flujo administrativo de Media Kit con cliente, soportes, período, inversión global y separación de tarifas internas.
+- El documento del cliente mantiene el importe global aprobado; las tarifas internas no se exponen como líneas comerciales.
+- Estados de exportación y entrega preservan la distinción entre generar, descargar y registrar entrega.
+- Descargas y eliminaciones de exportaciones exigen la clave R2 determinística correspondiente al Media Kit y formato solicitado.
+
+## QA automatizado verificado
+
+Runs ejecutados sobre el código de aplicación del candidato y repetidos en HEAD `15f15649c59bcbaeaf621f3a2ad2f1ef992cb414`:
+
+- CI [48348835825](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48348835825): **PASS** — lint/typecheck, unit tests, build y bundle budget.
+- CI Candidate [48348835797](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48348835797): **PASS** — preflight aislado y Playwright E2E autenticado **13/13 PASS**.
+- Visual QA [48348835845](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48348835845): **PASS — 154 PASS / 2 SKIP**. Los 156 tests finalizaron; no se modificaron snapshots.
+- Responsive smoke automatizado: 8 anchos — 320, 360, 390, 414, 768, 1024, 1280 y 1440 px. Esto no equivale a aprobación visual manual.
+- E2E cubre guardado de Media Kit, persistencia y recuperación de PDF/PPTX, integridad SHA-256, auditoría de entrega y limpieza del fixture sintético.
+- Preflight Preview: Neon branch `br-lively-field-aul0b0ou`, 28 soportes documentados, `mza-trad-16` excluido y endpoints administrativos privados con 401 anónimo.
+- Evidencia E2E: [artefacto 16306846267](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48348835797/artifacts/16306846267).
+- Evidencia Visual QA actual: [artefacto 16308756344](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48348835845/artifacts/16308756344).
+
+## Integridad de datos y entornos
+
+- Neon Preview: branch `br-lively-field-aul0b0ou`; catálogo público con 28 soportes documentados.
+- `mza-trad-16`: archivado y excluido del catálogo público en Preview; se conserva el registro y su histórico.
+- R2 Preview: buckets `gc-mediakit-preview` y `gc-mediakit-preview-exports`; sin reutilizar credenciales ni buckets productivos.
+- 33 objetos multimedia activos copiados y verificados por tamaño/ETag; origen conservado sin modificaciones.
+- 33/33 endpoints de medios devuelven URL firmada; 32/32 miniaturas validadas; video MP4 con tipo de contenido esperado.
+- No se modificaron disponibilidad, ownership, tenant, pricing, reglas comerciales ni datos de Production.
+
+## Pendientes reales para declarar cierre
+
+1. **QA visual manual autenticado:** revisar mapa, panel de detalle, editor, preview y reserva en los 8 viewports indicados. Las capturas y snapshots automatizados son evidencia de regresión, no una aprobación visual independiente.
+2. **Accesibilidad manual:** recorrer con teclado y lector de pantalla el flujo público completo y administración. La navegación de pestañas del detalle sí tiene cobertura automatizada; el recorrido completo no.
+3. **Consola del navegador:** inspeccionar el happy path autenticado y clasificar errores, warnings y respuestas negativas esperadas. El análisis automatizado de Vercel previo identificó rechazos esperados de pruebas negativas; no sustituye DevTools. En esta continuación, la API de observabilidad de Vercel devolvió 403, por lo que no se pudo ampliar la inspección.
+4. **Revisión independiente:** no hay reviews formales ni threads en PR #105; falta la revisión de `smartweb-pmv`. No se envió recordatorio ni comunicación real.
+
+## Bloqueos y límites
+
+- Se intentó reabrir el escritorio de QA existente, pero Vercel indicó que esa sesión ya no existe. No se creó otra sesión facturable ni se simuló una validación manual.
+- PR #105 permanece Draft y NO-GO para merge hasta completar QA manual, revisión independiente y recibir autorización humana.
+- No se modifican `main`, Production, DNS, disponibilidad, ownership, tenant, pricing ni se envían comunicaciones reales.
+
+
+## Iteración adicional — cobertura automatizada de accesibilidad
+- Se incorporó `@axe-core/playwright` en `tests/visual/coming-soon.spec.ts` para analizar la página comercial contra tags WCAG 2.1 A/AA.
+- Commit: `b5ae8c61ea5f6a7dc597003390fad5d014eab925`.
+- **Estado:** PASS en Visual QA [48372706613](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48372706613): 156 passed, 2 skipped. La prueba corre en la página comercial; no reemplaza el recorrido manual con lector de pantalla.
+- El commit agrega 10 líneas de prueba y no modifica código de producción.
+
+
+## Revalidación de cierre — HEAD `8b4b6b51b55ff924e66d06658831900057d9e944`
+
+- CI [48372706749](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48372706749): **SUCCESS**.
+- CI Candidate [48372706769](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48372706769): **SUCCESS**; preflight Preview aislado y Playwright E2E autenticado **13/13 PASS**. Artefacto [16318741336](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48372706769/artifacts/16318741336).
+- Visual QA [48372706613](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48372706613): **SUCCESS — 156 PASS / 2 SKIP**. Incluye la auditoría automatizada Axe WCAG 2.1 A/AA de la página comercial. No se modificaron snapshots.
+- Comparación GitHub entre `15f15649c59bcbaeaf621f3a2ad2f1ef992cb414` y este HEAD: solo cambios en `docs/UX-UI-IMPLEMENTATION-STATUS.md` y `tests/visual/coming-soon.spec.ts`; no cambió el código de aplicación.
+- Preview usado por el E2E: [deployment candidato](https://grupo-comunicarte-refactoring-git-uxu-47dad8-popnegros-projects.vercel.app). El preflight confirmó branch Neon Preview esperada, 28 soportes públicos, soporte archivado oculto y pricing privado.
+
+**Pendientes que permanecen:** QA visual manual autenticado en los 8 viewports, recorrido manual completo de teclado/lector de pantalla, inspección DevTools de consola y revisión independiente formal. La prueba Axe de la página comercial no sustituye esos controles ni audita todas las rutas.
+
+
+## Refinamiento incremental basado en Stitch — 09/12/2026
+
+**Commit:** `e61190134480910e634ed74de3440f4829b9c11a`.
+
+Se utilizaron las pantallas exportadas de Stitch como referencia visual, sin reemplazar páginas ni alterar la arquitectura existente.
+
+### Ajustes implementados
+- Escala compartida: Hero display 32/40/48 px; títulos de página 28/36/40 px; títulos de sección 24/28/32 px; eyebrows 12 px.
+- Home: H1 ajustado a 32 px en mobile y 48 px desde tablet; eyebrow más legible. Se conserva el hero existente, su imagen, contenido y CTAs.
+- Inventario: títulos de tarjetas ajustados a 16 px con peso semibold; se preservan datos, estados, acciones y estructura de cards.
+- Snapshots de inventario actualizados para desktop y mobile como referencia visual intencional del cambio.
+- Se agregó una prueba de escala tipográfica para Home y heroes interiores en 320, 390, 768 y 1440 px.
+- La auditoría Axe del catálogo ahora espera a que termine la transición de página antes de medir contraste, evitando falsos positivos por captura durante la animación.
+
+### Validación local sobre la rama candidata
+- `npm run lint`: PASS.
+- `npm run test:unit`: **118/118 PASS**.
+- `npm run build`: PASS.
+- `npm run check:bundle`: PASS; 407.39 KiB gzip total, dentro del presupuesto de 450 KiB.
+- Home/navigation y escala tipográfica: **12/12 PASS**.
+- Inventario público, mapa, cards, filtros y Axe desktop/mobile: **28/28 PASS**.
+- Dashboard, solicitudes, login, Media Kit builder y editor de soportes: **14/14 PASS**.
+- Accesibilidad crítica WCAG 2.1/2.2 AA, desktop: **18/18 PASS**.
+- Accesibilidad crítica WCAG 2.1/2.2 AA, mobile: **18/18 PASS**.
+- Accesibilidad de navegación y formularios: **10/10 PASS**.
+- Fases estéticas y responsive: **8/8 PASS**.
+
+### Workflows GitHub verificados sobre HEAD `1983c293d22c734b65a3447c64ef29952a77b105` (mismo código de aplicación `e611901`)
+- CI [48412392821](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48412392821): **SUCCESS** — lint/typecheck, 118 unit tests, build y bundle budget.
+- CI Candidate [48412393040](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48412393040): **SUCCESS** — preflight y E2E autenticado de administración contra Neon Preview aislado. Evidencia [16339660545](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48412393040/artifacts/16339660545).
+- Visual QA [48412392952](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48412392952): **SUCCESS — 160 PASS / 2 SKIP**. Los 162 tests finalizaron y los snapshots comprometidos se validaron sin regeneración automática. Artefacto [16338772013](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/48412392952/artifacts/16338772013).
+- Vercel Preview deployment [dpl_4yz13DoFP9hSyryFiqUDwGANPqJH](https://vercel.com/popnegros-projects/grupo-comunicarte-refactoring/4yz13DoFP9hSyryFiqUDwGANPqJH): **READY**, branch `uxui-evolution-candidate`.
+- Smoke público sobre Preview: Home y Soportes con tipografía esperada; Inventario devuelve 28 soportes; sin overflow horizontal en 320, 390, 768, 1280 y 1440 px; mapa muestra marcadores y abre el detalle; consola sin errores JS. `/novedades` muestra 3 bloques de muestra, disclaimer visible y continúa fuera del sitemap.
+
+Estas verificaciones automatizadas y smoke público no reemplazan la revisión visual manual autenticada ni el recorrido manual con lector de pantalla.
+
+### Alcance preservado
+- Sin nuevas pantallas ni funcionalidades.
+- Sin cambios en API, esquema Neon, datos, autenticación, permisos, pricing o reglas comerciales.
+- Sin cambios en `main` ni Production.
+
+### Pendiente
+- Mantener QA visual manual autenticado, recorrido con lector de pantalla, inspección DevTools del flujo autenticado y revisión independiente como requisitos pendientes de cierre.

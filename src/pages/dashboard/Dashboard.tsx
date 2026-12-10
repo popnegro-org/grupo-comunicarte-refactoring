@@ -42,21 +42,21 @@ function MetricCard({ label, value, detail, icon: Icon, accent = 'blue' }: {
   icon: LucideIcon; accent?: 'blue' | 'green' | 'amber' | 'slate';
 }) {
   const accents = {
-    blue: 'bg-blue-50 text-blue-700 ring-blue-100',
-    green: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
-    amber: 'bg-amber-50 text-amber-700 ring-amber-100',
-    slate: 'bg-slate-100 text-slate-700 ring-slate-200',
+    blue: 'bg-[#eaf0f5] text-[#173B57] ring-[#dce4e9]',
+    green: 'bg-[#e5f5ee] text-[#007D54] ring-emerald-100',
+    amber: 'bg-[#f7f2e8] text-[#8a6425] ring-[#eadfc9]',
+    slate: 'bg-[#edf2f5] text-slate-700 ring-slate-200',
   };
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,.03)]">
+    <article className="rounded-xl border border-[#dce4e9] bg-white p-5 shadow-none">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[13px] font-medium text-slate-500">{label}</p>
+        <p className="text-[13px] font-medium text-[#526b7c]">{label}</p>
         <span className={`grid h-9 w-9 place-items-center rounded-lg ring-1 ${accents[accent]}`}>
           <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-4 text-[30px] font-semibold leading-none tracking-tight text-slate-950 tabular-nums">{number(Number(value) || 0)}</p>
-      <p className="mt-2 text-xs text-slate-500">{detail}</p>
+      <p className="mt-4 text-[30px] font-semibold leading-none tracking-tight text-[#173B57] tabular-nums">{number(Number(value) || 0)}</p>
+      <p className="mt-2 text-xs text-[#526b7c]">{detail}</p>
     </article>
   );
 }
@@ -65,8 +65,8 @@ function SectionHeading({ eyebrow, title, action }: { eyebrow: string; title: st
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-slate-600">{eyebrow}</p>
-        <h2 className="mt-1 text-base font-semibold tracking-tight text-slate-900">{title}</h2>
+        <p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#526b7c]">{eyebrow}</p>
+        <h2 className="mt-1 text-base font-semibold tracking-tight text-[#173B57]">{title}</h2>
       </div>
       {action}
     </div>
@@ -125,17 +125,17 @@ export default function Dashboard() {
   return (
     <DashboardShell>
       <div className="mx-auto max-w-[1440px] space-y-8 pb-10">
-        <header className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <header className="flex flex-col gap-4 border-b border-[#dce4e9] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
-              <span>Administración</span><span aria-hidden="true">/</span><span className="text-slate-600">Resumen</span>
+            <div className="flex items-center gap-2 text-xs font-medium text-[#526b7c]">
+              <span>Administración</span><span aria-hidden="true">/</span><span className="text-[#526b7c]">Resumen</span>
             </div>
-            <h1 className="mt-3 text-[28px] font-semibold tracking-[-.04em] text-slate-950">Panel de control</h1>
-            <p className="mt-1.5 max-w-xl text-sm text-slate-500">Estado general del inventario OOH y actividad comercial de Grupo Comunicarte.</p>
+            <h1 className="mt-3 text-[28px] font-semibold tracking-[-.04em] text-[#173B57]">Panel de control</h1>
+            <p className="mt-1.5 max-w-xl text-sm text-[#526b7c]">Estado general del inventario OOH y actividad comercial de Grupo Comunicarte.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50">
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#dce4e9] bg-white px-3.5 text-xs font-semibold text-[#526b7c] transition hover:bg-[#f5f7f8] disabled:opacity-50">
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />Actualizar
             </button>
             <Link to="/dashboard/soportes/new" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#007D54] px-4 text-xs font-semibold text-white transition hover:bg-[#006B49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2">
@@ -154,7 +154,7 @@ export default function Dashboard() {
           </section>
 
           <section className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,.85fr)]">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+            <div className="rounded-xl border border-[#dce4e9] bg-white p-5 sm:p-6">
               <SectionHeading eyebrow="Distribución geográfica" title="Disponibilidad por plaza"
                 action={<Link to="/dashboard/soportes" className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-[#007D54] hover:text-[#005F40]">Ver inventario <ArrowUpRight size={14}/></Link>} />
               <div className="mt-6 space-y-6">
@@ -162,72 +162,72 @@ export default function Dashboard() {
                   const rate = percentage(city.available, city.total);
                   return <div key={city.name}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-slate-100 text-slate-600"><Building2 size={16}/></span><span className="text-sm font-semibold text-slate-800">{city.name}</span></div>
-                      <span className="text-xs tabular-nums text-slate-500">{number(city.total)} soportes</span>
+                      <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#edf2f5] text-[#526b7c]"><Building2 size={16}/></span><span className="text-sm font-semibold text-[#29485f]">{city.name}</span></div>
+                      <span className="text-xs tabular-nums text-[#526b7c]">{number(city.total)} soportes</span>
                     </div>
                     <div className="mt-3 flex items-center justify-between text-xs">
-                      <span className="font-medium text-emerald-700">{number(city.available)} disponibles</span>
-                      <span className="text-slate-500">{number(Math.max(city.total - city.available, 0))} no disponibles</span>
+                      <span className="font-medium text-[#087A52]">{number(city.available)} disponibles</span>
+                      <span className="text-[#526b7c]">{number(Math.max(city.total - city.available, 0))} no disponibles</span>
                     </div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label={`Disponibilidad en ${city.name}`} aria-valuenow={rate} aria-valuemin={0} aria-valuemax={100}>
-                      <div className="h-full rounded-full bg-emerald-500 transition-[width]" style={{ width: `${rate}%` }} />
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#edf2f5]" role="progressbar" aria-label={`Disponibilidad en ${city.name}`} aria-valuenow={rate} aria-valuemin={0} aria-valuemax={100}>
+                      <div className="h-full rounded-full bg-[#009966] transition-[width]" style={{ width: `${rate}%` }} />
                     </div>
                   </div>;
                 })}
               </div>
               <div className="mt-7 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5">
-                <div><p className="text-[11px] text-slate-600">Tasa de disponibilidad</p><p className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{availableRate}%</p></div>
-                <div><p className="text-[11px] text-slate-600">Tasa de ocupación</p><p className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{reservedRate}%</p></div>
+                <div><p className="text-[11px] text-[#526b7c]">Tasa de disponibilidad</p><p className="mt-1 text-xl font-semibold tabular-nums text-[#173B57]">{availableRate}%</p></div>
+                <div><p className="text-[11px] text-[#526b7c]">Tasa de ocupación</p><p className="mt-1 text-xl font-semibold tabular-nums text-[#173B57]">{reservedRate}%</p></div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+            <div className="rounded-xl border border-[#dce4e9] bg-white p-5 sm:p-6">
               <SectionHeading eyebrow="Accesos directos" title="Operaciones frecuentes" />
               <div className="mt-5 space-y-2">
-                <Link to="/dashboard/soportes/new" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-[#B8DCC9] hover:bg-[#F5FBF7]">
+                <Link to="/dashboard/soportes/new" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-[#dce4e9] p-3 transition hover:border-[#B8DCC9] hover:bg-[#F5FBF7]">
                   <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#EAF7EF] text-[#007D54]"><Plus size={19}/></span>
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-800">Agregar soporte</span><span className="mt-0.5 block text-xs text-slate-500">Incorporar una nueva ubicación</span></span><ArrowUpRight size={16} className="text-slate-600 transition group-hover:text-[#007D54]"/>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#29485f]">Agregar soporte</span><span className="mt-0.5 block text-xs text-[#526b7c]">Incorporar una nueva ubicación</span></span><ArrowUpRight size={16} className="text-[#526b7c] transition group-hover:text-[#007D54]"/>
                 </Link>
-                <Link to="/dashboard/solicitudes" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-[#B8DCC9] hover:bg-[#F5FBF7]">
-                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-slate-100 text-slate-700"><FileText size={18}/></span>
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-800">Revisar solicitudes</span><span className="mt-0.5 block text-xs text-slate-500">Gestionar consultas de Media Kit</span></span><ArrowUpRight size={16} className="text-slate-600 transition group-hover:text-[#007D54]"/>
+                <Link to="/dashboard/solicitudes" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-[#dce4e9] p-3 transition hover:border-[#B8DCC9] hover:bg-[#F5FBF7]">
+                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#edf2f5] text-slate-700"><FileText size={18}/></span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#29485f]">Revisar solicitudes</span><span className="mt-0.5 block text-xs text-[#526b7c]">Gestionar consultas de Media Kit</span></span><ArrowUpRight size={16} className="text-[#526b7c] transition group-hover:text-[#007D54]"/>
                 </Link>
-                <Link to="/dashboard/mediakits/nuevo" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-[#B8DCC9] hover:bg-[#F5FBF7]">
-                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-emerald-50 text-emerald-700"><FilePlus2 size={18}/></span>
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-800">Crear Media Kit</span><span className="mt-0.5 block text-xs text-slate-500">Preparar una propuesta comercial</span></span><ArrowUpRight size={16} className="text-slate-600 transition group-hover:text-[#007D54]"/>
+                <Link to="/dashboard/mediakits/nuevo" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-[#dce4e9] p-3 transition hover:border-[#B8DCC9] hover:bg-[#F5FBF7]">
+                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#e5f5ee] text-[#007D54]"><FilePlus2 size={18}/></span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#29485f]">Crear Media Kit</span><span className="mt-0.5 block text-xs text-[#526b7c]">Preparar una propuesta comercial</span></span><ArrowUpRight size={16} className="text-[#526b7c] transition group-hover:text-[#007D54]"/>
                 </Link>
               </div>
-              <div className="mt-5 flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-xs text-slate-500"><Activity size={15} className="text-slate-600"/>Datos del sistema en tiempo de consulta</div>
+              <div className="mt-5 flex items-center gap-2 rounded-lg bg-[#f5f7f8] px-3 py-2.5 text-xs text-[#526b7c]"><Activity size={15} className="text-[#526b7c]"/>Datos del sistema en tiempo de consulta</div>
             </div>
           </section>
 
           <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+            <div className="rounded-xl border border-[#dce4e9] bg-white p-5 sm:p-6">
               <SectionHeading eyebrow="Composición del catálogo" title="Inventario por tipología" />
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                {types.map(({ label, value, icon: Icon }) => <div key={label} className="rounded-lg bg-slate-50 p-4">
-                  <Icon size={17} className="text-slate-500"/>
-                  <p className="mt-4 text-2xl font-semibold tabular-nums text-slate-900">{number(value)}</p>
-                  <p className="mt-1 text-xs text-slate-500">{label}</p>
+                {types.map(({ label, value, icon: Icon }) => <div key={label} className="rounded-lg bg-[#f5f7f8] p-4">
+                  <Icon size={17} className="text-[#526b7c]"/>
+                  <p className="mt-4 text-2xl font-semibold tabular-nums text-[#173B57]">{number(value)}</p>
+                  <p className="mt-1 text-xs text-[#526b7c]">{label}</p>
                 </div>)}
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div className="overflow-hidden rounded-xl border border-[#dce4e9] bg-white">
               <div className="flex items-end justify-between gap-3 px-5 py-5 sm:px-6">
                 <SectionHeading eyebrow="Actividad comercial" title="Solicitudes recientes" />
                 <Link to="/dashboard/solicitudes" className="inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-semibold text-[#007D54] hover:text-[#005F40]">Ver todas <ArrowUpRight size={14}/></Link>
               </div>
-              {recent.length ? <div className="divide-y divide-slate-100">
-                {recent.map((request, index) => <Link key={request.id || request.requestId || index} to="/dashboard/solicitudes" className="flex min-h-[62px] items-center gap-3 px-5 py-3 transition hover:bg-slate-50 sm:px-6">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600"><FileText size={16}/></span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-slate-800">{request.requesterName || request.name || 'Solicitud'}</span><span className="mt-0.5 block truncate text-xs text-slate-500">{request.requestId || request.email || 'Sin identificador'}</span></span>
-                  <span className="shrink-0 text-[11px] text-slate-600">{formatDate(request.createdAt || request.created_at || request.date)}</span>
+              {recent.length ? <div className="divide-y divide-[#edf1f4]">
+                {recent.map((request, index) => <Link key={request.id || request.requestId || index} to="/dashboard/solicitudes" className="flex min-h-[62px] items-center gap-3 px-5 py-3 transition hover:bg-[#f5f7f8] sm:px-6">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#edf2f5] text-[#526b7c]"><FileText size={16}/></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-[#29485f]">{request.requesterName || request.name || 'Solicitud'}</span><span className="mt-0.5 block truncate text-xs text-[#526b7c]">{request.requestId || request.email || 'Sin identificador'}</span></span>
+                  <span className="shrink-0 text-[11px] text-[#526b7c]">{formatDate(request.createdAt || request.created_at || request.date)}</span>
                 </Link>)}
-              </div> : <div className="px-5 pb-5 sm:px-6"><EmptyState title="No hay solicitudes recientes" description="Las nuevas solicitudes aparecerán aquí." action={<Link to="/dashboard/solicitudes" className="font-semibold text-slate-800 underline underline-offset-2">Ver solicitudes</Link>}/></div>}
+              </div> : <div className="px-5 pb-5 sm:px-6"><EmptyState title="No hay solicitudes recientes" description="Las nuevas solicitudes aparecerán aquí." action={<Link to="/dashboard/solicitudes" className="font-semibold text-[#29485f] underline underline-offset-2">Ver solicitudes</Link>}/></div>}
             </div>
           </section>
-          <p className="flex items-center gap-2 text-[11px] text-slate-600"><TrendingUp size={13}/>Resumen operativo · Grupo Comunicarte OOH</p>
+          <p className="flex items-center gap-2 text-[11px] text-[#526b7c]"><TrendingUp size={13}/>Resumen operativo · Grupo Comunicarte OOH</p>
         </>}
       </div>
     </DashboardShell>

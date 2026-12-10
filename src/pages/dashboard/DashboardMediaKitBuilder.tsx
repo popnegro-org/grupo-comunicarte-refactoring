@@ -252,35 +252,35 @@ export default function DashboardMediaKitBuilder() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <button type="button" onClick={() => navigate('/dashboard/mediakits')} className="mb-2 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-gray-500 hover:text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20">
+            <button type="button" onClick={() => navigate('/dashboard/mediakits')} className="mb-2 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-gray-500 hover:text-[#173B57] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]/20">
               <ArrowLeft className="h-3.5 w-3.5" /> Media Kits
             </button>
-            <h1 className="text-xl font-semibold tracking-tight text-gray-950">Constructor de Media Kit</h1>
+            <h1 className="text-xl font-semibold tracking-tight text-[#173B57]">Constructor de Media Kit</h1>
             <p className="mt-1 text-xs text-gray-500">ID: {requestId}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={saving} onClick={saveDraft} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20">
+            <button type="button" disabled={saving} onClick={saveDraft} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]/20">
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5" />}
               Guardar borrador
             </button>
-            <button type="button" disabled={busy || !canExport} onClick={exportPdf} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20">
+            <button type="button" disabled={busy || !canExport} onClick={exportPdf} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]/20">
               <Download className="h-3.5 w-3.5" /> PDF
             </button>
-            <button type="button" disabled={busy || !canExport} onClick={exportPpt} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gray-950 px-3 py-2 text-xs font-semibold text-white hover:bg-gray-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2">
+            <button type="button" disabled={busy || !canExport} onClick={exportPpt} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#007D54] px-3 py-2 text-xs font-semibold text-white hover:bg-[#006B49] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]/20 focus-visible:ring-offset-2">
               <Download className="h-3.5 w-3.5" /> PPT
             </button>
           </div>
         </div>
 
-        {toast && <div role="status" aria-live="polite" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">{toast}</div>}
+        {toast && <div role="status" aria-live="polite" className="rounded-lg border border-[#ccebdd] bg-[#eaf7f0] px-3 py-2 text-xs font-medium text-[#087A52]">{toast}</div>}
 
         {loading ? (
           <div role="status" aria-live="polite" className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Cargando…</div>
         ) : (
           <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0 space-y-4">
-              <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Cliente</p>
+              <div className="rounded-xl border border-[#dce4e9] bg-white p-4">
+                <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold text-[#173B57]">Datos del cliente</h2><span className="text-[11px] text-gray-500">Identificación de la propuesta</span></div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div><Label htmlFor="mediakit-client-name">Nombre *</Label><Input id="mediakit-client-name" className="h-11" autoComplete="name" value={client.name} onChange={(e) => setClient((c) => ({ ...c, name: e.target.value }))} placeholder="Nombre *" /></div>
                   <div><Label htmlFor="mediakit-client-company">Empresa</Label><Input id="mediakit-client-company" className="h-11" autoComplete="organization" value={client.company} onChange={(e) => setClient((c) => ({ ...c, company: e.target.value }))} placeholder="Empresa" /></div>
@@ -289,14 +289,14 @@ export default function DashboardMediaKitBuilder() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Monto global acordado</p>
+              <div className="rounded-xl border border-[#dce4e9] bg-white p-4">
+                <h2 className="text-sm font-semibold text-[#173B57]">Inversión global acordada</h2>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <label className="block text-xs font-medium text-gray-600">Monto total
-                    <input type="number" min={0} step="0.01" value={proposalAmount} disabled={proposalCurrency === 'Por definir'} onChange={(e) => setProposalAmount(e.target.value)} placeholder={proposalCurrency === 'Por definir' ? 'Por definir' : 'Ingresá el monto acordado'} className="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm text-gray-900 outline-none focus-visible:border-gray-900 focus-visible:ring-2 focus-visible:ring-black/15 disabled:bg-gray-100" />
+                    <input type="number" min={0} step="0.01" value={proposalAmount} disabled={proposalCurrency === 'Por definir'} onChange={(e) => setProposalAmount(e.target.value)} placeholder={proposalCurrency === 'Por definir' ? 'Por definir' : 'Ingresá el monto acordado'} className="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm text-[#173B57] outline-none focus-visible:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20 disabled:bg-gray-100" />
                   </label>
                   <label className="block text-xs font-medium text-gray-600">Moneda
-                    <select value={proposalCurrency} onChange={(e) => { const value = e.target.value as ProposalCurrency; setProposalCurrency(value); if (value === 'Por definir') setProposalAmount(''); }} className="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none focus-visible:border-gray-900 focus-visible:ring-2 focus-visible:ring-black/15">
+                    <select value={proposalCurrency} onChange={(e) => { const value = e.target.value as ProposalCurrency; setProposalCurrency(value); if (value === 'Por definir') setProposalAmount(''); }} className="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-[#173B57] outline-none focus-visible:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20">
                       <option value="ARS">ARS · Peso argentino</option><option value="USD">USD · Dólar estadounidense</option><option value="Por definir">Por definir</option>
                     </select>
                   </label>
@@ -305,20 +305,20 @@ export default function DashboardMediaKitBuilder() {
                 <p className="mt-2 text-[11px] text-gray-500">El documento para el cliente muestra únicamente el monto global acordado. Si aún no está definido, se indicará “Inversión sujeta a cotización”; las tarifas por soporte son internas.</p>
               </div>
 
-              <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Período de la propuesta</p>
+              <div className="rounded-xl border border-[#dce4e9] bg-white p-4">
+                <h2 className="text-sm font-semibold text-[#173B57]">Período de la propuesta</h2>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <label className="block text-xs font-medium text-gray-600">
                     Fecha de inicio
-                    <input type="date" value={period.fechaInicio} onChange={(e) => setPeriod((p) => ({ ...p, fechaInicio: e.target.value }))} className="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm text-gray-900 outline-none focus-visible:border-gray-900 focus-visible:ring-2 focus-visible:ring-black/15" />
+                    <input type="date" value={period.fechaInicio} onChange={(e) => setPeriod((p) => ({ ...p, fechaInicio: e.target.value }))} className="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm text-[#173B57] outline-none focus-visible:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20" />
                   </label>
                   <label className="block text-xs font-medium text-gray-600">
                     Fecha de finalización
-                    <input type="date" min={period.fechaInicio || undefined} value={period.fechaFin} onChange={(e) => setPeriod((p) => ({ ...p, fechaFin: e.target.value }))} className="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm text-gray-900 outline-none focus-visible:border-gray-900 focus-visible:ring-2 focus-visible:ring-black/15" />
+                    <input type="date" min={period.fechaInicio || undefined} value={period.fechaFin} onChange={(e) => setPeriod((p) => ({ ...p, fechaFin: e.target.value }))} className="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm text-[#173B57] outline-none focus-visible:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20" />
                   </label>
                   <label className="block text-xs font-medium text-gray-600 sm:col-span-2">
                     Duración contratada
-                    <select value={proposalDurationOption(period)} onChange={(e) => setPeriod((p) => ({ ...p, ...proposalDurationFromOption(e.target.value) }))} className="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none focus-visible:border-gray-900 focus-visible:ring-2 focus-visible:ring-black/15">
+                    <select value={proposalDurationOption(period)} onChange={(e) => setPeriod((p) => ({ ...p, ...proposalDurationFromOption(e.target.value) }))} className="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-[#173B57] outline-none focus-visible:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20">
                       <option value="">Seleccionar duración</option>
                       <option value="7:días">7 días</option>
                       <option value="15:días">15 días</option>
@@ -332,12 +332,12 @@ export default function DashboardMediaKitBuilder() {
                 <p className="mt-2 text-[11px] text-gray-500">El período se guarda como metadato de la propuesta; no modifica reservas ni disponibilidad.</p>
               </div>
 
-              <div className="rounded-xl border border-gray-200 bg-white p-4">
+              <div className="rounded-xl border border-[#dce4e9] bg-white p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Inventario</p>
+                  <h2 className="text-sm font-semibold text-[#173B57]">Soportes del inventario</h2>
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
-                    <input type="search" aria-label="Buscar soportes del inventario" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar soporte" className="h-11 min-w-0 rounded-lg border border-gray-200 pl-8 pr-3 text-xs outline-none focus-visible:border-gray-900 focus-visible:ring-2 focus-visible:ring-black/15" />
+                    <input type="search" aria-label="Buscar soportes del inventario" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar soporte" className="h-11 min-w-0 rounded-lg border border-gray-200 pl-8 pr-3 text-xs outline-none focus-visible:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20" />
                   </div>
                 </div>
                 <div role="group" aria-label="Soportes del inventario" className="mt-3 max-h-80 space-y-2 overflow-y-auto">
@@ -346,9 +346,9 @@ export default function DashboardMediaKitBuilder() {
                     const on = selectedIds.includes(s.canonical_id);
                     const available = s.disponibilidad === 'disponible';
                     return (
-                      <button key={s.canonical_id} type="button" onClick={() => toggle(s)} disabled={!available && !on} aria-pressed={on} className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 ${on ? 'border-emerald-300 bg-emerald-50' : available ? 'border-gray-200 hover:bg-gray-50' : 'border-amber-200 bg-amber-50/60 opacity-70 cursor-not-allowed'}`}>
+                      <button key={s.canonical_id} type="button" onClick={() => toggle(s)} disabled={!available && !on} aria-pressed={on} className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]/20 ${on ? 'border-emerald-300 bg-emerald-50' : available ? 'border-[#dce4e9] hover:bg-[#f5f7f8]' : 'border-amber-200 bg-amber-50/60 opacity-70 cursor-not-allowed'}`}>
                         <span className="min-w-0">
-                          <span className="block truncate font-semibold text-gray-950">{s.name}</span>
+                          <span className="block truncate font-semibold text-[#173B57]">{s.name}</span>
                           <span className="text-gray-500">{s.ciudad} · {s.tipo_soporte}{available ? '' : ` · ${s.disponibilidad === 'reservado' ? 'Reservado' : 'Inactivo'}`}</span>
                         </span>
                         {on ? <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-600" /> : available ? <span aria-hidden="true" className="text-gray-400">+</span> : <span aria-hidden="true" className="text-amber-700">—</span>}
@@ -360,29 +360,29 @@ export default function DashboardMediaKitBuilder() {
             </div>
 
             <div className="min-w-0 space-y-4">
-              <section aria-label="Resumen para el cliente" className="rounded-xl border border-gray-200 bg-slate-50 p-4">
+              <section aria-label="Resumen para el cliente" className="rounded-xl border border-gray-200 bg-[#f5f7f8] p-4">
                 <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Resumen para el cliente</h2>
-                <p data-testid="mediakit-preview-client" className="mt-3 text-sm font-semibold text-gray-950">{client.name.trim() || 'Cliente sin definir'}</p>
+                <p data-testid="mediakit-preview-client" className="mt-3 text-sm font-semibold text-[#173B57]">{client.name.trim() || 'Cliente sin definir'}</p>
                 <p className="mt-0.5 text-xs text-gray-600">{client.company.trim() || 'Empresa no informada'}</p>
                 <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-gray-200 pt-3 text-xs">
-                  <div><dt className="text-gray-500">Inversión global</dt><dd data-testid="mediakit-preview-investment" className="mt-0.5 font-semibold text-gray-900">{proposalInvestmentLabel}</dd></div>
-                  <div><dt className="text-gray-500">Período</dt><dd data-testid="mediakit-preview-period" className="mt-0.5 font-semibold text-gray-900">{proposalPeriodLabel}</dd></div>
-                  <div><dt className="text-gray-500">Soportes incluidos</dt><dd data-testid="mediakit-preview-support-count" className="mt-0.5 font-semibold text-gray-900">{selected.length}</dd></div>
-                  <div><dt className="text-gray-500">Documento</dt><dd className="mt-0.5 font-semibold text-gray-900">PDF / PPT</dd></div>
+                  <div><dt className="text-gray-500">Inversión global</dt><dd data-testid="mediakit-preview-investment" className="mt-0.5 font-semibold text-[#173B57]">{proposalInvestmentLabel}</dd></div>
+                  <div><dt className="text-gray-500">Período</dt><dd data-testid="mediakit-preview-period" className="mt-0.5 font-semibold text-[#173B57]">{proposalPeriodLabel}</dd></div>
+                  <div><dt className="text-gray-500">Soportes incluidos</dt><dd data-testid="mediakit-preview-support-count" className="mt-0.5 font-semibold text-[#173B57]">{selected.length}</dd></div>
+                  <div><dt className="text-gray-500">Documento</dt><dd className="mt-0.5 font-semibold text-[#173B57]">PDF / PPT</dd></div>
                 </dl>
                 <p className="mt-3 text-[10px] leading-4 text-gray-500">Resumen de los datos que se incorporarán al documento. Las tarifas base por soporte son internas.</p>
               </section>
-              <div className="rounded-xl border border-gray-200 bg-white p-4">
+              <div className="rounded-xl border border-[#dce4e9] bg-white p-4">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Selección ({selected.length})</p>
-                  <button type="button" onClick={applyBasePrices} className="inline-flex min-h-11 items-center rounded-md px-2 text-[11px] font-semibold text-gray-600 hover:text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20">Aplicar tarifas base</button>
+                  <button type="button" onClick={applyBasePrices} className="inline-flex min-h-11 items-center rounded-md px-2 text-[11px] font-semibold text-gray-600 hover:text-[#173B57] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]/20">Aplicar tarifas base</button>
                 </div>
                 <div className="mt-3 space-y-2">
                   {selected.length === 0 && <p className="text-xs text-gray-500">Elegí soportes del inventario.</p>}
                   {selected.map((s) => (
                     <div key={s.canonical_id} className="rounded-lg border border-gray-100 bg-gray-50/60 p-2.5">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-xs font-semibold text-gray-950">{s.name}</p>
+                        <p className="text-xs font-semibold text-[#173B57]">{s.name}</p>
                         <button type="button" onClick={() => toggle(s)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-gray-500 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500" aria-label={`Quitar ${s.name} del Media Kit`}><X className="h-3.5 w-3.5" /></button>
                       </div>
                       <label htmlFor={`approved-price-${s.canonical_id}`} className="mt-2 block text-[10px] font-medium text-gray-500">Precio aprobado para {s.name}</label>
@@ -392,13 +392,13 @@ export default function DashboardMediaKitBuilder() {
                         min={0}
                         value={prices[s.canonical_id] || ''}
                         onChange={(e) => setPrices((p) => ({ ...p, [s.canonical_id]: e.target.value }))}
-                        className="mt-1 h-11 w-full rounded-md border border-gray-200 px-2 text-xs outline-none focus-visible:border-gray-900 focus-visible:ring-2 focus-visible:ring-black/15"
+                        className="mt-1 h-11 w-full rounded-md border border-gray-200 px-2 text-xs outline-none focus-visible:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20"
                       />
                       <p className="mt-1 text-[10px] text-gray-500">Base: {formatSupportCurrency(calculateSupportTotal(s.pricing))}</p>
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 border-t border-gray-100 pt-3 text-sm font-semibold text-gray-950">
+                <div className="mt-4 border-t border-gray-100 pt-3 text-sm font-semibold text-[#173B57]">
                   Total: {formatSupportCurrency(total)}
                 </div>
               </div>

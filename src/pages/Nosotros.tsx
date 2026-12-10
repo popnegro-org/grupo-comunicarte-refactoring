@@ -2,6 +2,7 @@ import { ArrowRight, Target, TrendingUp, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { buttonStyles } from '../components/ui/Button';
 import { InteriorHero } from '../components/layout/InteriorHero';
+import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 
 export default function Nosotros() {
   const pillars = [
@@ -25,7 +26,8 @@ export default function Nosotros() {
   return (
     <div className="flex w-full flex-col bg-white">
       <InteriorHero
-        eyebrow="Grupo Comunicarte · Publicidad exterior"
+        eyebrow="Grupo Comunicarte · Publicidad exterior"        tone="dark"
+
         title="Conectamos marcas con audiencias en movimiento."
         description="Somos especialistas en Publicidad Exterior. Conectamos anunciantes con las ubicaciones más transitadas mediante una gestión ágil y transparente, pero sobre todo entendiendo las dinámicas demográficas de las plazas en las que operamos."
         imageSrc="/images/soportes-tradicionales-mendoza.webp"
@@ -33,7 +35,7 @@ export default function Nosotros() {
         actions={
           <>
             <Link to="/inventario" className={buttonStyles()}>Explorar inventario <ArrowRight className="h-4 w-4" /></Link>
-            <Link to="/contacto" className={buttonStyles({ variant: 'outline' })}>Hablar con ventas</Link>
+            <Link to="/contacto" className={buttonStyles({ variant: 'outline', className: 'border-white/50 bg-white/5 text-white hover:border-white/70 hover:bg-white/10 hover:text-white' })}>Hablar con ventas</Link>
           </>
         }
       />
@@ -118,6 +120,7 @@ export default function Nosotros() {
           </div>
         </div>
       </section>
+      <PublicPageCTA />
     </div>
   );
 }

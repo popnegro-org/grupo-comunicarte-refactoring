@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Polyline, useMap, CircleMarker, Tooltip, LayerGroup } from 'react-leaflet';
 import L from 'leaflet';
 import { LocationRecord, MobileRoute, InventoryItem, Plaza, getDisponibilidad } from '../../types';
-import { SupportCard } from '../inventory/SupportCard';
+import { LocationDetail } from './LocationDetail';
 import { X, SearchX } from 'lucide-react';
 import { getIcon } from '../../lib/map-icons';
 import { toInventoryPresentationItem } from '../../lib/inventoryPresentationAdapter';
@@ -173,7 +173,7 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
             </button>
           </div>
           <div className={`overflow-y-auto ${selectedCount > 0 ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]' : 'pb-4'}`}>
-            <SupportCard item={selectedItem} variant="map" />
+            <LocationDetail item={selectedItem} />
           </div>
         </div>
       )}

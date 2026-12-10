@@ -88,10 +88,25 @@ test.describe('Preview deployment · PMV smoke', () => {
       '/api/admin/support-pricing',
       '/api/admin/requests',
       '/api/admin/mediakits',
+      '/api/admin/mediakits/KIT-QA-EXPORT-C4A280BC3D34/exports/pdf',
+      '/api/admin/mediakits/KIT-QA-EXPORT-C4A280BC3D34/exports/pptx',
     ]) {
       const response = await request.get(path);
       expect(response.status(), path).toBe(401);
       expect(await response.json()).toMatchObject({ status: 'error' });
+    }
+
+    for (const format of ['pdf', 'pptx'] as const) {
+      const path = `/api/admin/mediakits/KIT-QA-EXPORT-C4A280BC3D34/exports/${format}`;
+      const contentType = format === 'pdf'
+        ? 'application/pdf'
+        : 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+      const [upload, remove] = await Promise.all([
+        request.put(path, { data: Buffer.from('unauthorized'), headers: { 'Content-Type': contentType } }),
+        request.delete(path),
+      ]);
+      expect(upload.status(), `${format} upload must reject anonymous access`).toBe(401);
+      expect(remove.status(), `${format} delete must reject anonymous access`).toBe(401);
     }
   });
 
@@ -101,25 +116,20 @@ test.describe('Preview deployment · PMV smoke', () => {
     await expect(page.getByRole('button', { name: 'Seleccionar' }).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Av. J. B. Justo y Lope de Vega' })).toBeVisible();
 
-    // Load the first support image before capturing responsive evidence.
-    // Lazy loading can otherwise leave a blank media panel in full-page screenshots.
+    // Responsive layout QA must not depend on third-party image delivery.
+    // The image element and source are checked; network availability is validated separately.
     const firstSupportImage = page.locator('article img[src]').first();
     await expect(firstSupportImage).toBeVisible();
-    await firstSupportImage.evaluate((image) => {
-      (image as HTMLImageElement).loading = 'eager';
-    });
-    await expect.poll(
-      () => firstSupportImage.evaluate((image) => {
-        const element = image as HTMLImageElement;
-        return element.complete && element.naturalWidth > 0;
-      }),
-      { timeout: 15000 },
-    ).toBe(true);
+    await expect(firstSupportImage).toHaveAttribute('src', /\S+/);
 
     for (const viewport of [
       { width: 320, height: 800 },
+      { width: 360, height: 800 },
       { width: 390, height: 844 },
+      { width: 414, height: 896 },
       { width: 768, height: 900 },
+      { width: 1024, height: 900 },
+      { width: 1280, height: 900 },
       { width: 1440, height: 900 },
     ]) {
       await page.setViewportSize(viewport);
@@ -239,7 +249,7 @@ test.describe('Preview deployment · PMV smoke', () => {
         ]);
         const publicData = await json(publicResponse);
         const adminData = await json(adminResponse);
-        const pending = adminData.body.data?.find((item: any) => item.canonical_id === 'mza-trad-16');
+        const archived = adminData.body.data?.find((item: any) => item.canonical_id === 'mza-trad-16');
         const assigned = adminData.body.data?.find((item: any) => item.canonical_id === 'bue-trad-06');
         const pendingDetail = await json(await fetch('/api/supports/mza-trad-16', { credentials: 'include' }));
 
@@ -266,7 +276,9 @@ test.describe('Preview deployment · PMV smoke', () => {
           publicHasSensitiveKeys: hasSensitiveKey(publicData.body.data),
           pendingDetailStatus: pendingDetail.status,
           adminStatus: adminData.status,
-          pendingTenant: pending?.tenant_id ?? null,
+          archivedActive: archived?.active ?? null,
+          archivedAvailability: archived?.disponibilidad ?? null,
+          archivedTenant: archived?.tenant_id ?? null,
           assignedTenant: assigned?.tenant_id ?? null,
           missingTenantStatus: missingTenant.status,
           invalidTenantStatus: invalidTenant.status,
@@ -281,6 +293,9 @@ test.describe('Preview deployment · PMV smoke', () => {
       expect(result.publicHasSensitiveKeys).toBe(false);
       expect(result.pendingDetailStatus).toBe(404);
       expect(result.adminStatus).toBe(200);
+      expect(result.archivedActive).toBe(false);
+      expect(result.archivedAvailability).toBe('disponible');
+      expect(result.archivedTenant).toBe('tenant-default');
 
       const invalidPendingSubmission = await page.request.post('/api/mediakit/request', {
         data: {
@@ -300,7 +315,6 @@ test.describe('Preview deployment · PMV smoke', () => {
       });
       expect(invalidPendingSubmission.status()).toBe(404);
       expect(invalidMissingSubmission.status()).toBe(404);
-      expect(result.pendingTenant).toBe(null);
       expect(result.assignedTenant).toBe('tenant-ba');
       expect(result.missingTenantStatus).toBe(400);
       expect(result.invalidTenantStatus).toBe(400);
@@ -432,6 +446,10 @@ test.describe('Preview deployment · PMV smoke', () => {
 test.describe('Media Kit exports · R2 Preview isolated', () => {
   test('PDF/PPTX se persisten, se recuperan con autorización y la entrega queda auditada', async ({ page }) => {
     test.setTimeout(120_000);
+    test.skip(
+      process.env.R2_EXPORT_E2E_ENABLED !== 'true',
+      'Habilitar R2_EXPORT_E2E_ENABLED solo después de verificar credenciales S3 exclusivas de Preview y limitadas a gc-mediakit-preview y gc-mediakit-preview-exports.',
+    );
     test.skip(
       !process.env.E2E_ADMIN_USER || !process.env.E2E_ADMIN_PASSWORD,
       'Configurar E2E_ADMIN_USER y E2E_ADMIN_PASSWORD para habilitar QA de exportaciones.',

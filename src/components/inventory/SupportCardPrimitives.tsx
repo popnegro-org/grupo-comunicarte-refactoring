@@ -70,11 +70,10 @@ export function SupportMedia({ slides, index, onPrevious, onNext, onSelect, alt,
 export function FactStrip({ item }: { item: InventoryItem }) {
   const facts = getCardFacts(item);
   if (!facts.length) return null;
-  const fourFacts = facts.length > 3;
-  return <div className={`grid ${fourFacts ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'} divide-x divide-slate-200 border-y border-slate-100 py-3`}>
-    {facts.map((fact) => <div key={fact.label} className="min-w-0 px-3 first:pl-0 last:pr-0">
-      <div className="truncate text-sm font-bold text-slate-900">{fact.value}</div>
-      <div className="truncate text-[10px] font-medium text-slate-700">{fact.label}</div>
+  return <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 border-y border-slate-100 py-2 sm:grid-cols-3">
+    {facts.map((fact) => <div key={fact.label} className="min-w-0">
+      <div className="break-words text-[13px] font-bold leading-tight text-slate-900">{fact.value}</div>
+      <div className="mt-0.5 break-words text-[10px] font-medium leading-tight text-slate-600">{fact.label}</div>
     </div>)}
   </div>;
 }
@@ -82,5 +81,5 @@ export function FactStrip({ item }: { item: InventoryItem }) {
 export function LocationLine({ item }: { item: InventoryItem }) {
   const address = 'address' in item ? item.address : undefined;
   const city = item.ciudad === 'mendoza' ? 'Mendoza' : 'Buenos Aires';
-  return <p className="flex min-w-0 items-center gap-1.5 truncate text-xs text-slate-700"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{address || city}</span></p>;
+  return <p className="flex min-w-0 items-start gap-1.5 text-xs leading-snug text-slate-700"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span className="min-w-0 break-words">{address || city}</span></p>;
 }

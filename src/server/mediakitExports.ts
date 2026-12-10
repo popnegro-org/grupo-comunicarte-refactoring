@@ -24,10 +24,6 @@ function parseFormat(value: string | undefined): MediaKitExportFormat | null {
   return value === 'pdf' || value === 'pptx' ? value : null;
 }
 
-function safeKitSegment(kitId: string): string {
-  return kitId.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 100);
-}
-
 export async function handleMediaKitExportUpload(req: Request, res: Response) {
   let uploadedKey: string | null = null;
   try {
@@ -103,8 +99,8 @@ export async function handleMediaKitExportDownload(req: Request, res: Response) 
     if (!kitId || !format) return res.status(400).json({ status: 'error', message: 'Formato PDF/PPTX inválido.' });
 
     const key = await getMediaKitExportStorageKey(kitId, format);
-    const expectedPrefix = `mediakit/${safeKitSegment(kitId)}/exports/`;
-    if (!key || !key.startsWith(expectedPrefix) || key.split('/').some((segment) => !segment || segment === '.' || segment === '..' || segment.includes('\\\\'))) {
+    const expectedKey = createMediaKitAssetKey(kitId, format);
+    if (!key || key !== expectedKey) {
       return res.status(404).json({ status: 'error', message: 'Documento del Media Kit no encontrado.' });
     }
 
@@ -126,8 +122,8 @@ export async function handleMediaKitExportDelete(req: Request, res: Response) {
 
     const existingKey = await getMediaKitExportStorageKey(kitId, format);
     if (!existingKey) return res.status(404).json({ status: 'error', message: 'Documento del Media Kit no encontrado.' });
-    if (!existingKey.startsWith(`mediakit/${safeKitSegment(kitId)}/exports/`)) {
-      return res.status(409).json({ status: 'error', message: 'La referencia de almacenamiento no pertenece al Media Kit.' });
+    if (existingKey !== createMediaKitAssetKey(kitId, format)) {
+      return res.status(409).json({ status: 'error', message: 'La referencia de almacenamiento no coincide con el documento esperado.' });
     }
     await getMediaKitExportStorageAdapter().delete(existingKey);
     await removeMediaKitExport(kitId, format);

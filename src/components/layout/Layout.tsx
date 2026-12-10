@@ -19,6 +19,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { name: 'Soportes', path: '/soportes' },
     { name: 'Soluciones', path: '/soluciones' },
     { name: 'Nosotros', path: '/nosotros' },
+    { name: 'Novedades', path: '/novedades' },
     { name: 'Contacto', path: '/contacto' },
   ];
 
