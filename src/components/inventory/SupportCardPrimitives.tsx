@@ -70,10 +70,10 @@ export function SupportMedia({ slides, index, onPrevious, onNext, onSelect, alt,
 export function FactStrip({ item }: { item: InventoryItem }) {
   const facts = getCardFacts(item);
   if (!facts.length) return null;
-  return <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-3 border-y border-slate-100 py-3 sm:grid-cols-3">
+  return <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 border-y border-slate-100 py-2 sm:grid-cols-3">
     {facts.map((fact) => <div key={fact.label} className="min-w-0">
-      <div className="break-words text-sm font-bold leading-snug text-slate-900">{fact.value}</div>
-      <div className="mt-0.5 break-words text-[10px] font-medium leading-snug text-slate-700">{fact.label}</div>
+      <div className="break-words text-[13px] font-bold leading-tight text-slate-900">{fact.value}</div>
+      <div className="mt-0.5 break-words text-[10px] font-medium leading-tight text-slate-600">{fact.label}</div>
     </div>)}
   </div>;
 }
