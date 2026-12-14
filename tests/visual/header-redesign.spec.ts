@@ -11,7 +11,7 @@ test.describe('public header redesign', () => {
     await expect(navigation.getByRole('link', { name: 'Soluciones' })).toBeVisible();
     await expect(navigation.getByRole('link', { name: 'Nosotros' })).toBeVisible();
     await expect(navigation.getByRole('link', { name: 'Contacto' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Solicitar cotización' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Buscar soportes' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Abrir Media Kit/ })).toBeVisible();
     const accessibility = await new AxeBuilder({ page }).include('header').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -30,13 +30,13 @@ test.describe('public header redesign', () => {
         await expect(page.getByRole('button', { name: 'Abrir Media Kit' })).toBeVisible();
         await page.getByRole('button', { name: 'Abrir menú' }).click();
         const dialog = page.getByRole('dialog', { name: 'Menú de navegación' });
-        await expect(dialog.getByRole('link', { name: 'Solicitar cotización' })).toBeVisible();
+        await expect(dialog.getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeVisible();
       } else {
         const navigation = page.getByRole('navigation', { name: 'Navegación principal' });
         await expect(navigation.getByRole('link', { name: 'Inventario' })).toBeVisible();
-        await expect(page.getByRole('link', { name: 'Solicitar cotización' })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Abrir menú' })).toHaveCount(0);
       }
     }
@@ -56,7 +56,7 @@ test.describe('public header redesign', () => {
     const navigation = dialog.getByRole('navigation', { name: 'Navegación principal' });
     await expect(navigation.getByRole('link', { name: 'Inicio' })).toHaveCount(0);
     await expect(navigation.getByRole('link', { name: 'Contacto' })).toHaveCount(0);
-    await expect(dialog.getByRole('link', { name: 'Solicitar cotización' })).toBeVisible();
+    await expect(dialog.getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Buscar soportes' })).toBeVisible();
     await expect(dialog.getByRole('link', { name: 'Iniciar sesión' })).toBeVisible();
     await expect(dialog.getByRole('link', { name: 'WhatsApp comercial' })).toHaveCount(0);
@@ -65,7 +65,7 @@ test.describe('public header redesign', () => {
     expect(accessibility.violations).toEqual([]);
     await expect(dialog.getByRole('button', { name: 'Buscar soportes' })).toBeFocused();
     await page.keyboard.press('Shift+Tab');
-    await expect(dialog.getByRole('link', { name: 'Solicitar cotización' })).toBeFocused();
+    await expect(dialog.getByRole('link', { name: 'Solicitar propuesta' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(dialog.getByRole('button', { name: 'Buscar soportes' })).toBeFocused();
     await page.keyboard.press('Escape');

@@ -26,7 +26,7 @@ test('navegación de escritorio conserva una sola línea en desktop amplio', asy
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible();
-    const sales = page.getByRole('banner').getByRole('link', { name: 'Solicitar cotización' });
+    const sales = page.getByRole('banner').getByRole('link', { name: 'Solicitar propuesta' });
     await expect(sales).toBeVisible();
     const box = await sales.boundingBox();
     expect(box).not.toBeNull();

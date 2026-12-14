@@ -210,7 +210,7 @@ test.describe('Novedades · contenido editorial de muestra', () => {
     });
     await expect(planningArticle.getByRole('link', { name: 'Explorar inventario' })).toHaveAttribute('href', '/inventario');
     await expect(formatsArticle.getByRole('link', { name: 'Conocer los formatos' })).toHaveAttribute('href', '/soportes');
-    await expect(mediaKitArticle.getByRole('link', { name: 'Crear un Media Kit' })).toHaveAttribute('href', '/mediakits');
+    await expect(mediaKitArticle.getByRole('link', { name: 'Crear un Media Kit' })).toHaveAttribute('href', '/media-kit');
     await expect(page.getByText(/no representa noticias, anuncios ni publicaciones oficiales/i)).toBeVisible();
   });
 });

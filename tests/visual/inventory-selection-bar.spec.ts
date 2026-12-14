@@ -28,20 +28,20 @@ test.describe('Inventario público · selección persistente', () => {
   });
 
   test('muestra la barra contextual y permite revisar la selección', async ({ page }) => {
-    await page.getByRole('button', { name: 'Seleccionar' }).click();
-    const review = page.getByRole('link', { name: 'Revisar selección' });
+    await page.getByRole('button', { name: 'Añadir al Media Kit' }).click();
+    const review = page.getByRole('link', { name: 'Ver Media Kit →' });
     await expect(review).toBeVisible();
-    await expect(page.getByText('1 soporte seleccionado', { exact: true })).toBeVisible();
+    await expect(page.getByText('1 soporte en tu Media Kit', { exact: true })).toBeVisible();
     await review.click();
-    await expect(page).toHaveURL(/\/mediakits$/);
+    await expect(page).toHaveURL(/media-kit$/);
     await expect(page.getByText('Soporte de selección QA')).toBeVisible();
   });
 
-  test('oculta la barra contextual al volver al mapa', async ({ page }) => {
-    await page.getByRole('button', { name: 'Seleccionar' }).click();
-    await expect(page.getByRole('link', { name: 'Revisar selección' })).toBeVisible();
+  test('mantiene la barra contextual al volver al mapa', async ({ page }) => {
+    await page.getByRole('button', { name: 'Añadir al Media Kit' }).click();
+    await expect(page.getByRole('link', { name: 'Ver Media Kit →' })).toBeVisible();
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
-    await expect(page.getByRole('link', { name: 'Revisar selección' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Ver Media Kit →' })).toBeVisible();
     await expect(page.locator('.leaflet-container')).toBeVisible();
   });
 });

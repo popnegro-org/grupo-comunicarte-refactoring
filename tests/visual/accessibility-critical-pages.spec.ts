@@ -133,7 +133,15 @@ test.describe('Accesibilidad WCAG · rutas críticas', () => {
 
   test('los cambios de filtros no desplazan el foco fuera del control activo', async ({ page }) => {
     await page.goto('/inventario');
-    const plazaFilter = page.getByLabel('Filtrar por plaza');
+    const isMobile = (page.viewportSize()?.width ?? 1024) < 768;
+    const mobileFilters = page.getByRole('button', { name: /Filtros/ });
+    const plazaFilter = isMobile
+      ? page.locator('#mobile-inventory-filters').getByRole('combobox').first()
+      : page.getByLabel('Filtrar por plaza');
+    if (isMobile) {
+      await mobileFilters.click();
+      await expect(plazaFilter).toBeVisible();
+    }
     await plazaFilter.focus();
     await plazaFilter.selectOption('mendoza');
     await expect(plazaFilter).toBeFocused();
