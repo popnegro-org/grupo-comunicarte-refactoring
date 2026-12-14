@@ -39,7 +39,7 @@ export function DetailTabs({ tabs }: DetailTabsProps) {
         role="tablist"
         aria-label="Detalle del soporte"
         aria-orientation="horizontal"
-        className="flex overflow-x-auto border-b border-gray-200 bg-gray-50"
+        className="grid grid-cols-3 border-b border-gray-200 bg-gray-50"
       >
         {tabs.map((tab, index) => {
           const isActive = tab.id === activeTab.id;
@@ -58,7 +58,7 @@ export function DetailTabs({ tabs }: DetailTabsProps) {
               onClick={() => setActiveId(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
               className={cn(
-                'relative min-h-11 min-w-max flex-1 px-4 py-3 text-xs font-semibold tracking-wide transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-inset',
+                'relative min-h-11 min-w-0 px-2 py-3 text-center text-[11px] font-semibold leading-tight tracking-wide transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-inset sm:px-3 sm:text-xs',
                 isActive ? 'bg-white text-[#173B57]' : 'text-gray-600 hover:bg-white hover:text-[#173B57]'
               )}
             >
