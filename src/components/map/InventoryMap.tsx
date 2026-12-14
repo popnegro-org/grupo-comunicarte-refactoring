@@ -175,7 +175,7 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
           <div className={`overflow-y-auto ${selectedCount > 0 ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]' : 'pb-4'}`}>
             <LocationDetail item={selectedItem} />
           </div>
-        </div>
+        </section>
       )}
 
       {validLocations.length === 0 && routes.length === 0 && (
