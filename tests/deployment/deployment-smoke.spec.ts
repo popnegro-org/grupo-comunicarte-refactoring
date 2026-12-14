@@ -113,7 +113,7 @@ test.describe('Preview deployment · PMV smoke', () => {
   test('inventario público carga soportes y no desborda en anchos PMV', async ({ page }, testInfo) => {
     await gotoWithTransientRetry(page, '/inventario?vista=catalogo');
     await expect(page.getByRole('heading', { name: 'Inventario de soportes publicitarios' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Seleccionar' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Añadir al Media Kit' }).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Av. J. B. Justo y Lope de Vega' })).toBeVisible();
 
     // Responsive layout QA must not depend on third-party image delivery.
@@ -146,14 +146,14 @@ test.describe('Preview deployment · PMV smoke', () => {
   test('selección pública llega al cierre de Media Kit sin enviar una solicitud real', async ({ page }, testInfo) => {
     test.setTimeout(60_000);
     await gotoWithTransientRetry(page, '/inventario?vista=catalogo');
-    await expect(page.getByRole('button', { name: 'Seleccionar' }).first()).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: 'Seleccionar' }).first().click();
-    await expect(page.getByRole('button', { name: 'Quitar selección' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Añadir al Media Kit' }).first()).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'Añadir al Media Kit' }).first().click();
+    await expect(page.locator('article').first().locator('button[aria-pressed="true"]')).toBeVisible();
 
     await page.getByRole('button', { name: /Abrir Media Kit/ }).click();
-    await expect(page.getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('grupocomunicarte:selected-supports') || '[]').length === 1);
-    await page.getByRole('link', { name: 'Solicitar propuesta' }).click();
+    await page.getByRole('dialog').getByRole('link', { name: 'Solicitar propuesta' }).click();
 
     await expect(page).toHaveURL(/\/contacto\?origen=mediakit$/, { timeout: 45_000 });
     await expect(page.getByRole('heading', { name: 'Tu selección, lista para avanzar.' })).toBeVisible({ timeout: 15_000 });
