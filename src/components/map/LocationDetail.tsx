@@ -1,9 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { LocationRecord, MobileRoute, InventoryItem, isMobileRoute, getDisponibilidad } from '../../types';
-import { MapPin, MonitorPlay, PanelTop, Navigation, Check, Plus } from 'lucide-react';
+import { MobileRoute, InventoryItem, isMobileRoute, getDisponibilidad } from '../../types';
+import { MonitorPlay, PanelTop, Navigation, Check, Plus } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { SupportMedia, mediaSlides } from '../inventory/SupportCardPrimitives';
-import { DetailTabs } from './DetailTabs';
 import { ContactSlide } from './ContactSlide';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -57,14 +56,6 @@ export function LocationDetail({ item }: LocationDetailProps) {
       : 'LED móvil';
 
   if (disponibilidad === 'inactivo') return null;
-
-  const tabs = [
-    { id: 'info', label: 'Información', content: <p className="text-sm leading-relaxed text-gray-700">{item.description || 'Sin información adicional registrada.'}</p> },
-    { id: 'caracteristicas', label: 'Características', content: <p className="whitespace-pre-line text-sm leading-relaxed text-gray-800">{item.characteristics || 'Sin características registradas.'}</p> },
-    isRoute
-      ? { id: 'recorrido', label: 'Recorrido', content: <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"><div><h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600">Días y horarios</h4><p className="text-sm font-medium text-gray-900">{(item as MobileRoute).schedule || 'Sin información registrada'}</p></div><div><h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600">Duración</h4><p className="text-sm font-medium text-gray-900">{(item as MobileRoute).duration || 'Sin información registrada'}</p></div></div> }
-      : { id: 'ubicacion', label: 'Ubicación', content: <p className="flex items-start gap-2 text-sm font-medium leading-relaxed text-gray-800"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" />{(item as LocationRecord).address || 'Ubicación a confirmar.'}</p> },
-  ];
 
   return (
     <div className="flex min-w-0 flex-col px-4 pb-5 sm:px-5 md:px-0 md:pb-0">
@@ -124,7 +115,6 @@ export function LocationDetail({ item }: LocationDetailProps) {
               </div>
             )}
 
-            <DetailTabs tabs={tabs} />
             {isAvailable && (
               <button
                 type="button"
