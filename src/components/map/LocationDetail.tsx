@@ -32,11 +32,7 @@ function getKeyAttributes(item: InventoryItem): string[] {
     if (technical?.daily_frequency && attributes.length < 2) attributes.push(technical.daily_frequency);
   } else if (item.tipo_soporte === 'tradicional') {
     if (technical?.summary) attributes.push(technical.summary);
-    else if (item.family) attributes.push(item.family.replace('_', ' '));
-  }
-  if (attributes.length < 2 && item.characteristics) {
-    const fallback = item.characteristics.split(/[•\\n,;]+/).map((value) => value.trim()).filter(Boolean);
-    attributes.push(...fallback);
+
   }
   return attributes.filter(Boolean).slice(0, 2);
 }
@@ -71,7 +67,7 @@ export function LocationDetail({ item }: LocationDetailProps) {
   ];
 
   return (
-    <div className="flex flex-col px-4 pb-6 sm:px-5 md:px-0 md:pb-0">
+    <div className="flex min-w-0 flex-col px-4 pb-5 sm:px-5 md:px-0 md:pb-0">
       <AnimatePresence mode="wait">
         {view === 'contact' ? (
           <motion.div key="contact" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.2 }}>
@@ -79,8 +75,8 @@ export function LocationDetail({ item }: LocationDetailProps) {
           </motion.div>
         ) : (
           <motion.div key="detail" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }}>
-            {slides.length > 0 && <div className="mb-5 aspect-[16/9] overflow-hidden rounded-xl border border-gray-200 bg-slate-100"><SupportMedia slides={slides} index={activeMediaIndex} onPrevious={() => setMediaIndex((activeMediaIndex - 1 + slides.length) % slides.length)} onNext={() => setMediaIndex((activeMediaIndex + 1) % slides.length)} onSelect={setMediaIndex} alt={'Soporte publicitario ' + item.name} priority /></div>}
-            <div className="mb-5 flex items-start gap-3">
+            {slides.length > 0 && <div className="mb-4 aspect-[16/9] w-full overflow-hidden rounded-xl border border-gray-200 bg-slate-100"><SupportMedia slides={slides} index={activeMediaIndex} onPrevious={() => setMediaIndex((activeMediaIndex - 1 + slides.length) % slides.length)} onNext={() => setMediaIndex((activeMediaIndex + 1) % slides.length)} onSelect={setMediaIndex} alt={'Soporte publicitario ' + item.name} priority /></div>}
+            <div className="mb-4 flex min-w-0 items-start gap-3">
               <div className={cn(
                 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border',
                 item.tipo_soporte === 'tradicional'
@@ -95,7 +91,7 @@ export function LocationDetail({ item }: LocationDetailProps) {
               </div>
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-bold leading-tight text-[#173B57] sm:text-xl">{item.name}</h2>
-                <p className="mt-1 break-all text-[11px] font-medium text-gray-600">ID: {item.canonical_id}</p>
+                <p className="mt-1 break-words text-[11px] font-medium text-gray-600">ID: {item.canonical_id}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <Badge variant="neutral" className="text-[11px]">{cityLabel}</Badge>
                   <Badge variant={item.tipo_soporte === 'led' ? 'blue' : item.tipo_soporte === 'tradicional' ? 'neutral' : 'dark'} className="text-[11px]">
@@ -107,7 +103,7 @@ export function LocationDetail({ item }: LocationDetailProps) {
             </div>
 
             {keyAttributes.length > 0 && (
-              <section aria-label="Características principales" className="mb-5 rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
+              <section aria-label="Características principales" className="mb-4 rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-700">Datos técnicos disponibles</h3>
                 <ul className="grid gap-2 sm:grid-cols-2">
                   {keyAttributes.map((attribute) => (
