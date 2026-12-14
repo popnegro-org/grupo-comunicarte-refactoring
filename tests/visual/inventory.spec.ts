@@ -254,7 +254,12 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.getByText('1 soporte', { exact: false }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: '+ Agregar más soportes' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Quitar Pórtico Acceso Norte del Media Kit/ })).toBeVisible();
-    await expect(page.getByRole('region').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
+    if (testInfo.project.name === 'chromium-mobile') {
+      await page.getByRole('button', { name: 'Abrir menú' }).click();
+      await expect(page.getByRole('navigation').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
+    } else {
+      await expect(page.locator('header').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
+    }
     await expect(page.locator('article').first()).toHaveClass(/border-slate-200/);
   });
 
