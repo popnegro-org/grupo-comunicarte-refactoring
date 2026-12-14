@@ -57,7 +57,7 @@ test.describe('Inventario · regresión visual', () => {
       }))).toEqual({ left: 16, right: 16 });
       const factGrid = page.locator('article').first().locator('[class*="grid-cols-2"]').first();
       await expect.poll(() => factGrid.evaluate((element) =>
-        getComputedStyle(element).gridTemplateColumns.trim().split(/\\s+/).length,
+        getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length,
       )).toBe(2);
       await expect(page.getByTestId('page-transition')).toHaveCSS('opacity', '1');
       await page.screenshot({ path: testInfo.outputPath('candidate-inventory-catalog-desktop.png') });
