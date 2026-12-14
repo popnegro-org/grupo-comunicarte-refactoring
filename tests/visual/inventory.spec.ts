@@ -112,7 +112,7 @@ test.describe('Inventario · regresión visual', () => {
     await expect(map).toHaveScreenshot('inventory-map-responsive.png', { stylePath: 'tests/visual/screenshot.css' });
   });
 
-  test('mapa mantiene tipologías normalizadas y detalle en escritorio/móvil', async ({ page }) => {
+  test('mapa mantiene tipologías normalizadas y detalle en escritorio/móvil', async ({ page }, testInfo) => {
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
     await expect(page.locator('.leaflet-container')).toBeVisible();
     const markers = page.locator('.leaflet-marker-icon');
@@ -122,6 +122,20 @@ test.describe('Inventario · regresión visual', () => {
     await markers.nth(1).click();
     await expect(page.getByText('Soporte seleccionado')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Pantalla LED Centro' })).toBeVisible();
+    if (testInfo.project.name === 'chromium-mobile') {
+      await expect.poll(async () => page.evaluate(() => {
+        const map = document.querySelector('.leaflet-container');
+        const detail = document.querySelector<HTMLElement>('section[aria-label^="Detalle del soporte:"]');
+        const marker = document.querySelector<HTMLElement>('.leaflet-marker-icon:nth-of-type(2)');
+        if (!map || !detail || !marker) return Number.POSITIVE_INFINITY;
+        const mapRect = map.getBoundingClientRect();
+        const detailRect = detail.getBoundingClientRect();
+        const markerRect = marker.getBoundingClientRect();
+        const visibleAreaCenterY = (mapRect.top + detailRect.top) / 2;
+        // Leaflet marker's geographic point is anchored at the bottom-center of its icon.
+        return Math.abs(markerRect.bottom - visibleAreaCenterY);
+      }), { timeout: 5000 }).toBeLessThan(40);
+    }
     await expect(page.getByText('ID: qa-led-01')).toHaveCount(0);
     await expect(page.getByRole('tablist', { name: 'Detalle del soporte' })).toHaveCount(0);
     const detailHeading = page.getByRole('heading', { name: 'Pantalla LED Centro' });
