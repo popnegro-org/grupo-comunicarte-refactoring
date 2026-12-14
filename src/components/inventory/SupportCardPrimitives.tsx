@@ -49,6 +49,19 @@ export function TypeBadge({ item }: { item: InventoryItem }) {
   return <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-800"><Monitor className="h-3.5 w-3.5" />{label}</span>;
 }
 
+function splitMeasureAndMaterial(value: string) {
+  const faceMatch = value.match(/^(.*?),\s*\d+\s*caras?\s*(?:,\s*(.+))?$/i);
+  if (faceMatch) return { measure: faceMatch[1].trim(), material: faceMatch[2]?.trim() || null };
+  const materialMatch = value.match(/^(.*?),\s*((?:tela mesh|lona front|frontlight|backlight|vinilo|malla|lona)(?:\s+\w+)*)$/i);
+  if (materialMatch) return { measure: materialMatch[1].trim(), material: materialMatch[2].trim() };
+  return { measure: value, material: null };
+}
+
+export function getCardMaterial(item: InventoryItem) {
+  const value = item.technical?.measures?.trim();
+  return value ? splitMeasureAndMaterial(value).material : null;
+}
+
 export function SupportMedia({ slides, index, onPrevious, onNext, onSelect, alt, priority = false }: {
   slides: { url: string; kind: string }[]; index: number; onPrevious: () => void; onNext: () => void; onSelect: (index: number) => void; alt: string; priority?: boolean;
 }) {
@@ -72,7 +85,9 @@ export function SupportMedia({ slides, index, onPrevious, onNext, onSelect, alt,
 }
 
 export function FactStrip({ item }: { item: InventoryItem }) {
-  const facts = getCardFacts(item);
+  const facts = getCardFacts(item).map((fact) => fact.label === 'Medidas'
+    ? { ...fact, value: splitMeasureAndMaterial(fact.value).measure }
+    : fact);
   if (!facts.length) return null;
   return <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-3 border-y border-slate-100 py-3 @md:grid-cols-3">
     {facts.map((fact) => <div key={fact.label} className="min-w-0">

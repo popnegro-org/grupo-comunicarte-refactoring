@@ -10,6 +10,7 @@ import {
   StatusBadge,
   SupportMedia,
   TypeBadge,
+  getCardMaterial,
   mediaSlides,
   reservationPeriod,
 } from './SupportCardPrimitives';
@@ -163,7 +164,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         {titleBlock}
         <div className="mt-4 rounded-xl bg-slate-50 px-3 py-1">
           <FactStrip item={item} />
-          <div className="mt-3 flex items-center gap-2 text-xs font-medium text-slate-700"><span className="text-slate-500">Tipo</span><TypeBadge item={item} /></div>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-700"><span className="text-slate-500">Tipo / material</span><TypeBadge item={item} />{getCardMaterial(item) && <span className="text-slate-700">· {getCardMaterial(item)}</span>}</div>
         </div>
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
         {mediaKitCard ? (
