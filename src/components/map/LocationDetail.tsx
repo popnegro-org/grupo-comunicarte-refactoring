@@ -121,12 +121,12 @@ export function LocationDetail({ item }: LocationDetailProps) {
                 className={cn(
                   'group mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2',
                   selected
-                    ? 'border-[#173B57] bg-[#173B57] text-white hover:bg-[#102d43]'
-                    : 'border-gray-300 bg-white text-[#173B57] hover:border-[#173B57] hover:bg-gray-50'
+                    ? 'border-emerald-600 bg-emerald-50 text-emerald-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'
+                    : 'border-transparent bg-slate-900 text-white hover:bg-slate-800'
                 )}
               >
                 {selected ? <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
-                <span className={selected ? 'group-hover:hidden' : ''}>{selected ? 'En el Media Kit' : '+ Añadir al Media Kit'}</span><span className={selected ? 'hidden group-hover:inline' : 'hidden'}>Quitar</span>
+                <span className={selected ? 'group-hover:hidden' : ''}>{selected ? '✓ En el Media Kit' : '+ Añadir al Media Kit'}</span><span className={selected ? 'hidden group-hover:inline' : 'hidden'}>Quitar</span>
               </button>
             )}
           </motion.div>

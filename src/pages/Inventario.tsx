@@ -211,8 +211,8 @@ export default function Inventario() {
           )}
         </div>
       </div>
-      {viewMode === 'catalogo' && selectedCount > 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-6">
+      {selectedCount > 0 && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-6">
           <div className="pointer-events-auto mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-2xl border border-gray-800 bg-gray-950 px-4 py-3 text-white shadow-[0_16px_48px_rgba(0,0,0,0.24)] sm:px-5">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10"><Layers className="h-4 w-4" aria-hidden="true" /></span>

@@ -49,7 +49,7 @@ export function InventoryToolbar({
   const activeFilterCount = Number(selectedPlaza !== 'todos') + Number(selectedTipo !== 'todos') + Number(selectedDisponibilidad !== 'todos') + Number(Boolean(searchText.trim()));
   return (
     <div data-inventory-toolbar className="relative z-20 flex shrink-0 flex-wrap items-center gap-2 border-b border-gray-200 bg-white px-3 py-3 shadow-none md:px-4 lg:px-5">
-      <div className="relative min-w-0 flex-1 basis-[calc(100%-7rem)] md:min-w-[210px] md:basis-auto md:flex-1 lg:max-w-sm">
+      <div className="relative min-w-0 flex-1 basis-0 md:min-w-[210px] md:basis-auto md:flex-1 lg:max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
         <Input
           value={searchText}

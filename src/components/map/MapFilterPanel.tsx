@@ -4,7 +4,6 @@ import { MapPin, MonitorPlay, PanelTop, AlignLeft, Search, X, CheckCircle2, Lock
 import { ReactNode } from 'react';
 import { Input } from '../ui/Input';
 import { ViewModeToggle, ViewMode } from '../inventory/ViewModeToggle';
-import { useSelection } from '../../context/SelectionContext';
 
 type DisponibilidadFilter = Disponibilidad | 'todos';
 
@@ -23,8 +22,6 @@ interface MapFilterPanelProps {
 }
 
 export function MapFilterPanel({ selectedPlaza, setSelectedPlaza, selectedTipo, setSelectedTipo, selectedDisponibilidad, setSelectedDisponibilidad, searchText, setSearchText, resultsCount, viewMode, onViewModeChange }: MapFilterPanelProps) {
-  const { selectedCount } = useSelection();
-
   return (
     <div className="flex h-full flex-col bg-white p-4 sm:p-5">
       <div className="relative mb-5">
@@ -59,7 +56,7 @@ export function MapFilterPanel({ selectedPlaza, setSelectedPlaza, selectedTipo, 
 
       <div className="mt-3 border-t border-gray-100 pt-3">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400">{selectedCount > 0 ? `${selectedCount} seleccionados` : 'Resultados'}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400">Resultados</span>
           <span className="text-sm font-semibold text-gray-950">{resultsCount}</span>
         </div>
       </div>

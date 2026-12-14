@@ -172,7 +172,7 @@ test.describe('Inventario · regresión visual', () => {
     await selectedButton.hover();
     await expect(selectedButton).toContainText('Quitar');
     await page.mouse.move(0, 0);
-    await expect(selectedButton).toContainText('En el Media Kit');
+    await expect(selectedButton).toContainText('✓ En el Media Kit');
     await expect(page.locator('article').first().getByRole('button', { name: 'Pórtico Acceso Norte', exact: true })).toBeVisible();
     if (testInfo.project.name === 'chromium-mobile') {
       // Give the card enough vertical viewport to capture it without the sticky header or fixed selection bar covering its edges.
@@ -226,15 +226,18 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.getByText('1 soporte', { exact: false }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: '+ Agregar más soportes' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Quitar Pórtico Acceso Norte del Media Kit/ })).toBeVisible();
-    await expect(page.getByTestId('page-transition').getByRole('link', { name: 'Solicitar propuesta' })).toHaveCount(2);
+    await expect(page.getByTestId('page-transition').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
     await expect(page.locator('article').first()).toHaveClass(/border-slate-200/);
   });
 
-  test('la barra de selección no tapa el mapa y solo aparece en catálogo', async ({ page }) => {
+  test('la barra de selección permanece disponible al alternar entre catálogo y mapa', async ({ page }) => {
     await page.getByRole('button', { name: 'Añadir al Media Kit' }).first().click();
-    await expect(page.getByRole('link', { name: 'Ver Media Kit →' })).toBeVisible();
+    const mediaKitLink = page.getByRole('link', { name: 'Ver Media Kit →' });
+    await expect(mediaKitLink).toBeVisible();
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
-    await expect(page.getByRole('link', { name: 'Ver Media Kit →' })).toHaveCount(0);
+    await expect(page.locator('.leaflet-container')).toBeVisible();
+    await expect(mediaKitLink).toBeVisible();
+    await expect(page.locator('div.fixed.inset-x-0.bottom-0').filter({ has: mediaKitLink })).toContainText('1 soporte en tu Media Kit');
   });
 
   test('limpiar filtros aparece con filtros activos y restaura el inventario', async ({ page }) => {
@@ -260,12 +263,21 @@ test.describe('Inventario · regresión visual', () => {
     }
   });
 
-  test('la ruta /media-kit sirve la página pública del Media Kit', async ({ page }) => {
+  test('la ruta /media-kit sirve la página pública y mantiene el CTA de header secundario', async ({ page }, testInfo) => {
     await page.goto('/media-kit');
     await expect(page).toHaveURL(/\/media-kit$/);
     await expect(page.getByRole('heading', { name: 'Revisá tu selección' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Solicitar propuesta' }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Hablar con ventas' })).toHaveCount(0);
+    await expect(page.getByTestId('page-transition').getByRole('link', { name: 'Solicitar propuesta' })).toHaveCount(0);
+    if (testInfo.project.name === 'chromium-desktop') {
+      const headerCta = page.locator('header').getByRole('link', { name: 'Solicitar propuesta' });
+      await expect(headerCta).toBeVisible();
+      await expect(headerCta).toHaveClass(/border/);
+    } else {
+      await page.getByRole('button', { name: 'Abrir menú' }).click();
+      const menuCta = page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Solicitar propuesta' });
+      await expect(menuCta).toBeVisible();
+      await expect(menuCta).toHaveClass(/border-zinc-300/);
+    }
   });
 
   test('la imagen y el título de una card abren el detalle del soporte', async ({ page }) => {
