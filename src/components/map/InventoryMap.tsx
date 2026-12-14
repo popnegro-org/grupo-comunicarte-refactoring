@@ -42,7 +42,37 @@ function SelectedMapUpdater({ item }: { item: InventoryItem | null }) {
     const position: [number, number] | null = 'lat' in item && item.lat != null && 'lng' in item && item.lng != null
       ? [item.lat, item.lng]
       : waypoint?.lat != null && waypoint.lng != null ? [waypoint.lat, waypoint.lng] : null;
-    if (position) map.flyTo(position, 16, { duration: 0.8, easeLinearity: 0.25 });
+    if (!position) return;
+
+    const centerInVisibleMapArea = () => {
+      if (!window.matchMedia('(max-width: 767px)').matches) return;
+
+      const mapElement = map.getContainer();
+      const mapRect = mapElement.getBoundingClientRect();
+      const detail = mapElement.parentElement?.querySelector<HTMLElement>('section[aria-label^="Detalle del soporte:"]');
+      if (!detail) return;
+
+      const detailTop = detail.getBoundingClientRect().top;
+      const visibleBottom = Math.max(mapRect.top, Math.min(detailTop, mapRect.bottom));
+      const targetY = (visibleBottom - mapRect.top) / 2;
+      const markerY = map.latLngToContainerPoint(position).y;
+      const offsetY = markerY - targetY;
+
+      if (Math.abs(offsetY) > 1) {
+        map.panBy([0, offsetY], { animate: true, duration: 0.35 });
+      }
+    };
+
+    if (map.distance(map.getCenter(), position) < 1) {
+      centerInVisibleMapArea();
+      return;
+    }
+
+    map.once('moveend', centerInVisibleMapArea);
+    map.flyTo(position, 16, { duration: 0.8, easeLinearity: 0.25 });
+    return () => {
+      map.off('moveend', centerInVisibleMapArea);
+    };
   }, [item, map]);
   return null;
 }
