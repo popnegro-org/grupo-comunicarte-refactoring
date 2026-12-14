@@ -81,7 +81,6 @@ export function LocationDetail({ item }: LocationDetailProps) {
               </div>
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-bold leading-tight text-[#173B57] sm:text-xl">{item.name}</h2>
-                <p className="mt-1 break-words text-[11px] font-medium text-gray-600">ID: {item.canonical_id}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <Badge variant="neutral" className="text-[11px]">{cityLabel}</Badge>
                   <Badge variant={item.tipo_soporte === 'led' ? 'blue' : item.tipo_soporte === 'tradicional' ? 'neutral' : 'dark'} className="text-[11px]">
