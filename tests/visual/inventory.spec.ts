@@ -191,10 +191,12 @@ test.describe('Inventario · regresión visual', () => {
       page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }),
       page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Catálogo' }),
     ];
-    const cardControls = page.locator('article').first().locator('button[aria-label], button').filter({ visible: true });
-    for (const control of await cardControls.all()) {
+    const carouselControls = page.locator('article').first().locator('button[aria-label="Imagen anterior"], button[aria-label="Imagen siguiente"], button[aria-label^="Ver recurso"]');
+    for (const control of await carouselControls.all()) {
+      await expect(control).toBeVisible();
       const bounds = await control.boundingBox();
       expect(bounds?.height ?? 0).toBeGreaterThanOrEqual(43.9);
+      expect(bounds?.width ?? 0).toBeGreaterThanOrEqual(43.9);
     }
     for (const control of controls) {
       await expect(control).toBeVisible();
