@@ -199,9 +199,18 @@ test.describe('Novedades · contenido editorial de muestra', () => {
     await expect(page.getByRole('heading', { name: 'Cómo planificar una campaña de publicidad exterior' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Pantallas LED: qué tener en cuenta al elegir un formato digital' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Del relevamiento a una propuesta: organizar tu selección de soportes' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Explorar inventario' })).toHaveAttribute('href', '/inventario');
-    await expect(page.getByRole('link', { name: 'Conocer los formatos' })).toHaveAttribute('href', '/soportes');
-    await expect(page.getByRole('link', { name: 'Crear un Media Kit' })).toHaveAttribute('href', '/mediakits');
+    const planningArticle = page.locator('article').filter({
+      has: page.getByRole('heading', { name: 'Cómo planificar una campaña de publicidad exterior' }),
+    });
+    const formatsArticle = page.locator('article').filter({
+      has: page.getByRole('heading', { name: 'Pantallas LED: qué tener en cuenta al elegir un formato digital' }),
+    });
+    const mediaKitArticle = page.locator('article').filter({
+      has: page.getByRole('heading', { name: 'Del relevamiento a una propuesta: organizar tu selección de soportes' }),
+    });
+    await expect(planningArticle.getByRole('link', { name: 'Explorar inventario' })).toHaveAttribute('href', '/inventario');
+    await expect(formatsArticle.getByRole('link', { name: 'Conocer los formatos' })).toHaveAttribute('href', '/soportes');
+    await expect(mediaKitArticle.getByRole('link', { name: 'Crear un Media Kit' })).toHaveAttribute('href', '/mediakits');
     await expect(page.getByText(/no representa noticias, anuncios ni publicaciones oficiales/i)).toBeVisible();
   });
 });
