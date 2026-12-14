@@ -100,7 +100,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
           <div className="mt-auto flex flex-col gap-2 pt-4 @sm:flex-row @sm:gap-3">
             {canSelectMap ? (
-              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 w-full min-w-0 flex-1 items-center justify-center gap-2 whitespace-normal break-words rounded-xl px-3 py-2 text-center text-xs font-bold ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-slate-950 text-white hover:bg-slate-800'}`}>
+              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 w-full min-w-0 flex-1 items-center justify-center gap-2 whitespace-normal break-words rounded-xl px-3 py-2 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2 ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-slate-950 text-white hover:bg-slate-800'}`}>
                 {selected ? <Check className="h-4 w-4 text-emerald-600" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar selección' : 'Añadir al Mediakit'}
               </button>
             ) : status === 'reservado' ? (
@@ -160,12 +160,6 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
 
       <div className="relative">
         {media}
-        {variant === 'selectable' && (
-          <div className={`absolute right-3 top-3 flex min-h-8 items-center gap-1.5 rounded-full px-3 shadow-sm ${selected ? 'bg-emerald-600 text-white' : 'bg-white/95 text-slate-800'}`}>
-            {selected ? <Check className="h-3.5 w-3.5" /> : <span className="h-3.5 w-3.5 rounded border-2 border-slate-500" />}
-            <span className="text-[11px] font-bold">{selected ? 'En tu selección' : 'Seleccionar'}</span>
-          </div>
-        )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
         {titleBlock}
@@ -181,7 +175,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
               Consultar disponibilidad
             </button>
           ) : null}
-          <button type="button" onClick={openDetail} className={`flex min-h-11 w-full min-w-0 items-center justify-center gap-2 whitespace-normal break-words rounded-xl px-3 py-2 text-center text-xs font-bold @sm:w-auto ${canSelect || status === 'reservado' ? 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50' : 'bg-slate-950 text-white'}`}>
+          <button type="button" onClick={openDetail} className={`flex min-h-11 w-full min-w-0 items-center justify-center gap-2 whitespace-normal break-words rounded-xl px-3 py-2 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2 @sm:w-auto ${canSelect || status === 'reservado' ? 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50' : 'bg-slate-950 text-white'}`}>
             Ver soporte <ArrowRight className="h-4 w-4" />
           </button>
         </div>
