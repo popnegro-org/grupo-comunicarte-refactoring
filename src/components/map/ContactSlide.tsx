@@ -29,7 +29,7 @@ export function ContactSlide({ itemName, onBack }: ContactSlideProps) {
         </p>
         <button
           onClick={onBack}
-          className="text-sm font-semibold text-gray-600 hover:text-black flex items-center gap-2"
+          type="button"\n          className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-gray-700 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2"
         >
           <ArrowLeft className="w-4 h-4" />
           Volver al detalle
