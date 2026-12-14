@@ -249,13 +249,19 @@ test.describe('Inventario · regresión visual', () => {
     await expect(markers).toHaveCount(2);
     await markers.nth(1).click();
     await expect(page.getByText('Soporte seleccionado')).toBeVisible();
-    const closeButton = page.getByRole('button', { name: 'Cerrar detalle' });
+    const closeButton = page.getByRole('button', { name: 'Cerrar detalle y volver al mapa' });
     await expect(closeButton).toBeVisible();
     const bounds = await closeButton.boundingBox();
     expect(bounds?.width ?? 0).toBeGreaterThanOrEqual(43.9);
     expect(bounds?.height ?? 0).toBeGreaterThanOrEqual(43.9);
+    await expect(page.getByRole('region', { name: 'Detalle del soporte: Pantalla LED Centro' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByText('Soporte seleccionado')).toHaveCount(0);
+
+    await markers.nth(1).click();
+    await expect(page.getByRole('button', { name: 'Cerrar detalle y volver al mapa' })).toBeVisible();
+    await page.getByRole('button', { name: 'Cerrar detalle y volver al mapa' }).click();
+    await expect(page.getByRole('region', { name: 'Detalle del soporte: Pantalla LED Centro' })).toHaveCount(0);
   });
 
 });
