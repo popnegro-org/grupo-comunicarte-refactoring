@@ -122,26 +122,12 @@ test.describe('Inventario · regresión visual', () => {
     await markers.nth(1).click();
     await expect(page.getByText('Soporte seleccionado')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Pantalla LED Centro' })).toBeVisible();
-    await expect(page.getByText('ID: qa-led-01')).toBeVisible();
+    await expect(page.getByText('ID: qa-led-01')).toHaveCount(0);
+    await expect(page.getByRole('tablist', { name: 'Detalle del soporte' })).toHaveCount(0);
     const detailHeading = page.getByRole('heading', { name: 'Pantalla LED Centro' });
     await expect(detailHeading.locator('..').getByText('Pantallas LED', { exact: true })).toBeVisible();
 
-    const tablist = page.getByRole('tablist', { name: 'Detalle del soporte' });
-    const infoTab = tablist.getByRole('tab', { name: 'Información' });
-    const characteristicsTab = tablist.getByRole('tab', { name: 'Características' });
-    const locationTab = tablist.getByRole('tab', { name: 'Ubicación' });
-    for (const tab of [infoTab, characteristicsTab, locationTab]) {
-      const panelId = await tab.getAttribute('aria-controls');
-      expect(panelId).toBeTruthy();
-      await expect(page.locator('[id="' + panelId + '"]')).toHaveCount(1);
-    }
-    await expect(page.locator('[role="tabpanel"][hidden]')).toHaveCount(2);
-    await infoTab.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(characteristicsTab).toHaveAttribute('aria-selected', 'true');
-    await page.keyboard.press('End');
-    await expect(locationTab).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tabpanel')).toContainText('Centro · Mendoza');
+    await expect(page.getByRole('heading', { name: 'Datos técnicos disponibles' })).toBeVisible();
   });
 
   test('elimina encabezado redundante y contadores duplicados del mapa y toolbar', async ({ page }) => {
@@ -205,6 +191,11 @@ test.describe('Inventario · regresión visual', () => {
       page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }),
       page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Catálogo' }),
     ];
+    const cardControls = page.locator('article').first().locator('button[aria-label], button').filter({ visible: true });
+    for (const control of await cardControls.all()) {
+      const bounds = await control.boundingBox();
+      expect(bounds?.height ?? 0).toBeGreaterThanOrEqual(43.9);
+    }
     for (const control of controls) {
       await expect(control).toBeVisible();
       const cssHeight = await control.evaluate((element) => Number.parseFloat(window.getComputedStyle(element).height));
