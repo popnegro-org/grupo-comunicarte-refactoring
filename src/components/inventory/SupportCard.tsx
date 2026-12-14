@@ -24,6 +24,7 @@ interface SupportCardProps {
 }
 
 const cardBase = '@container flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
+const cardContentPadding = 'p-4 sm:p-5';
 
 export function SupportCard({ item, variant = 'catalog', selectable = false, onRemove, imagePriority = false }: SupportCardProps) {
   const navigate = useNavigate();
@@ -78,7 +79,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
     return (
       <article className={`${cardBase} h-full rounded-3xl`}>
         {media}
-        <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
+        <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
           {titleBlock}
           <div className="mt-3"><FactStrip item={item} /></div>
           {period && status === 'reservado' && <p className="mt-2 text-[11px] font-medium leading-snug text-slate-700">{period}</p>}
