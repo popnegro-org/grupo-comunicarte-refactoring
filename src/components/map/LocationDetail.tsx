@@ -40,7 +40,6 @@ export function LocationDetail({ item }: LocationDetailProps) {
   const [view, setView] = useState<'detail' | 'contact'>('detail');
   const [mediaIndex, setMediaIndex] = useState(0);
   const { isSelected, toggleSelect } = useSelection();
-  const isRoute = isMobileRoute(item);
   const slides = mediaSlides(item);
   const activeMediaIndex = slides.length ? Math.min(mediaIndex, slides.length - 1) : 0;
   const disponibilidad = getDisponibilidad(item);
