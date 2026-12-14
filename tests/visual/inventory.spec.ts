@@ -50,6 +50,11 @@ test.describe('Inventario · regresión visual', () => {
       await expect(page.getByRole('article').nth(1).getByText('Pantallas LED')).toBeVisible();
     }
     if (testInfo.project.name === 'chromium-desktop') {
+      const cardContent = page.locator('article').first().locator(':scope > div').nth(1);
+      await expect.poll(() => cardContent.evaluate((element) => ({
+        left: Number.parseFloat(getComputedStyle(element).paddingLeft),
+        right: Number.parseFloat(getComputedStyle(element).paddingRight),
+      }))).toEqual({ left: 16, right: 16 });
       await expect(page.getByTestId('page-transition')).toHaveCSS('opacity', '1');
       await page.screenshot({ path: testInfo.outputPath('candidate-inventory-catalog-desktop.png') });
       await expect(page).toHaveScreenshot('inventory-catalog-desktop.png', { stylePath: 'tests/visual/screenshot.css' });
