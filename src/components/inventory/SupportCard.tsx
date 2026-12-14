@@ -65,7 +65,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
 
   const titleBlock = (
     <div className="min-w-0">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex min-w-0 flex-col items-start gap-1">
         <TypeBadge item={item} />
         <LocationLine item={item} />
       </div>
