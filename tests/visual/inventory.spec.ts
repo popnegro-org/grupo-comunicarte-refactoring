@@ -256,7 +256,7 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.getByRole('button', { name: /Quitar Pórtico Acceso Norte del Media Kit/ })).toBeVisible();
     if (testInfo.project.name === 'chromium-mobile') {
       await page.getByRole('button', { name: 'Abrir menú' }).click();
-      await expect(page.getByRole('navigation').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
+      await expect(page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
     } else {
       await expect(page.locator('header').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
     }
