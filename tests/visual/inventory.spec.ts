@@ -226,7 +226,7 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.getByText('1 soporte', { exact: false }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: '+ Agregar más soportes' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Quitar Pórtico Acceso Norte del Media Kit/ })).toBeVisible();
-    await expect(page.getByTestId('page-transition').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
+    await expect(page.getByTestId('page-transition').getByRole('link', { name: 'Solicitar propuesta' })).toHaveCount(2);
     await expect(page.locator('article').first()).toHaveClass(/border-slate-200/);
   });
 
@@ -264,7 +264,8 @@ test.describe('Inventario · regresión visual', () => {
     await page.goto('/media-kit');
     await expect(page).toHaveURL(/\/media-kit$/);
     await expect(page.getByRole('heading', { name: 'Revisá tu selección' })).toBeVisible();
-    await expect(page.getByTestId('page-transition').getByRole('link', { name: 'Solicitar propuesta' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Solicitar propuesta' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Hablar con ventas' })).toHaveCount(0);
   });
 
   test('la imagen y el título de una card abren el detalle del soporte', async ({ page }) => {

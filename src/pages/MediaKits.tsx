@@ -126,7 +126,7 @@ export default function MediaKits() {
           </p>
         )}
       </div>
-      <PublicPageCTA />
+      <PublicPageCTA primaryLabel="Solicitar propuesta" />
     </div>
   );
 }

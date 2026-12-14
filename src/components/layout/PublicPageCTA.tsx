@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-export function PublicPageCTA() {
+export function PublicPageCTA({ primaryLabel = 'Hablar con ventas' }: { primaryLabel?: string }) {
   return (
     <section className="bg-white px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="public-page-cta-title">
       <div className="mx-auto max-w-7xl">
@@ -13,7 +13,7 @@ export function PublicPageCTA() {
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <Link to="/contacto" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#007D54] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#006B49] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-              Hablar con ventas <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {primaryLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link to="/inventario" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/35 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               Explorar inventario
