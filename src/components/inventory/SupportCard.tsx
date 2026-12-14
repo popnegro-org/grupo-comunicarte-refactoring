@@ -22,7 +22,7 @@ interface SupportCardProps {
   imagePriority?: boolean;
 }
 
-const cardBase = '@container flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
+const cardBase = '@container flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
 
 export function SupportCard({ item, variant = 'catalog', selectable = false, onRemove, imagePriority = false }: SupportCardProps) {
   const navigate = useNavigate();
@@ -33,7 +33,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   const [slide, setSlide] = useState(0);
   const index = slides.length ? Math.min(slide, slides.length - 1) : 0;
   const period = reservationPeriod(item);
-  const locationUrl = `/inventario?plaza=${item.ciudad}&tipo=${item.tipo_soporte}&soporte=${encodeURIComponent(item.canonical_id)}`;
+  const locationUrl = `/inventario?plaza=${item.ciudad}&tipo=${item.tipo_soporte}&vista=mapa&soporte=${encodeURIComponent(item.canonical_id)}`;
   const detailUrl = locationUrl;
   const contactUrl = `/contacto?soporte=${encodeURIComponent(item.canonical_id)}`;
   const alt = `Soporte publicitario ${item.name}`;
@@ -45,6 +45,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
 
   const media = (
     <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
+      <button type="button" onClick={openDetail} aria-label={`Ver detalle de ${item.name}`} className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#009966]" />
       <SupportMedia
         slides={slides}
         index={index}
@@ -54,9 +55,9 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         alt={alt}
         priority={imagePriority}
       />
-      <div className="absolute left-3 top-3"><StatusBadge item={item} /></div>
+      <div className="pointer-events-none absolute left-3 top-3 z-20"><StatusBadge item={item} /></div>
       {item.isFeatured && (
-        <span className={`absolute right-3 ${variant === 'selectable' ? 'top-12' : 'top-3'} rounded-full bg-amber-300 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-950 shadow-sm`}>
+        <span className={`pointer-events-none absolute right-3 z-20 ${variant === 'selectable' ? 'top-12' : 'top-3'} rounded-full bg-amber-300 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-950 shadow-sm`}>
           Destacado
         </span>
       )}
@@ -65,17 +66,16 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
 
   const titleBlock = (
     <div className="min-w-0">
-      <div className="flex min-w-0 flex-col items-start gap-1">
-        <TypeBadge item={item} />
-        <LocationLine item={item} />
-      </div>
-      <h3 className="mt-2 line-clamp-2 min-h-[2.75rem] break-words text-base font-semibold leading-snug text-slate-950">{item.name}</h3>
+      <h3 className="line-clamp-2 min-h-[2.75rem] break-words text-base font-semibold leading-snug text-slate-950">
+        <button type="button" onClick={openDetail} className="text-left hover:text-[#087A52] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">{item.name}</button>
+      </h3>
+      <div className="mt-1.5"><LocationLine item={item} /></div>
     </div>
   );
 
   if (variant === 'showcase') {
     return (
-      <article className={`${cardBase} rounded-3xl`}>
+      <article className={`${cardBase} h-full rounded-3xl`}>
         {media}
         <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
           {titleBlock}
@@ -92,7 +92,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   if (variant === 'map') {
     const canSelectMap = status === 'disponible';
     return (
-      <article className={`${cardBase} rounded-2xl border-slate-200`}>
+      <article className={`${cardBase} h-full rounded-2xl border-slate-200`}>
         {media}
         <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
           {titleBlock}
@@ -100,8 +100,8 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
           <div className="mt-auto flex flex-col gap-2 pt-4 @sm:flex-row @sm:gap-3">
             {canSelectMap ? (
-              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 w-full min-w-0 flex-1 items-center justify-center gap-2 whitespace-normal break-words rounded-xl px-3 py-2 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2 ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-slate-950 text-white hover:bg-slate-800'}`}>
-                {selected ? <Check className="h-4 w-4 text-emerald-600" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar selección' : 'Añadir al Mediakit'}
+              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`group flex min-h-11 w-full min-w-0 flex-1 items-center justify-center gap-2 whitespace-normal break-words rounded-xl px-3 py-2 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2 ${selected ? 'border border-emerald-600 bg-emerald-50 text-emerald-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700' : 'bg-slate-900 text-white hover:bg-slate-800'}`}>
+                {selected ? <><Check className="h-4 w-4" /><span className="group-hover:hidden">En el Media Kit</span><span className="hidden group-hover:inline">Quitar</span></> : <><Plus className="h-4 w-4" />Añadir al Media Kit</>}
               </button>
             ) : status === 'reservado' ? (
               <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 w-full min-w-0 flex-1 items-center justify-center whitespace-normal break-words rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs font-bold text-amber-900">
@@ -129,7 +129,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
             : 'bg-violet-50 text-violet-700';
 
     return (
-      <article className={`${cardBase} rounded-2xl`}>
+      <article className={`${cardBase} h-full rounded-2xl`}>
         {media}
         <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
           {titleBlock}
@@ -154,32 +154,36 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   }
 
   const canSelect = selectable && status === 'disponible';
+  const mediaKitCard = variant === 'selectable' && Boolean(onRemove);
 
   return (
-    <article className={`${cardBase} ${selected ? 'border-emerald-300 ring-1 ring-emerald-200 shadow-md' : 'border-slate-200'}`}>
-
-      <div className="relative">
-        {media}
-      </div>
+    <article className={`${cardBase} ${mediaKitCard ? 'h-auto' : 'h-full'} border-slate-200`}>
+      {media}
       <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
         {titleBlock}
-        <div className="mt-5"><FactStrip item={item} /></div>
-        {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
-        <div className="mt-auto flex flex-col gap-2 pt-5 @sm:flex-row @sm:gap-3">
-          {canSelect ? (
-            <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-slate-950 text-white hover:bg-slate-800'}`}>
-              {selected ? <Check className="h-4 w-4 text-emerald-600" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar selección' : 'Seleccionar'}
-            </button>
-          ) : status === 'reservado' ? (
-            <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 w-full min-w-0 flex-1 items-center justify-center whitespace-normal break-words rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs font-bold text-amber-900">
-              Consultar disponibilidad
-            </button>
-          ) : null}
-          <button type="button" onClick={openDetail} className={`flex min-h-11 w-full min-w-0 items-center justify-center gap-2 whitespace-normal break-words rounded-xl px-3 py-2 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2 @sm:w-auto ${canSelect || status === 'reservado' ? 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50' : 'bg-slate-950 text-white'}`}>
-            Ver soporte <ArrowRight className="h-4 w-4" />
-          </button>
+        <div className="mt-4 rounded-xl bg-slate-50 px-3 py-1">
+          <FactStrip item={item} />
+          <div className="mt-3 flex items-center gap-2 text-xs font-medium text-slate-700"><span className="text-slate-500">Tipo</span><TypeBadge item={item} /></div>
         </div>
-        {onRemove && <button type="button" onClick={() => onRemove(item)} className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-slate-900"><Trash2 className="h-4 w-4" /> Quitar</button>}
+        {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
+        {mediaKitCard ? (
+          <div className="mt-4 flex min-h-11 items-center justify-between gap-3 border-t border-slate-100 pt-3">
+            <button type="button" onClick={openDetail} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-slate-700 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">Ver soporte <ArrowRight className="h-4 w-4" /></button>
+            <button type="button" onClick={() => onRemove?.(item)} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]" aria-label={`Quitar ${item.name} del Media Kit`}><Trash2 className="h-4 w-4" />Quitar</button>
+          </div>
+        ) : (
+          <div className="mt-auto pt-5">
+            {canSelect ? (
+              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`group flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2 ${selected ? 'border-emerald-600 bg-emerald-50 text-emerald-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700' : 'border-transparent bg-slate-900 text-white hover:bg-slate-800'}`}>
+                {selected ? <><Check className="h-4 w-4" aria-hidden="true" /><span className="group-hover:hidden">En el Media Kit</span><span className="hidden group-hover:inline">Quitar</span></> : <><Plus className="h-4 w-4" aria-hidden="true" />Añadir al Media Kit</>}
+              </button>
+            ) : status === 'reservado' ? (
+              <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 w-full items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">Consultar disponibilidad</button>
+            ) : (
+              <button type="button" onClick={openDetail} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-bold text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">Ver soporte <ArrowRight className="h-4 w-4" /></button>
+            )}
+          </div>
+        )}
       </div>
     </article>
   );

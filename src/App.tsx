@@ -65,6 +65,7 @@ export default function App() {
               <Route path="/soluciones" element={<PageTransition><Soluciones /></PageTransition>} />
               <Route path="/inventario" element={<PageTransition><Inventario /></PageTransition>} />
               <Route path="/mediakits" element={<PageTransition><MediaKits /></PageTransition>} />
+              <Route path="/media-kit" element={<PageTransition><MediaKits /></PageTransition>} />
               <Route path="/contacto" element={<PageTransition><Contacto /></PageTransition>} />
               <Route path="/novedades" element={<PageTransition><Novedades /></PageTransition>} />
             </Route>

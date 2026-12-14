@@ -62,7 +62,7 @@ test.describe('Inventario · regresión visual', () => {
       await page.reload();
       await expect(page.getByRole('article')).toHaveCount(3);
     }
-    await expect(page.getByRole('button', { name: 'Seleccionar' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Añadir al Media Kit' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Consultar disponibilidad' })).toBeVisible();
     if (testInfo.project.name === 'chromium-mobile') {
       await expect(page.getByTestId('page-transition')).toHaveCSS('opacity', '1');
@@ -153,7 +153,9 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('el filtro comercial muestra las Pantallas LED tipificadas en Neon y oculta estados internos', async ({ page }) => {
-    const typeFilter = page.getByRole('combobox', { name: 'Filtrar por tipo de soporte' });
+    const mobileFilters = page.getByRole('button', { name: /Filtros/ });
+    if (await mobileFilters.isVisible()) await mobileFilters.click();
+    const typeFilter = page.getByRole('combobox', { name: /tipo de soporte/i });
     await typeFilter.selectOption('pantallas_led');
     await expect(page.getByRole('article')).toHaveCount(1);
     await expect(page.getByRole('article').getByText('Pantallas LED')).toBeVisible();
@@ -163,9 +165,15 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('selección cambia el estado visual sin perder la acción secundaria', async ({ page }, testInfo) => {
-    await page.getByRole('button', { name: 'Seleccionar' }).first().click();
-    await expect(page.getByRole('button', { name: 'Quitar selección' }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Ver soporte' }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Añadir al Media Kit' }).first().click();
+    const selectedButton = page.locator('article').first().locator('button[aria-pressed="true"]');
+    await page.locator('article').first().evaluate(element => element.scrollIntoView({ block: 'center', inline: 'nearest' }));
+    await expect(selectedButton).toBeVisible();
+    await selectedButton.hover();
+    await expect(selectedButton).toContainText('Quitar');
+    await page.mouse.move(0, 0);
+    await expect(selectedButton).toContainText('En el Media Kit');
+    await expect(page.locator('article').first().getByRole('button', { name: 'Pórtico Acceso Norte', exact: true })).toBeVisible();
     if (testInfo.project.name === 'chromium-mobile') {
       // Give the card enough vertical viewport to capture it without the sticky header or fixed selection bar covering its edges.
       await page.setViewportSize({ width: 390, height: 1000 });
@@ -185,12 +193,11 @@ test.describe('Inventario · regresión visual', () => {
     const controls = [
       page.getByRole('textbox', { name: 'Buscar soportes' }),
       page.getByRole('button', { name: 'Buscar soportes cerca de mi ubicación' }),
-      page.getByRole('combobox', { name: 'Filtrar por plaza' }),
-      page.getByRole('combobox', { name: 'Filtrar por tipo de soporte' }),
-      page.getByRole('combobox', { name: 'Filtrar por disponibilidad' }),
+      page.getByRole('button', { name: /Filtros/ }),
       page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }),
       page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Catálogo' }),
     ];
+    if (testInfo.project.name === 'chromium-mobile') await page.getByRole('button', { name: /Filtros/ }).click();
     const carouselControls = page.locator('article').first().locator('button[aria-label="Imagen anterior"], button[aria-label="Imagen siguiente"], button[aria-label^="Ver recurso"]');
     for (const control of await carouselControls.all()) {
       await expect(control).toBeVisible();
@@ -210,24 +217,30 @@ test.describe('Inventario · regresión visual', () => {
 
   test('la barra de selección acompaña al catálogo y abre el Media Kit', async ({ page }) => {
     await expect(page.getByText('soportes seleccionados', { exact: false })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Seleccionar' }).first().click();
-    const selectionBar = page.locator('div.fixed.inset-x-0.bottom-0').filter({ has: page.getByRole('link', { name: 'Revisar selección' }) });
+    await page.getByRole('button', { name: 'Añadir al Media Kit' }).first().click();
+    const selectionBar = page.locator('div.fixed.inset-x-0.bottom-0').filter({ has: page.getByRole('link', { name: 'Ver Media Kit →' }) });
     await expect(selectionBar).toBeVisible();
-    await expect(selectionBar).toContainText('1 soporte seleccionado');
-    await selectionBar.getByRole('link', { name: 'Revisar selección' }).click();
-    await expect(page).toHaveURL(/\/mediakits$/);
+    await expect(selectionBar).toContainText('1 soporte en tu Media Kit');
+    await selectionBar.getByRole('link', { name: 'Ver Media Kit →' }).click();
+    await expect(page).toHaveURL(/\/media-kit$/);
     await expect(page.getByText('1 soporte', { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: '+ Agregar más soportes' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Quitar Pórtico Acceso Norte del Media Kit/ })).toBeVisible();
+    await expect(page.getByTestId('page-transition').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
+    await expect(page.locator('article').first()).toHaveClass(/border-slate-200/);
   });
 
   test('la barra de selección no tapa el mapa y solo aparece en catálogo', async ({ page }) => {
-    await page.getByRole('button', { name: 'Seleccionar' }).first().click();
-    await expect(page.getByRole('link', { name: 'Revisar selección' })).toBeVisible();
+    await page.getByRole('button', { name: 'Añadir al Media Kit' }).first().click();
+    await expect(page.getByRole('link', { name: 'Ver Media Kit →' })).toBeVisible();
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
-    await expect(page.getByRole('link', { name: 'Revisar selección' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Ver Media Kit →' })).toHaveCount(0);
   });
 
   test('limpiar filtros aparece con filtros activos y restaura el inventario', async ({ page }) => {
-    const plaza = page.getByRole('combobox', { name: 'Filtrar por plaza' });
+    const mobileFilters = page.getByRole('button', { name: /Filtros/ });
+    if (await mobileFilters.isVisible()) await mobileFilters.click();
+    const plaza = page.getByRole('combobox', { name: /plaza/i });
     const clear = page.getByRole('button', { name: 'Limpiar todos los filtros' });
     await expect(clear).toHaveCount(0);
     await plaza.selectOption('mendoza');
@@ -236,6 +249,32 @@ test.describe('Inventario · regresión visual', () => {
     await expect(plaza).toHaveValue('todos');
     await expect(page.getByRole('article')).toHaveCount(3);
     await expect(clear).toHaveCount(0);
+  });
+
+
+  test('el header evita la búsqueda duplicada en inventario y conserva el acceso visible al Media Kit', async ({ page }, testInfo) => {
+    if (testInfo.project.name === 'chromium-desktop') {
+      await expect(page.getByRole('button', { name: 'Buscar soportes', exact: true })).toHaveCount(0);
+    } else {
+      await expect(page.getByText('Media Kit (0)', { exact: true })).toBeVisible();
+    }
+  });
+
+  test('la ruta /media-kit sirve la página pública del Media Kit', async ({ page }) => {
+    await page.goto('/media-kit');
+    await expect(page).toHaveURL(/\/media-kit$/);
+    await expect(page.getByRole('heading', { name: 'Revisá tu selección' })).toBeVisible();
+    await expect(page.getByTestId('page-transition').getByRole('link', { name: 'Solicitar propuesta' })).toHaveCount(0);
+  });
+
+  test('la imagen y el título de una card abren el detalle del soporte', async ({ page }) => {
+    await page.locator('article').first().getByRole('button', { name: 'Pórtico Acceso Norte', exact: true }).click();
+    await expect(page).toHaveURL(/soporte=qa-tradicional-01/);
+    await expect(page.getByRole('region', { name: 'Detalle del soporte: Pórtico Acceso Norte' })).toBeVisible();
+    await page.goto('/inventario?vista=catalogo');
+    await page.locator('article').first().getByRole('button', { name: 'Ver detalle de Pórtico Acceso Norte' }).click();
+    await expect(page).toHaveURL(/soporte=qa-tradicional-01/);
+    await expect(page.getByRole('region', { name: 'Detalle del soporte: Pórtico Acceso Norte' })).toBeVisible();
   });
 
   test('el detalle del mapa se cierra con Escape y el control táctil mide al menos 44px', async ({ page }, testInfo) => {
@@ -254,7 +293,12 @@ test.describe('Inventario · regresión visual', () => {
     const bounds = await closeButton.boundingBox();
     expect(bounds?.width ?? 0).toBeGreaterThanOrEqual(43.9);
     expect(bounds?.height ?? 0).toBeGreaterThanOrEqual(43.9);
-    await expect(page.getByRole('region', { name: 'Detalle del soporte: Pantalla LED Centro' })).toBeVisible();
+    const detailRegion = page.getByRole('region', { name: 'Detalle del soporte: Pantalla LED Centro' });
+    await expect(detailRegion).toBeVisible();
+    if (testInfo.project.name === 'chromium-mobile') {
+      const detailBounds = await detailRegion.boundingBox();
+      expect(detailBounds?.height ?? 0).toBeLessThanOrEqual(844 * 0.45 + 1);
+    }
     await page.keyboard.press('Escape');
     await expect(page.getByText('Soporte seleccionado')).toHaveCount(0);
 

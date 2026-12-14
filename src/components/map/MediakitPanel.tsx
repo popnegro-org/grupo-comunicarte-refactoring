@@ -133,7 +133,7 @@ export function MediakitPanel({ selectedItems, onClose }: MediakitPanelProps) {
             </a>
             <div className="grid gap-2 sm:grid-cols-2">
               <Link
-                to="/mediakits"
+                to="/media-kit"
                 className="inline-flex h-11 items-center justify-center rounded-xl border border-gray-200 px-5 text-sm font-semibold text-gray-900 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
               >
                 Revisar en página

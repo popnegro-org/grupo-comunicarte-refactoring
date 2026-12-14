@@ -42,6 +42,8 @@ export function Navbar() {
   }, [location.pathname]);
 
   const isActive = (path: string) => location.pathname === path;
+  const isInventoryRoute = location.pathname === '/inventario';
+  const isMediaKitRoute = location.pathname === '/mediakits' || location.pathname === '/media-kit';
 
   return (
     <>
@@ -68,14 +70,14 @@ export function Navbar() {
           </nav>
 
           <div className="hidden items-center gap-2 xl:flex">
-            <button
+            {!isInventoryRoute && <button
               type="button"
               onClick={() => setSearchOpen(true)}
               className="flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
               aria-label="Buscar soportes"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </button>}
 
             <button
               type="button"
@@ -94,9 +96,9 @@ export function Navbar() {
 
             <Link
               to="/contacto"
-              className="flex h-11 items-center whitespace-nowrap rounded-lg bg-[#007D54] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#006B49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+              className={cn('flex h-11 items-center whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2', isMediaKitRoute ? 'border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50' : 'bg-[#007D54] text-white hover:bg-[#006B49]')}
             >
-              Solicitar cotización
+              Solicitar propuesta
             </Link>
 
             <Link
@@ -112,15 +114,11 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMediakitOpen(true)}
-              className="relative flex h-11 min-w-11 items-center justify-center rounded-lg border border-zinc-200 px-2.5 text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+              className="relative flex h-11 items-center justify-center gap-2 rounded-lg border border-zinc-200 px-3 text-xs font-semibold text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
               aria-label={selectedCount > 0 ? `Abrir Media Kit, ${selectedCount} soportes seleccionados` : 'Abrir Media Kit'}
             >
               <Layers className="h-4 w-4" aria-hidden="true" />
-              {selectedCount > 0 && (
-                <span aria-live="polite" className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-zinc-950 px-1 text-[10px] font-bold text-white">
-                  {selectedCount}
-                </span>
-              )}
+              <span aria-live="polite">Media Kit ({selectedCount})</span>
             </button>
             <button
               type="button"

@@ -58,9 +58,9 @@ export function SupportMedia({ slides, index, onPrevious, onNext, onSelect, alt,
       : active ? <img src={active.url} alt={alt} width={640} height={360} decoding="async" className="h-full w-full object-cover" loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} />
       : <div className="flex h-full items-center justify-center"><MapPin className="h-8 w-8 text-slate-300" /></div>}
     {slides.length > 1 && <>
-      <button type="button" aria-label="Imagen anterior" onClick={onPrevious} className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-white shadow-sm hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><ArrowLeft className="h-4 w-4" /></button>
-      <button type="button" aria-label="Imagen siguiente" onClick={onNext} className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-white shadow-sm hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><ArrowRight className="h-4 w-4" /></button>
-      <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1" role="group" aria-label="Recursos multimedia">
+      <button type="button" aria-label="Imagen anterior" onClick={onPrevious} className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-white shadow-sm hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><ArrowLeft className="h-4 w-4" /></button>
+      <button type="button" aria-label="Imagen siguiente" onClick={onNext} className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-white shadow-sm hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><ArrowRight className="h-4 w-4" /></button>
+      <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 gap-1" role="group" aria-label="Recursos multimedia">
         {slides.map((_, i) => (
           <button key={i} type="button" aria-label={`Ver recurso ${i + 1}`} onClick={() => onSelect(i)} className="flex h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
             <span aria-hidden="true" className={`h-1.5 rounded-full ${i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/70'}`} />
@@ -85,5 +85,5 @@ export function FactStrip({ item }: { item: InventoryItem }) {
 export function LocationLine({ item }: { item: InventoryItem }) {
   const address = 'address' in item ? item.address : undefined;
   const city = item.ciudad === 'mendoza' ? 'Mendoza' : 'Buenos Aires';
-  return <p className="flex min-w-0 items-start gap-1.5 text-xs leading-snug text-slate-700"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span className="min-w-0 break-words">{address || city}</span></p>;
+  return <p className="flex min-w-0 items-start gap-1.5 text-xs leading-snug text-slate-700"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">{address || city}</span></p>;
 }

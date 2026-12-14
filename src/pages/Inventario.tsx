@@ -8,7 +8,7 @@ import { SupportCardGrid } from '../components/inventory/SupportCardGrid';
 import { useSelection } from '../context/SelectionContext';
 import { Button } from '../components/ui/Button';
 import { Link, useSearchParams, useLocation } from 'react-router-dom';
-import { Loader2, AlertCircle, RefreshCw, Layers, ArrowRight } from 'lucide-react';
+import { Loader2, AlertCircle, RefreshCw, Layers } from 'lucide-react';
 
 type DisponibilidadFilter = Disponibilidad | 'todos';
 
@@ -109,7 +109,7 @@ export default function Inventario() {
     if (selectedDisponibilidad !== 'todos') params.set('disponibilidad', selectedDisponibilidad);
     if (searchText.trim()) params.set('q', searchText.trim());
     if (viewMode !== 'mapa') params.set('vista', viewMode);
-    if (selectedSoporteId && viewMode === 'mapa') params.set('soporte', selectedSoporteId);
+    if (selectedSoporteId && (viewMode === 'mapa' || vistaParam === 'mapa')) params.set('soporte', selectedSoporteId);
     setSearchParams(params, { replace: true });
   }, [selectedPlaza, selectedTipo, selectedDisponibilidad, searchText, viewMode, selectedSoporteId, setSearchParams]);
 
@@ -174,7 +174,6 @@ export default function Inventario() {
           setSelectedDisponibilidad={preserveToolbarFocus(setSelectedDisponibilidad)}
           searchText={searchText}
           setSearchText={preserveToolbarFocus(setSearchText)}
-          selectedCount={selectedCount}
           viewMode={viewMode}
           onViewModeChange={preserveToolbarFocus(handleViewModeChange)}
           onNearMe={handleNearMe}
@@ -218,12 +217,12 @@ export default function Inventario() {
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10"><Layers className="h-4 w-4" aria-hidden="true" /></span>
               <div className="min-w-0">
-                <p className="text-sm font-bold" aria-live="polite">{selectedCount} {selectedCount === 1 ? 'soporte seleccionado' : 'soportes seleccionados'}</p>
+                <p className="text-sm font-bold" aria-live="polite">{selectedCount} {selectedCount === 1 ? 'soporte en tu Media Kit' : 'soportes en tu Media Kit'}</p>
                 <p className="hidden truncate text-xs text-gray-300 sm:block">Tu selección se conserva mientras explorás el inventario.</p>
               </div>
             </div>
-            <Link to="/mediakits" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-white px-4 text-xs font-bold text-gray-950 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 sm:text-sm">
-              Revisar selección <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <Link to="/media-kit" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-white px-4 text-xs font-bold text-gray-950 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 sm:text-sm">
+              Ver Media Kit →
             </Link>
           </div>
         </div>

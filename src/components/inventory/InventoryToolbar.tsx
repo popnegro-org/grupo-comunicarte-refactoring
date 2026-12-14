@@ -1,4 +1,5 @@
-import { Search, SlidersHorizontal, LocateFixed, X } from 'lucide-react';
+import { Search, SlidersHorizontal, LocateFixed, X, ChevronDown } from 'lucide-react';
+import { useState } from 'react';
 import { Plaza, TipoSoporte, Disponibilidad } from '../../types';
 
 export type InventoryTypeFilter = TipoSoporte | 'pantallas_led' | 'todos';
@@ -16,7 +17,6 @@ interface InventoryToolbarProps {
   setSelectedDisponibilidad: (value: DisponibilidadFilter) => void;
   searchText: string;
   setSearchText: (value: string) => void;
-  selectedCount: number;
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
   onNearMe: () => void;
@@ -36,7 +36,6 @@ export function InventoryToolbar({
   setSelectedDisponibilidad,
   searchText,
   setSearchText,
-  selectedCount,
   viewMode,
   onViewModeChange,
   onNearMe,
@@ -46,9 +45,11 @@ export function InventoryToolbar({
   hasActiveFilters,
   onClearFilters,
 }: InventoryToolbarProps) {
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const activeFilterCount = Number(selectedPlaza !== 'todos') + Number(selectedTipo !== 'todos') + Number(selectedDisponibilidad !== 'todos') + Number(Boolean(searchText.trim()));
   return (
     <div data-inventory-toolbar className="relative z-20 flex shrink-0 flex-wrap items-center gap-2 border-b border-gray-200 bg-white px-3 py-3 shadow-none md:px-4 lg:px-5">
-      <div className="relative min-w-[210px] flex-1 basis-full md:basis-auto lg:max-w-sm">
+      <div className="relative min-w-0 flex-1 basis-[calc(100%-7rem)] md:min-w-[210px] md:basis-auto md:flex-1 lg:max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
         <Input
           value={searchText}
@@ -61,7 +62,7 @@ export function InventoryToolbar({
 
       <button type="button" onClick={onNearMe} disabled={locating} className={`flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${nearMeActive ? "border-[#173B57] bg-[#173B57] text-white" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"} disabled:cursor-wait disabled:opacity-60`} aria-label="Buscar soportes cerca de mi ubicación">
         <LocateFixed className={`h-3.5 w-3.5 ${locating ? 'animate-pulse' : ''}`} aria-hidden="true" />
-        {locating ? 'Ubicando...' : nearMeActive ? 'Cerca de tu ubicación' : 'Cerca de mí'}
+        <span className="hidden sm:inline">{locating ? 'Ubicando...' : nearMeActive ? 'Cerca de tu ubicación' : 'Cerca de mí'}</span>
       </button>
 
       {nearMeActive && onClearNearMe && (
@@ -71,6 +72,7 @@ export function InventoryToolbar({
         </button>
       )}
 
+      <div className="hidden items-center gap-2 md:flex">
       <select
         value={selectedPlaza}
         onChange={(event) => setSelectedPlaza(event.target.value as Plaza | 'todos')}
@@ -105,6 +107,20 @@ export function InventoryToolbar({
         <option value="reservado">Reservados</option>
       </select>
 
+      </div>
+      <div className="relative md:hidden">
+        <button type="button" aria-expanded={mobileFiltersOpen} aria-controls="mobile-inventory-filters" onClick={() => setMobileFiltersOpen(value => !value)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filtros
+          {activeFilterCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] text-white">{activeFilterCount}</span>}
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileFiltersOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+        {mobileFiltersOpen && <div id="mobile-inventory-filters" className="absolute right-0 top-12 z-50 grid w-[min(88vw,340px)] gap-2 rounded-xl border border-gray-200 bg-white p-3 shadow-xl">
+          <label className="grid gap-1 text-xs font-semibold text-gray-700">Plaza<select value={selectedPlaza} onChange={event => setSelectedPlaza(event.target.value as Plaza | 'todos')} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm"><option value="todos">Todas las plazas</option><option value="mendoza">Mendoza</option><option value="buenos-aires">Buenos Aires</option></select></label>
+          <label className="grid gap-1 text-xs font-semibold text-gray-700">Tipo de soporte<select value={selectedTipo} onChange={event => setSelectedTipo(event.target.value as InventoryTypeFilter)} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm"><option value="todos">Todos los tipos</option><option value="tradicional">Tradicionales</option><option value="pantallas_led">Pantallas LED</option><option value="led_movil">LED móvil</option></select></label>
+          <label className="grid gap-1 text-xs font-semibold text-gray-700">Disponibilidad<select value={selectedDisponibilidad} onChange={event => setSelectedDisponibilidad(event.target.value as DisponibilidadFilter)} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm"><option value="todos">Toda disponibilidad</option><option value="disponible">Disponibles</option><option value="reservado">Reservados</option></select></label>
+          <button type="button" onClick={() => setMobileFiltersOpen(false)} className="h-11 rounded-lg bg-slate-900 text-sm font-semibold text-white">Aplicar filtros</button>
+        </div>}
+      </div>
       {hasActiveFilters && (
         <button type="button" onClick={onClearFilters} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 transition-colors hover:border-gray-400 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-[#009966]/20" aria-label="Limpiar todos los filtros">
           <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -113,10 +129,10 @@ export function InventoryToolbar({
       )}
 
       <div className="ml-auto flex w-full shrink-0 items-center justify-between gap-2 border-t border-gray-100 pt-2 md:w-auto md:justify-end md:border-0 md:pt-0">
-        {(nearMeActive || selectedCount > 0) && (
+        {nearMeActive && (
           <span className="flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-gray-500">
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            {nearMeActive ? 'Cerca de mí' : `${selectedCount} seleccionados`}
+            Cerca de mí
           </span>
         )}
         <ViewModeToggle viewMode={viewMode} onViewModeChange={onViewModeChange} />

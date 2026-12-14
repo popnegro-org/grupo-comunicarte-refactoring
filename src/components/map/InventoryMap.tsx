@@ -34,6 +34,19 @@ function MapUpdater({ locations, routes, userLocation }: { locations: LocationRe
   return null;
 }
 
+function SelectedMapUpdater({ item }: { item: InventoryItem | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!item) return;
+    const waypoint = 'waypoints' in item ? item.waypoints.find(point => point.lat != null && point.lng != null) : undefined;
+    const position: [number, number] | null = 'lat' in item && item.lat != null && 'lng' in item && item.lng != null
+      ? [item.lat, item.lng]
+      : waypoint?.lat != null && waypoint.lng != null ? [waypoint.lat, waypoint.lng] : null;
+    if (position) map.flyTo(position, 16, { duration: 0.8, easeLinearity: 0.25 });
+  }, [item, map]);
+  return null;
+}
+
 export default function InventoryMap({ locations, routes, initialSelectedId, selectedPlaza, onResetFilters, userLocation }: InventoryMapProps) {
   const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
   useEffect(() => {
@@ -130,9 +143,10 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
           </LayerGroup>
         ))}
         <MapUpdater locations={locations} routes={routes} userLocation={userLocation} />
+        <SelectedMapUpdater item={selectedItem} />
       </MapContainer>
 
-      <aside aria-label="Listado de soportes del mapa" className="absolute left-4 top-4 z-[800] hidden w-[276px] max-h-[min(72vh,620px)] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white/95 shadow-lg backdrop-blur-sm xl:flex">
+      <aside aria-label="Listado de soportes del mapa" className="absolute left-4 top-4 z-[800] hidden w-[310px] max-h-[min(72vh,620px)] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white/95 shadow-lg backdrop-blur-sm xl:flex">
         <div className="border-b border-gray-100 px-4 py-3">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500">Explorá en el mapa</p>
         </div>
@@ -145,10 +159,10 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
                 <button type="button" onClick={() => handleSelect(item)} aria-pressed={active} className={'flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-900 ' + (active ? 'bg-gray-50' : '')}>
                   <span className={'h-2.5 w-2.5 shrink-0 rounded-full ' + (selected ? 'bg-emerald-600' : active ? 'bg-gray-950' : 'bg-gray-300')} aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-semibold text-gray-950">{item.name}</span>
+                    <span className="block line-clamp-2 text-xs font-semibold leading-snug text-gray-950">{item.name}</span>
                     <span className="mt-1 block truncate text-[11px] capitalize text-gray-500">{item.ciudad.replace('-', ' ')}</span>
                   </span>
-                  <span className="shrink-0 text-[10px] font-semibold text-gray-500">{selected ? 'Elegido' : 'Ver'}</span>
+                  {getDisponibilidad(item) === 'disponible' && <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-label="Disponible" />}
                 </button>
               </li>
             );
@@ -157,7 +171,7 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
       </aside>
 
       {selectedItem && (
-        <section role="region" aria-label={`Detalle del soporte: ${selectedItem.name}`} className="absolute bottom-0 left-0 right-0 md:bottom-auto md:top-4 md:left-auto md:right-4 md:w-[410px] bg-white rounded-t-3xl md:rounded-2xl shadow-2xl md:shadow-xl z-[1000] border-t md:border border-gray-200/80 overflow-hidden max-h-[82vh] md:max-h-[88vh]">
+        <section role="region" aria-label={`Detalle del soporte: ${selectedItem.name}`} className="absolute bottom-0 left-0 right-0 flex max-h-[45dvh] flex-col bg-white rounded-t-3xl shadow-2xl z-[1000] border-t border-gray-200/80 overflow-hidden md:bottom-auto md:top-4 md:left-auto md:right-4 md:w-[410px] md:max-h-[88vh] md:rounded-2xl md:border md:shadow-xl">
           <div className="md:hidden pt-2.5 pb-1 flex justify-center shrink-0 bg-white">
             <div className="w-10 h-1 rounded-full bg-gray-300" aria-hidden="true" />
           </div>
@@ -172,7 +186,7 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
               <X className="w-4 h-4" />
             </button>
           </div>
-          <div className={`overflow-y-auto ${selectedCount > 0 ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]' : 'pb-4'}`}>
+          <div className={`min-h-0 flex-1 overflow-y-auto ${selectedCount > 0 ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]' : 'pb-4'}`}>
             <LocationDetail item={selectedItem} />
           </div>
         </section>

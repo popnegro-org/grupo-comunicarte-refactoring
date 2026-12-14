@@ -31,7 +31,7 @@ const articles = [
     excerpt: 'Reunir ubicaciones de interés en un Media Kit facilita compartir una selección inicial y avanzar con una consulta comercial.',
     detail: 'La selección funciona como punto de partida para conversar sobre objetivos, período y alcance. La propuesta final se confirma con el equipo comercial.',
     icon: PanelsTopLeft,
-    link: '/mediakits',
+    link: '/media-kit',
     linkLabel: 'Crear un Media Kit',
   },
 ];

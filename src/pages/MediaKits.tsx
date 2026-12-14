@@ -7,7 +7,7 @@ import { buttonStyles } from '../components/ui/Button';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 
-/** Public Media Kit review page (/mediakits). */
+/** Public Media Kit review page (/media-kit). */
 export default function MediaKits() {
   const { items, loading, error, refetch } = useInventory();
   const { selectedCount, removeSelected, clearSelection, getSelectedItems } = useSelection();
@@ -100,7 +100,7 @@ export default function MediaKits() {
             </Link>
           </div>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {selectedItems.map((item) => (
               <li key={item.canonical_id}>
                 <SupportCard
@@ -110,6 +110,12 @@ export default function MediaKits() {
                 />
               </li>
             ))}
+            <li>
+              <Link to="/inventario" className="flex h-full min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center text-slate-700 transition-colors hover:border-slate-500 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-700"><FileStack className="h-5 w-5" aria-hidden="true" /></span>
+                <span className="text-sm font-semibold">+ Agregar más soportes</span>
+              </Link>
+            </li>
           </ul>
         )}
 
