@@ -79,7 +79,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
     return (
       <article className={`${cardBase} h-full rounded-3xl`}>
         {media}
-        <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+        <div className={`flex min-w-0 flex-1 flex-col ${cardContentPadding}`}>
           {titleBlock}
           <div className="mt-3"><FactStrip item={item} /></div>
           {period && status === 'reservado' && <p className="mt-2 text-[11px] font-medium leading-snug text-slate-700">{period}</p>}
@@ -96,7 +96,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
     return (
       <article className={`${cardBase} h-full rounded-2xl border-slate-200`}>
         {media}
-        <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+        <div className={`flex min-w-0 flex-1 flex-col ${cardContentPadding}`}>
           {titleBlock}
           <div className="mt-4"><FactStrip item={item} /></div>
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
@@ -133,7 +133,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
     return (
       <article className={`${cardBase} h-full rounded-2xl`}>
         {media}
-        <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+        <div className={`flex min-w-0 flex-1 flex-col ${cardContentPadding}`}>
           {titleBlock}
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
             <span className="text-xs font-semibold text-slate-800">Estado operativo</span>
@@ -161,7 +161,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   return (
     <article className={`${cardBase} ${mediaKitCard ? 'h-auto' : 'h-full'} border-slate-200`}>
       {media}
-      <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+      <div className={`flex min-w-0 flex-1 flex-col ${cardContentPadding}`}>
         {titleBlock}
         <div className="mt-4 rounded-xl bg-slate-50 px-3 py-1">
           <FactStrip item={item} />
