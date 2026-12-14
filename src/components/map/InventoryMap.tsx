@@ -157,7 +157,7 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
       </aside>
 
       {selectedItem && (
-        <div className="absolute bottom-0 left-0 right-0 md:bottom-auto md:top-4 md:left-auto md:right-4 md:w-[410px] bg-white rounded-t-3xl md:rounded-2xl shadow-2xl md:shadow-xl z-[1000] border-t md:border border-gray-200/80 overflow-hidden max-h-[82vh] md:max-h-[88vh]">
+        <section role="region" aria-label={`Detalle del soporte: ${selectedItem.name}`} className="absolute bottom-0 left-0 right-0 md:bottom-auto md:top-4 md:left-auto md:right-4 md:w-[410px] bg-white rounded-t-3xl md:rounded-2xl shadow-2xl md:shadow-xl z-[1000] border-t md:border border-gray-200/80 overflow-hidden max-h-[82vh] md:max-h-[88vh]">
           <div className="md:hidden pt-2.5 pb-1 flex justify-center shrink-0 bg-white">
             <div className="w-10 h-1 rounded-full bg-gray-300" aria-hidden="true" />
           </div>
@@ -167,7 +167,7 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
               type="button"
               onClick={handleCloseDetail}
               className="p-2 bg-gray-100 rounded-full text-gray-500 hover:text-black hover:bg-gray-200 transition-colors min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2"
-              aria-label="Cerrar detalle"
+              aria-label="Cerrar detalle y volver al mapa" title="Cerrar y volver al mapa"
             >
               <X className="w-4 h-4" />
             </button>
