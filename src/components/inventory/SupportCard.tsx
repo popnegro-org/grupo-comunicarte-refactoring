@@ -24,7 +24,7 @@ interface SupportCardProps {
 }
 
 const cardBase = '@container flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
-const cardContentPadding = 'p-4 sm:p-5';
+const cardContentPadding = 'p-4';
 
 export function SupportCard({ item, variant = 'catalog', selectable = false, onRemove, imagePriority = false }: SupportCardProps) {
   const navigate = useNavigate();
