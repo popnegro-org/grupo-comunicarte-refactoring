@@ -243,7 +243,7 @@ test.describe('Inventario · regresión visual', () => {
     }
   });
 
-  test('la barra de selección acompaña al catálogo y abre el Media Kit', async ({ page }) => {
+  test('la barra de selección acompaña al catálogo y abre el Media Kit', async ({ page }, testInfo) => {
     await expect(page.getByText('soportes seleccionados', { exact: false })).toHaveCount(0);
     await page.getByRole('button', { name: 'Añadir al Media Kit' }).first().click();
     const selectionBar = page.locator('div.fixed.inset-x-0.bottom-0').filter({ has: page.getByRole('link', { name: 'Ver Media Kit →' }) });
