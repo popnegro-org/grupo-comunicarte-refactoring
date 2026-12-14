@@ -26,18 +26,17 @@ const support = (overrides: Record<string, unknown>): InventoryItem => ({
   ...overrides,
 } as unknown as InventoryItem);
 
-test('LED Móvil always exposes Duración, Spot e Impactos / mes', () => {
+test('LED Móvil exposes only source-backed Duración and Spot facts', () => {
   const facts = getCardFacts(support({}));
   assert.deepEqual(facts.map(({ label, value }) => ({ label, value })), [
     { label: 'Duración', value: '4 horas' },
     { label: 'Spot', value: '10s' },
-    { label: 'Impactos / mes', value: 'A confirmar' },
   ]);
 });
 
 test('does not calculate or invent missing monthly impacts', () => {
   const facts = getCardFacts(support({}));
-  assert.equal(facts[2]?.value, 'A confirmar');
+  assert.equal(facts.some((fact) => fact.label === 'Impactos / mes'), false);
 });
 
 test('formats manually supplied monthly impacts', () => {
@@ -54,7 +53,7 @@ test('renders an explicitly approved zero without a positive prefix', () => {
   assert.equal(facts[2]?.value, '0');
 });
 
-test('traditional and fixed LED families also preserve three canonical facts', () => {
+test('traditional and fixed LED families omit technical facts absent from the source', () => {
   const traditional = support({
     tipo_soporte: 'tradicional',
     family: 'traditional',
@@ -65,10 +64,8 @@ test('traditional and fixed LED families also preserve three canonical facts', (
     family: 'led',
     technical: {},
   });
-  assert.deepEqual(getCardFacts(traditional).map(fact => fact.label), ['Medidas', 'Caras', 'Impactos / mes']);
-  assert.deepEqual(getCardFacts(led).map(fact => fact.label), ['Medidas', 'Resolución', 'Impactos / mes']);
-  assert.ok(getCardFacts(traditional).every(fact => fact.value === 'A confirmar'));
-  assert.ok(getCardFacts(led).every(fact => fact.value === 'A confirmar'));
+  assert.deepEqual(getCardFacts(traditional), []);
+  assert.deepEqual(getCardFacts(led), []);
 });
 
 test('formatImpacts handles null and localized editorial values', () => {
