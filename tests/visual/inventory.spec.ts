@@ -202,7 +202,8 @@ test.describe('Inventario · regresión visual', () => {
     await selectedButton.hover();
     await expect(selectedButton).toContainText('Quitar');
     await page.mouse.move(0, 0);
-    await expect(selectedButton).toContainText('✓ En el Media Kit');
+    await expect(selectedButton).toContainText('En el Media Kit');
+    await expect(selectedButton.locator('svg')).toHaveCount(1);
     await expect(page.locator('article').first().getByRole('button', { name: 'Pórtico Acceso Norte', exact: true })).toBeVisible();
     if (testInfo.project.name === 'chromium-mobile') {
       // Give the card enough vertical viewport to capture it without the sticky header or fixed selection bar covering its edges.
