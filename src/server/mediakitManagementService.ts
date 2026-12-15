@@ -240,6 +240,16 @@ export async function saveMediaKit(input: SaveMediaKitInput): Promise<MediaKitRe
     const clientEmail = String(input.clientEmail || '').trim();
     const clientCompany = String(input.clientCompany || '').trim() || clientName;
     const clientPhone = String(input.clientPhone || '').trim();
+
+    // Serialize client resolution per normalized email + tenant inside this
+    // transaction. This avoids duplicate customer rows without requiring a
+    // potentially disruptive uniqueness migration on legacy client data.
+    if (clientEmail) {
+      const normalizedEmail = clientEmail.trim().toLocaleLowerCase('en-US');
+      const lockKey = `mediakit-client:${tenantId ?? 'global'}:${normalizedEmail}`;
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [lockKey]);
+    }
+
     const existingKit = await client.query(
       `SELECT m.cliente_id
          FROM mediakits m
@@ -547,30 +557,40 @@ export async function removeMediaKitExport(
   if (!isDatabaseConfigured) return null;
   await ensureTables();
   const column = format === 'pdf' ? 'pdf_url' : 'ppt_url';
-  const result = await pool.query(
-    `WITH previous AS (
-       SELECT metadata->'exports'-> $2 ->> 'storageKey' AS storage_key
-         FROM mediakits
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await client.query(
+      `WITH previous AS (
+         SELECT metadata->'exports'-> $2 ->> 'storageKey' AS storage_key
+           FROM mediakits
+          WHERE kit_id = $1
+          FOR UPDATE
+       )
+       UPDATE mediakits
+          SET ${column} = NULL,
+              metadata = jsonb_set(
+                COALESCE(metadata, '{}'::jsonb),
+                '{exports}',
+                (CASE
+                   WHEN jsonb_typeof(metadata->'exports') = 'object' THEN metadata->'exports'
+                   ELSE '{}'::jsonb
+                 END) - $2,
+                true
+              ),
+              updated_at = CURRENT_TIMESTAMP
         WHERE kit_id = $1
-        FOR UPDATE
-     )
-     UPDATE mediakits
-        SET ${column} = NULL,
-            metadata = jsonb_set(
-              COALESCE(metadata, '{}'::jsonb),
-              '{exports}',
-              (CASE
-                 WHEN jsonb_typeof(metadata->'exports') = 'object' THEN metadata->'exports'
-                 ELSE '{}'::jsonb
-               END) - $2,
-              true
-            ),
-            updated_at = CURRENT_TIMESTAMP
-      WHERE kit_id = $1
-      RETURNING (SELECT storage_key FROM previous) AS storage_key`,
-    [kitId, format],
-  );
-  return result.rows[0]?.storage_key || null;
+        RETURNING (SELECT storage_key FROM previous) AS storage_key`,
+      [kitId, format],
+    );
+    await client.query('COMMIT');
+    return result.rows[0]?.storage_key || null;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function updateMediaKitStatus(
