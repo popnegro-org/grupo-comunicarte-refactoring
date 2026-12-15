@@ -47,7 +47,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
 
   const media = (
     <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
-      <button type="button" onClick={openDetail} aria-label={`Ver detalle de ${item.name}`} className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#009966]" />
+      <button type="button" onClick={openDetail} aria-label={`Ver detalle de ${item.name}`} className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-interaction" />
       <SupportMedia
         slides={slides}
         index={index}
@@ -69,7 +69,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   const titleBlock = (
     <div className="min-w-0">
       <h3 className="line-clamp-2 min-h-[2.75rem] break-words text-base font-semibold leading-snug text-slate-950">
-        <button type="button" onClick={openDetail} className="text-left hover:text-[#087A52] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">{item.name}</button>
+        <button type="button" onClick={openDetail} className="text-left hover:text-brand-green focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">{item.name}</button>
       </h3>
       <div className="mt-1.5"><LocationLine item={item} /></div>
     </div>
@@ -102,7 +102,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
           <div className="mt-auto flex flex-col gap-2 pt-4">
             {canSelectMap ? (
-              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`group flex min-h-11 w-full min-w-0 flex-1 items-center justify-center gap-2 whitespace-normal break-words rounded-xl px-3 py-2 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2 ${selected ? 'border border-emerald-600 bg-emerald-50 text-emerald-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700' : 'bg-slate-900 text-white hover:bg-slate-800'}`}>
+              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`group flex min-h-11 w-full min-w-0 flex-1 items-center justify-center gap-2 whitespace-normal break-words rounded-xl px-3 py-2 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 ${selected ? 'border border-emerald-600 bg-emerald-50 text-emerald-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700' : 'bg-slate-900 text-white hover:bg-slate-800'}`}>
                 {selected ? <><Check className="h-4 w-4" /><span className="group-hover:hidden">✓ En el Media Kit</span><span className="hidden group-hover:inline">Quitar</span></> : <><Plus className="h-4 w-4" />Añadir al Media Kit</>}
               </button>
             ) : status === 'reservado' ? (
@@ -170,19 +170,19 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
         {mediaKitCard ? (
           <div className="mt-4 flex min-h-11 items-center justify-between gap-3 border-t border-slate-100 pt-3">
-            <button type="button" onClick={openDetail} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-slate-700 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">Ver soporte <ArrowRight className="h-4 w-4" /></button>
-            <button type="button" onClick={() => onRemove?.(item)} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]" aria-label={`Quitar ${item.name} del Media Kit`}><Trash2 className="h-4 w-4" />Quitar</button>
+            <button type="button" onClick={openDetail} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-slate-700 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">Ver soporte <ArrowRight className="h-4 w-4" /></button>
+            <button type="button" onClick={() => onRemove?.(item)} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction" aria-label={`Quitar ${item.name} del Media Kit`}><Trash2 className="h-4 w-4" />Quitar</button>
           </div>
         ) : (
           <div className="mt-auto pt-5">
             {canSelect ? (
-              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`group flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2 ${selected ? 'border-emerald-600 bg-emerald-50 text-emerald-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700' : 'border-transparent bg-slate-900 text-white hover:bg-slate-800'}`}>
+              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`group flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 ${selected ? 'border-emerald-600 bg-emerald-50 text-emerald-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700' : 'border-transparent bg-slate-900 text-white hover:bg-slate-800'}`}>
                 {selected ? <><Check className="h-4 w-4" aria-hidden="true" /><span className="group-hover:hidden">✓ En el Media Kit</span><span className="hidden group-hover:inline">Quitar</span></> : <><Plus className="h-4 w-4" aria-hidden="true" />Añadir al Media Kit</>}
               </button>
             ) : status === 'reservado' ? (
-              <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 w-full items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">Consultar disponibilidad</button>
+              <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 w-full items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">Consultar disponibilidad</button>
             ) : (
-              <button type="button" onClick={openDetail} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-bold text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">Ver soporte <ArrowRight className="h-4 w-4" /></button>
+              <button type="button" onClick={openDetail} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-bold text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">Ver soporte <ArrowRight className="h-4 w-4" /></button>
             )}
           </div>
         )}
