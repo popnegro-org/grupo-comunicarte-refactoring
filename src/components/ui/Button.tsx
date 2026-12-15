@@ -2,15 +2,15 @@ import * as React from "react"
 import { cn } from "../../lib/utils"
 
 const buttonVariants = {
-  base: "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  base: "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   variants: {
     variant: {
-      default: "bg-[#007D54] text-white hover:bg-[#006B49]",
+      default: "bg-brand-emerald text-white hover:bg-brand-emerald-hover",
       destructive: "bg-red-600 text-white hover:bg-red-700",
       outline: "border border-gray-200 bg-white text-gray-900 hover:border-gray-300 hover:bg-gray-50",
       secondary: "bg-gray-100 text-gray-900 hover:bg-gray-200",
       ghost: "text-gray-700 hover:bg-gray-100 hover:text-gray-950",
-      link: "text-[#007D54] underline-offset-4 hover:text-[#005F40] hover:underline",
+      link: "text-brand-emerald underline-offset-4 hover:text-brand-emerald-hover hover:underline",
       dark: "bg-gray-900 text-white hover:bg-black",
     },
     size: {
