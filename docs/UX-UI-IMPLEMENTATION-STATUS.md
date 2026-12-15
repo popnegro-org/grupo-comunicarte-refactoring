@@ -126,3 +126,37 @@ Estas verificaciones automatizadas y smoke público no reemplazan la revisión v
 
 ### Pendiente
 - Mantener QA visual manual autenticado, recorrido con lector de pantalla, inspección DevTools del flujo autenticado y revisión independiente como requisitos pendientes de cierre.
+
+
+## Iteración de concurrencia y regresión visual — 15/12/2026
+
+**HEAD funcional:** `1a6970b725b520acf176098cafbdbf2df2e950d3` (ver commits posteriores de pruebas y compatibilidad en la rama).
+
+### Concurrencia — cambios implementados
+
+- `saveMediaKit`: serializa la resolución/alta del cliente mediante `pg_advisory_xact_lock(hashtextextended(...))`, con clave normalizada por tenant + email. El lock vive dentro de la transacción y evita que dos solicitudes simultáneas creen clientes duplicados sin imponer una migración única sobre datos históricos.
+- Exportaciones PDF/PPTX: cada carga nueva utiliza una clave R2 inmutable y aleatoria por versión. Dos reemplazos concurrentes dejan de sobrescribir los mismos bytes antes de confirmar sus metadatos.
+- Eliminación: primero se desvincula la exportación bajo lock de fila y commit; después se elimina de R2 el objeto ya desvinculado. Una carga concurrente utiliza otra clave y no puede ser borrada por la limpieza del objeto anterior.
+- Compatibilidad: se siguen aceptando las claves determinísticas heredadas ya persistidas para descargar/eliminar exportaciones existentes. Las nuevas cargas no generan esas claves.
+- Se agregó `tests/unit/mediakit-export-concurrency.test.ts`: unicidad de 32 claves, validación de alcance por kit/formato, rechazo de traversal y compatibilidad legacy.
+
+### Validación automatizada
+
+- CI [49425931818](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/49425931818): **SUCCESS** — lint/typecheck, **121 unit tests PASS**, build y bundle budget PASS.
+- Visual QA [49425931680](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/49425931680): ejecución iniciada; comparación de snapshots pendiente de resultado final en el momento de esta actualización.
+- CI Candidate [49425931677](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/49425931677): pendiente de inicio/resultado.
+- No se ejecutaron cambios de esquema ni datos sobre Neon Preview o Production.
+
+### Revisión de snapshots
+
+Se inspeccionaron visualmente los PNG actuales y los snapshots esperados de los dos casos desktop que habían fallado:
+- `inventory-catalog-desktop.png`: el cambio visible corresponde al padding interior de 16 px, etiqueta técnica `Tipo / material` y reducción de altura; coincide con el sistema visual implementado.
+- `inventory-card-selected.png`: el estado seleccionado cambió de CTA rojo `Quitar` a estado verde `En el Media Kit`, coherente con la jerarquía y el estado de selección actuales.
+
+La revisión visual confirmó que las diferencias son intencionales, no defectos de runtime. **Pendiente técnico:** incorporar los dos PNG actuales lossless como snapshots versionados en esta rama y repetir Visual QA contra ellos. No se relajaron tolerancias ni se desactivaron assertions.
+
+### Límites de cierre
+
+- Los tests unitarios prueban generación/validación de claves; el bloqueo advisory y las carreras entre operaciones R2 aún requieren un test de integración concurrente autenticado contra Neon Preview/R2 Preview para afirmar cobertura end-to-end de concurrencia.
+- Mantener PR #105 Draft y NO-GO hasta cerrar snapshots, ejecutar CI Candidate, completar integración concurrente y recibir review independiente.
+- No hubo cambios en `main`, Production, datos comerciales, pricing, ownership, disponibilidad ni credenciales.
