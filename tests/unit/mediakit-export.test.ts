@@ -141,3 +141,51 @@ test('client PPTX export never includes internal base pricing even if extra runt
     assert.equal(slides.includes(sentinel), false, 'internal base price leaked into PPTX: ' + sentinel);
   }
 });
+
+
+test('PDF embeds the logo and support photographs as JPEG XObjects when image assets load', async () => {
+  const globals = globalThis as any;
+  const original = {
+    window: globals.window,
+    fetch: globals.fetch,
+    Image: globals.Image,
+    document: globals.document,
+    createObjectURL: URL.createObjectURL,
+    revokeObjectURL: URL.revokeObjectURL,
+  };
+  class MockImage {
+    naturalWidth = 120;
+    naturalHeight = 80;
+    onload?: () => void;
+    onerror?: () => void;
+    set src(_value: string) { this.onload?.(); }
+  }
+  globals.window = {};
+  globals.fetch = async () => new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+  globals.Image = MockImage;
+  globals.document = {
+    createElement: () => ({
+      width: 0,
+      height: 0,
+      getContext: () => ({ drawImage: () => undefined }),
+      toDataURL: () => 'data:image/jpeg;base64,/9j/2Q==',
+    }),
+  };
+  URL.createObjectURL = () => 'blob:qa-image';
+  URL.revokeObjectURL = () => undefined;
+  try {
+    const supportsWithImages = supports.map((support) => ({ ...support, imageUrl: 'https://assets.example.test/support.webp' }));
+    const pdf = await createMediaKitPdf(lead, supportsWithImages, 'QA-IMAGES');
+    const source = Buffer.from(await pdf.arrayBuffer()).toString('latin1');
+    assert.match(source, /\/Subtype \/Image/);
+    assert.match(source, /\/Im0 Do/);
+    assert.match(source, /\/Im1 Do/);
+  } finally {
+    globals.window = original.window;
+    globals.fetch = original.fetch;
+    globals.Image = original.Image;
+    globals.document = original.document;
+    URL.createObjectURL = original.createObjectURL;
+    URL.revokeObjectURL = original.revokeObjectURL;
+  }
+});
