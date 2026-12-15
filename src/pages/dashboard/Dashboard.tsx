@@ -42,21 +42,21 @@ function MetricCard({ label, value, detail, icon: Icon, accent = 'blue' }: {
   icon: LucideIcon; accent?: 'blue' | 'green' | 'amber' | 'slate';
 }) {
   const accents = {
-    blue: 'bg-[#eaf0f5] text-[#173B57] ring-[#dce4e9]',
-    green: 'bg-[#e5f5ee] text-[#007D54] ring-emerald-100',
-    amber: 'bg-[#f7f2e8] text-[#8a6425] ring-[#eadfc9]',
-    slate: 'bg-[#edf2f5] text-slate-700 ring-slate-200',
+    blue: 'bg-brand-blue-light text-primary ring-border-muted',
+    green: 'bg-brand-emerald-soft text-brand-emerald ring-emerald-100',
+    amber: 'bg-brand-amber-soft text-brand-amber-strong ring-brand-amber-border',
+    slate: 'bg-brand-blue-soft text-slate-700 ring-slate-200',
   };
   return (
-    <article className="rounded-xl border border-[#dce4e9] bg-white p-5 shadow-none">
+    <article className="rounded-xl border border-border-muted bg-white p-5 shadow-none">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[13px] font-medium text-[#526b7c]">{label}</p>
+        <p className="text-[13px] font-medium text-content-muted">{label}</p>
         <span className={`grid h-9 w-9 place-items-center rounded-lg ring-1 ${accents[accent]}`}>
           <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-4 text-[30px] font-semibold leading-none tracking-tight text-[#173B57] tabular-nums">{number(Number(value) || 0)}</p>
-      <p className="mt-2 text-xs text-[#526b7c]">{detail}</p>
+      <p className="mt-4 text-[30px] font-semibold leading-none tracking-tight text-primary tabular-nums">{number(Number(value) || 0)}</p>
+      <p className="mt-2 text-xs text-content-muted">{detail}</p>
     </article>
   );
 }
@@ -65,8 +65,8 @@ function SectionHeading({ eyebrow, title, action }: { eyebrow: string; title: st
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#526b7c]">{eyebrow}</p>
-        <h2 className="mt-1 text-base font-semibold tracking-tight text-[#173B57]">{title}</h2>
+        <p className="text-[10px] font-semibold uppercase tracking-[.12em] text-content-muted">{eyebrow}</p>
+        <h2 className="mt-1 text-base font-semibold tracking-tight text-primary">{title}</h2>
       </div>
       {action}
     </div>
@@ -125,17 +125,17 @@ export default function Dashboard() {
   return (
     <DashboardShell>
       <div className="mx-auto max-w-[1440px] space-y-8 pb-10">
-        <header className="flex flex-col gap-4 border-b border-[#dce4e9] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <header className="flex flex-col gap-4 border-b border-border-muted pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-[#526b7c]">
-              <span>Administración</span><span aria-hidden="true">/</span><span className="text-[#526b7c]">Resumen</span>
+            <div className="flex items-center gap-2 text-xs font-medium text-content-muted">
+              <span>Administración</span><span aria-hidden="true">/</span><span className="text-content-muted">Resumen</span>
             </div>
-            <h1 className="mt-3 text-[28px] font-semibold tracking-[-.04em] text-[#173B57]">Panel de control</h1>
-            <p className="mt-1.5 max-w-xl text-sm text-[#526b7c]">Estado general del inventario OOH y actividad comercial de Grupo Comunicarte.</p>
+            <h1 className="mt-3 text-[28px] font-semibold tracking-[-.04em] text-primary">Panel de control</h1>
+            <p className="mt-1.5 max-w-xl text-sm text-content-muted">Estado general del inventario OOH y actividad comercial de Grupo Comunicarte.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#dce4e9] bg-white px-3.5 text-xs font-semibold text-[#526b7c] transition hover:bg-[#f5f7f8] disabled:opacity-50">
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border-muted bg-white px-3.5 text-xs font-semibold text-content-muted transition hover:bg-surface-subtle disabled:opacity-50">
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />Actualizar
             </button>
             <Link to="/dashboard/soportes/new" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#007D54] px-4 text-xs font-semibold text-white transition hover:bg-[#006B49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2">
@@ -154,80 +154,80 @@ export default function Dashboard() {
           </section>
 
           <section className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,.85fr)]">
-            <div className="rounded-xl border border-[#dce4e9] bg-white p-5 sm:p-6">
+            <div className="rounded-xl border border-border-muted bg-white p-5 sm:p-6">
               <SectionHeading eyebrow="Distribución geográfica" title="Disponibilidad por plaza"
-                action={<Link to="/dashboard/soportes" className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-[#007D54] hover:text-[#005F40]">Ver inventario <ArrowUpRight size={14}/></Link>} />
+                action={<Link to="/dashboard/soportes" className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-brand-emerald hover:text-brand-emerald-strong">Ver inventario <ArrowUpRight size={14}/></Link>} />
               <div className="mt-6 space-y-6">
                 {cities.map((city) => {
                   const rate = percentage(city.available, city.total);
                   return <div key={city.name}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-[#edf2f5] text-[#526b7c]"><Building2 size={16}/></span><span className="text-sm font-semibold text-[#29485f]">{city.name}</span></div>
-                      <span className="text-xs tabular-nums text-[#526b7c]">{number(city.total)} soportes</span>
+                      <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-blue-soft text-content-muted"><Building2 size={16}/></span><span className="text-sm font-semibold text-content-brand-muted">{city.name}</span></div>
+                      <span className="text-xs tabular-nums text-content-muted">{number(city.total)} soportes</span>
                     </div>
                     <div className="mt-3 flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#087A52]">{number(city.available)} disponibles</span>
-                      <span className="text-[#526b7c]">{number(Math.max(city.total - city.available, 0))} no disponibles</span>
+                      <span className="font-medium text-brand-green">{number(city.available)} disponibles</span>
+                      <span className="text-content-muted">{number(Math.max(city.total - city.available, 0))} no disponibles</span>
                     </div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#edf2f5]" role="progressbar" aria-label={`Disponibilidad en ${city.name}`} aria-valuenow={rate} aria-valuemin={0} aria-valuemax={100}>
-                      <div className="h-full rounded-full bg-[#009966] transition-[width]" style={{ width: `${rate}%` }} />
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-blue-soft" role="progressbar" aria-label={`Disponibilidad en ${city.name}`} aria-valuenow={rate} aria-valuemin={0} aria-valuemax={100}>
+                      <div className="h-full rounded-full bg-brand-interaction transition-[width]" style={{ width: `${rate}%` }} />
                     </div>
                   </div>;
                 })}
               </div>
               <div className="mt-7 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5">
-                <div><p className="text-[11px] text-[#526b7c]">Tasa de disponibilidad</p><p className="mt-1 text-xl font-semibold tabular-nums text-[#173B57]">{availableRate}%</p></div>
-                <div><p className="text-[11px] text-[#526b7c]">Tasa de ocupación</p><p className="mt-1 text-xl font-semibold tabular-nums text-[#173B57]">{reservedRate}%</p></div>
+                <div><p className="text-[11px] text-content-muted">Tasa de disponibilidad</p><p className="mt-1 text-xl font-semibold tabular-nums text-primary">{availableRate}%</p></div>
+                <div><p className="text-[11px] text-content-muted">Tasa de ocupación</p><p className="mt-1 text-xl font-semibold tabular-nums text-primary">{reservedRate}%</p></div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#dce4e9] bg-white p-5 sm:p-6">
+            <div className="rounded-xl border border-border-muted bg-white p-5 sm:p-6">
               <SectionHeading eyebrow="Accesos directos" title="Operaciones frecuentes" />
               <div className="mt-5 space-y-2">
-                <Link to="/dashboard/soportes/new" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-[#dce4e9] p-3 transition hover:border-[#B8DCC9] hover:bg-[#F5FBF7]">
-                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#EAF7EF] text-[#007D54]"><Plus size={19}/></span>
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#29485f]">Agregar soporte</span><span className="mt-0.5 block text-xs text-[#526b7c]">Incorporar una nueva ubicación</span></span><ArrowUpRight size={16} className="text-[#526b7c] transition group-hover:text-[#007D54]"/>
+                <Link to="/dashboard/soportes/new" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-border-muted p-3 transition hover:border-brand-emerald-border hover:bg-brand-emerald-surface-hover">
+                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-brand-green-light text-brand-emerald"><Plus size={19}/></span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-content-brand-muted">Agregar soporte</span><span className="mt-0.5 block text-xs text-content-muted">Incorporar una nueva ubicación</span></span><ArrowUpRight size={16} className="text-content-muted transition group-hover:text-brand-emerald"/>
                 </Link>
-                <Link to="/dashboard/solicitudes" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-[#dce4e9] p-3 transition hover:border-[#B8DCC9] hover:bg-[#F5FBF7]">
-                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#edf2f5] text-slate-700"><FileText size={18}/></span>
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#29485f]">Revisar solicitudes</span><span className="mt-0.5 block text-xs text-[#526b7c]">Gestionar consultas de Media Kit</span></span><ArrowUpRight size={16} className="text-[#526b7c] transition group-hover:text-[#007D54]"/>
+                <Link to="/dashboard/solicitudes" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-border-muted p-3 transition hover:border-brand-emerald-border hover:bg-brand-emerald-surface-hover">
+                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-brand-blue-soft text-slate-700"><FileText size={18}/></span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-content-brand-muted">Revisar solicitudes</span><span className="mt-0.5 block text-xs text-content-muted">Gestionar consultas de Media Kit</span></span><ArrowUpRight size={16} className="text-content-muted transition group-hover:text-brand-emerald"/>
                 </Link>
-                <Link to="/dashboard/mediakits/nuevo" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-[#dce4e9] p-3 transition hover:border-[#B8DCC9] hover:bg-[#F5FBF7]">
-                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#e5f5ee] text-[#007D54]"><FilePlus2 size={18}/></span>
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#29485f]">Crear Media Kit</span><span className="mt-0.5 block text-xs text-[#526b7c]">Preparar una propuesta comercial</span></span><ArrowUpRight size={16} className="text-[#526b7c] transition group-hover:text-[#007D54]"/>
+                <Link to="/dashboard/mediakits/nuevo" className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-border-muted p-3 transition hover:border-brand-emerald-border hover:bg-brand-emerald-surface-hover">
+                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-brand-emerald-soft text-brand-emerald"><FilePlus2 size={18}/></span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-content-brand-muted">Crear Media Kit</span><span className="mt-0.5 block text-xs text-content-muted">Preparar una propuesta comercial</span></span><ArrowUpRight size={16} className="text-content-muted transition group-hover:text-brand-emerald"/>
                 </Link>
               </div>
-              <div className="mt-5 flex items-center gap-2 rounded-lg bg-[#f5f7f8] px-3 py-2.5 text-xs text-[#526b7c]"><Activity size={15} className="text-[#526b7c]"/>Datos del sistema en tiempo de consulta</div>
+              <div className="mt-5 flex items-center gap-2 rounded-lg bg-surface-subtle px-3 py-2.5 text-xs text-content-muted"><Activity size={15} className="text-content-muted"/>Datos del sistema en tiempo de consulta</div>
             </div>
           </section>
 
           <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="rounded-xl border border-[#dce4e9] bg-white p-5 sm:p-6">
+            <div className="rounded-xl border border-border-muted bg-white p-5 sm:p-6">
               <SectionHeading eyebrow="Composición del catálogo" title="Inventario por tipología" />
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                {types.map(({ label, value, icon: Icon }) => <div key={label} className="rounded-lg bg-[#f5f7f8] p-4">
-                  <Icon size={17} className="text-[#526b7c]"/>
-                  <p className="mt-4 text-2xl font-semibold tabular-nums text-[#173B57]">{number(value)}</p>
-                  <p className="mt-1 text-xs text-[#526b7c]">{label}</p>
+                {types.map(({ label, value, icon: Icon }) => <div key={label} className="rounded-lg bg-surface-subtle p-4">
+                  <Icon size={17} className="text-content-muted"/>
+                  <p className="mt-4 text-2xl font-semibold tabular-nums text-primary">{number(value)}</p>
+                  <p className="mt-1 text-xs text-content-muted">{label}</p>
                 </div>)}
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-[#dce4e9] bg-white">
+            <div className="overflow-hidden rounded-xl border border-border-muted bg-white">
               <div className="flex items-end justify-between gap-3 px-5 py-5 sm:px-6">
                 <SectionHeading eyebrow="Actividad comercial" title="Solicitudes recientes" />
-                <Link to="/dashboard/solicitudes" className="inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-semibold text-[#007D54] hover:text-[#005F40]">Ver todas <ArrowUpRight size={14}/></Link>
+                <Link to="/dashboard/solicitudes" className="inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-semibold text-brand-emerald hover:text-brand-emerald-strong">Ver todas <ArrowUpRight size={14}/></Link>
               </div>
               {recent.length ? <div className="divide-y divide-[#edf1f4]">
-                {recent.map((request, index) => <Link key={request.id || request.requestId || index} to="/dashboard/solicitudes" className="flex min-h-[62px] items-center gap-3 px-5 py-3 transition hover:bg-[#f5f7f8] sm:px-6">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#edf2f5] text-[#526b7c]"><FileText size={16}/></span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-[#29485f]">{request.requesterName || request.name || 'Solicitud'}</span><span className="mt-0.5 block truncate text-xs text-[#526b7c]">{request.requestId || request.email || 'Sin identificador'}</span></span>
-                  <span className="shrink-0 text-[11px] text-[#526b7c]">{formatDate(request.createdAt || request.created_at || request.date)}</span>
+                {recent.map((request, index) => <Link key={request.id || request.requestId || index} to="/dashboard/solicitudes" className="flex min-h-[62px] items-center gap-3 px-5 py-3 transition hover:bg-surface-subtle sm:px-6">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-blue-soft text-content-muted"><FileText size={16}/></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-content-brand-muted">{request.requesterName || request.name || 'Solicitud'}</span><span className="mt-0.5 block truncate text-xs text-content-muted">{request.requestId || request.email || 'Sin identificador'}</span></span>
+                  <span className="shrink-0 text-[11px] text-content-muted">{formatDate(request.createdAt || request.created_at || request.date)}</span>
                 </Link>)}
-              </div> : <div className="px-5 pb-5 sm:px-6"><EmptyState title="No hay solicitudes recientes" description="Las nuevas solicitudes aparecerán aquí." action={<Link to="/dashboard/solicitudes" className="font-semibold text-[#29485f] underline underline-offset-2">Ver solicitudes</Link>}/></div>}
+              </div> : <div className="px-5 pb-5 sm:px-6"><EmptyState title="No hay solicitudes recientes" description="Las nuevas solicitudes aparecerán aquí." action={<Link to="/dashboard/solicitudes" className="font-semibold text-content-brand-muted underline underline-offset-2">Ver solicitudes</Link>}/></div>}
             </div>
           </section>
-          <p className="flex items-center gap-2 text-[11px] text-[#526b7c]"><TrendingUp size={13}/>Resumen operativo · Grupo Comunicarte OOH</p>
+          <p className="flex items-center gap-2 text-[11px] text-content-muted"><TrendingUp size={13}/>Resumen operativo · Grupo Comunicarte OOH</p>
         </>}
       </div>
     </DashboardShell>
