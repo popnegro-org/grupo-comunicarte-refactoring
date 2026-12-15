@@ -8,6 +8,8 @@ import { ViewModeToggle, ViewMode } from './ViewModeToggle';
 
 type DisponibilidadFilter = Disponibilidad | 'todos';
 
+const filterSelectClass = 'h-11 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 outline-none transition hover:border-gray-300 focus:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20';
+
 interface InventoryToolbarProps {
   selectedPlaza: Plaza | 'todos';
   setSelectedPlaza: (value: Plaza | 'todos') => void;
@@ -60,13 +62,13 @@ export function InventoryToolbar({
         />
       </div>
 
-      <button type="button" onClick={onNearMe} disabled={locating} className={`flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${nearMeActive ? "border-[#173B57] bg-[#173B57] text-white" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"} disabled:cursor-wait disabled:opacity-60`} aria-label="Buscar soportes cerca de mi ubicación">
+      <button type="button" onClick={onNearMe} disabled={locating} className={`flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${nearMeActive ? "border-primary bg-primary text-white" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"} disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2`} aria-label="Buscar soportes cerca de mi ubicación">
         <LocateFixed className={`h-3.5 w-3.5 ${locating ? 'animate-pulse' : ''}`} aria-hidden="true" />
         <span className="hidden sm:inline">{locating ? 'Ubicando...' : nearMeActive ? 'Cerca de tu ubicación' : 'Cerca de mí'}</span>
       </button>
 
       {nearMeActive && onClearNearMe && (
-        <button type="button" onClick={onClearNearMe} className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-[#009966]/20" aria-label="Quitar búsqueda cerca de mi ubicación">
+        <button type="button" onClick={onClearNearMe} className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20 focus-visible:ring-offset-2" aria-label="Quitar búsqueda cerca de mi ubicación">
           <X className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">Quitar</span>
         </button>
@@ -77,7 +79,7 @@ export function InventoryToolbar({
         value={selectedPlaza}
         onChange={(event) => setSelectedPlaza(event.target.value as Plaza | 'todos')}
         aria-label="Filtrar por plaza"
-        className="h-11 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 outline-none transition hover:border-gray-300 focus:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20"
+        className={filterSelectClass}
       >
         <option value="todos">Todas las plazas</option>
         <option value="mendoza">Mendoza</option>
@@ -88,7 +90,7 @@ export function InventoryToolbar({
         value={selectedTipo}
         onChange={(event) => setSelectedTipo(event.target.value as InventoryTypeFilter)}
         aria-label="Filtrar por tipo de soporte"
-        className="h-11 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 outline-none transition hover:border-gray-300 focus:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20"
+        className={filterSelectClass}
       >
         <option value="todos">Todos los tipos</option>
         <option value="tradicional">Tradicionales</option>
@@ -100,7 +102,7 @@ export function InventoryToolbar({
         value={selectedDisponibilidad}
         onChange={(event) => setSelectedDisponibilidad(event.target.value as DisponibilidadFilter)}
         aria-label="Filtrar por disponibilidad"
-        className="h-11 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 outline-none transition hover:border-gray-300 focus:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20"
+        className={filterSelectClass}
       >
         <option value="todos">Toda disponibilidad</option>
         <option value="disponible">Disponibles</option>
@@ -109,7 +111,7 @@ export function InventoryToolbar({
 
       </div>
       <div className="relative md:hidden">
-        <button type="button" aria-expanded={mobileFiltersOpen} aria-controls="mobile-inventory-filters" onClick={() => setMobileFiltersOpen(value => !value)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">
+        <button type="button" aria-expanded={mobileFiltersOpen} aria-controls="mobile-inventory-filters" onClick={() => setMobileFiltersOpen(value => !value)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filtros
           {activeFilterCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] text-white">{activeFilterCount}</span>}
           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileFiltersOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -118,11 +120,11 @@ export function InventoryToolbar({
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Plaza<select value={selectedPlaza} onChange={event => setSelectedPlaza(event.target.value as Plaza | 'todos')} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm"><option value="todos">Todas las plazas</option><option value="mendoza">Mendoza</option><option value="buenos-aires">Buenos Aires</option></select></label>
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Tipo de soporte<select value={selectedTipo} onChange={event => setSelectedTipo(event.target.value as InventoryTypeFilter)} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm"><option value="todos">Todos los tipos</option><option value="tradicional">Tradicionales</option><option value="pantallas_led">Pantallas LED</option><option value="led_movil">LED móvil</option></select></label>
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Disponibilidad<select value={selectedDisponibilidad} onChange={event => setSelectedDisponibilidad(event.target.value as DisponibilidadFilter)} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm"><option value="todos">Toda disponibilidad</option><option value="disponible">Disponibles</option><option value="reservado">Reservados</option></select></label>
-          <button type="button" onClick={() => setMobileFiltersOpen(false)} className="h-11 rounded-lg bg-slate-900 text-sm font-semibold text-white">Aplicar filtros</button>
+          <button type="button" onClick={() => setMobileFiltersOpen(false)} className="h-11 rounded-lg bg-slate-900 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2">Aplicar filtros</button>
         </div>}
       </div>
       {hasActiveFilters && (
-        <button type="button" onClick={onClearFilters} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 transition-colors hover:border-gray-400 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-[#009966]/20" aria-label="Limpiar todos los filtros">
+        <button type="button" onClick={onClearFilters} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 transition-colors hover:border-gray-400 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20 focus-visible:ring-offset-2" aria-label="Limpiar todos los filtros">
           <X className="h-3.5 w-3.5" aria-hidden="true" />
           Limpiar filtros
         </button>
