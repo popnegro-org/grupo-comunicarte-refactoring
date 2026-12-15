@@ -30,7 +30,7 @@ export function ContactSlide({ itemName, onBack }: ContactSlideProps) {
         <button
           onClick={onBack}
           type="button"
-          className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-gray-700 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2"
+          className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-gray-700 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2"
         >
           <ArrowLeft className="w-4 h-4" />
           Volver al detalle
@@ -43,7 +43,7 @@ export function ContactSlide({ itemName, onBack }: ContactSlideProps) {
     <div>
       <button
         onClick={onBack}
-        className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-black mb-5"
+        className="mb-5 flex min-h-11 items-center gap-2 rounded-lg text-xs font-bold uppercase tracking-wider text-gray-500 transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2"
       >
         <ArrowLeft className="w-4 h-4" />
         Volver al detalle
