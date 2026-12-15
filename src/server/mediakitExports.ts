@@ -10,7 +10,8 @@ import {
 import {
   ALLOWED_DOCUMENT_MIME_TYPES,
   MAX_DOCUMENT_UPLOAD_BYTES,
-  createMediaKitAssetKey,
+  createMediaKitExportUploadKey,
+  isValidMediaKitExportStorageKey,
   getMediaKitExportStorageAdapter,
   isValidMediaKitExportPayload,
 } from './r2StorageAdapter';
@@ -53,7 +54,7 @@ export async function handleMediaKitExportUpload(req: Request, res: Response) {
       return res.status(409).json({ status: 'error', message: 'Guardá el Media Kit como listo antes de persistir sus documentos.' });
     }
 
-    const key = createMediaKitAssetKey(kitId, format);
+    const key = createMediaKitExportUploadKey(kitId, format);
     const uploaded = await getMediaKitExportStorageAdapter().upload({ key, body, contentType });
     uploadedKey = uploaded.key;
     const sha256 = crypto.createHash('sha256').update(body).digest('hex');
@@ -99,8 +100,7 @@ export async function handleMediaKitExportDownload(req: Request, res: Response) 
     if (!kitId || !format) return res.status(400).json({ status: 'error', message: 'Formato PDF/PPTX inválido.' });
 
     const key = await getMediaKitExportStorageKey(kitId, format);
-    const expectedKey = createMediaKitAssetKey(kitId, format);
-    if (!key || key !== expectedKey) {
+    if (!key || !isValidMediaKitExportStorageKey(kitId, format, key)) {
       return res.status(404).json({ status: 'error', message: 'Documento del Media Kit no encontrado.' });
     }
 
@@ -122,11 +122,14 @@ export async function handleMediaKitExportDelete(req: Request, res: Response) {
 
     const existingKey = await getMediaKitExportStorageKey(kitId, format);
     if (!existingKey) return res.status(404).json({ status: 'error', message: 'Documento del Media Kit no encontrado.' });
-    if (existingKey !== createMediaKitAssetKey(kitId, format)) {
+    if (!isValidMediaKitExportStorageKey(kitId, format, existingKey)) {
       return res.status(409).json({ status: 'error', message: 'La referencia de almacenamiento no coincide con el documento esperado.' });
     }
-    await getMediaKitExportStorageAdapter().delete(existingKey);
-    await removeMediaKitExport(kitId, format);
+    const detachedKey = await removeMediaKitExport(kitId, format);
+    if (!detachedKey) return res.status(404).json({ status: 'error', message: 'Documento del Media Kit no encontrado.' });
+    // Detach under the DB row lock first. A concurrent upload uses a fresh key,
+    // so deleting this immutable object cannot remove the replacement.
+    await getMediaKitExportStorageAdapter().delete(detachedKey);
     return res.status(200).json({ status: 'success', data: { format, removed: true } });
   } catch (error) {
     console.error('Error deleting Media Kit export:', error);
