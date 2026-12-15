@@ -138,7 +138,7 @@ export default function Dashboard() {
               className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border-muted bg-white px-3.5 text-xs font-semibold text-content-muted transition hover:bg-surface-subtle disabled:opacity-50">
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />Actualizar
             </button>
-            <Link to="/dashboard/soportes/new" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#007D54] px-4 text-xs font-semibold text-white transition hover:bg-[#006B49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2">
+            <Link to="/dashboard/soportes/new" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-emerald px-4 text-xs font-semibold text-white transition hover:bg-brand-emerald-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2">
               <Plus size={15} />Nuevo soporte
             </Link>
           </div>
