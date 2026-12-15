@@ -25,6 +25,7 @@ interface SupportCardProps {
 
 const cardBase = '@container flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
 const cardContentPadding = 'p-4';
+const cardFocusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2';
 
 export function SupportCard({ item, variant = 'catalog', selectable = false, onRemove, imagePriority = false }: SupportCardProps) {
   const navigate = useNavigate();
@@ -68,7 +69,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
 
   const titleBlock = (
     <div className="min-w-0">
-      <h3 className="line-clamp-2 min-h-[2.75rem] break-words text-base font-semibold leading-snug text-slate-950">
+      <h3 className="line-clamp-2 min-h-11 break-words text-base font-semibold leading-snug text-slate-950">
         <button type="button" onClick={openDetail} className="text-left hover:text-brand-green focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">{item.name}</button>
       </h3>
       <div className="mt-1.5"><LocationLine item={item} /></div>
@@ -83,7 +84,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           {titleBlock}
           <div className="mt-3"><FactStrip item={item} /></div>
           {period && status === 'reservado' && <p className="mt-2 text-[11px] font-medium leading-snug text-slate-700">{period}</p>}
-          <button type="button" onClick={openDetail} className="mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white hover:bg-slate-800">
+          <button type="button" onClick={openDetail} className={`mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white transition-colors hover:bg-slate-800 ${cardFocusRing}`}>
             Ver soporte <ArrowRight className="h-4 w-4" />
           </button>
         </div>
@@ -106,11 +107,11 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
                 {selected ? <><Check className="h-4 w-4" /><span className="group-hover:hidden">✓ En el Media Kit</span><span className="hidden group-hover:inline">Quitar</span></> : <><Plus className="h-4 w-4" />Añadir al Media Kit</>}
               </button>
             ) : status === 'reservado' ? (
-              <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 w-full min-w-0 flex-1 items-center justify-center whitespace-normal break-words rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs font-bold text-amber-900">
+              <button type="button" onClick={() => navigate(contactUrl)} className={`flex min-h-11 w-full min-w-0 flex-1 items-center justify-center whitespace-normal break-words rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs font-bold text-amber-900 ${cardFocusRing}`}>
                 Consultar disponibilidad
               </button>
             ) : null}
-            <button type="button" onClick={openDetail} className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold ${canSelectMap || status === 'reservado' ? 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50' : 'bg-slate-950 text-white'}`}>
+            <button type="button" onClick={openDetail} className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold ${canSelectMap || status === 'reservado' ? 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50' : 'bg-slate-950 text-white'} ${cardFocusRing}`}>
               Ver soporte <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -143,7 +144,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           </div>
           <div className="mt-5"><FactStrip item={item} /></div>
           <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
-            <button type="button" onClick={() => navigate(`/dashboard/soportes/${encodeURIComponent(item.canonical_id)}/edit`)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50">
+            <button type="button" onClick={() => navigate(`/dashboard/soportes/${encodeURIComponent(item.canonical_id)}/edit`)} className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 ${cardFocusRing}`}>
               <Pencil className="h-3.5 w-3.5" /> Editar
             </button>
             <button type="button" onClick={() => navigate(`/dashboard/soportes/${encodeURIComponent(item.canonical_id)}/preview`)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50">
@@ -170,8 +171,8 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
         {mediaKitCard ? (
           <div className="mt-4 flex min-h-11 items-center justify-between gap-3 border-t border-slate-100 pt-3">
-            <button type="button" onClick={openDetail} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-slate-700 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">Ver soporte <ArrowRight className="h-4 w-4" /></button>
-            <button type="button" onClick={() => onRemove?.(item)} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction" aria-label={`Quitar ${item.name} del Media Kit`}><Trash2 className="h-4 w-4" />Quitar</button>
+            <button type="button" onClick={openDetail} className={`inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-slate-700 hover:text-slate-950 ${cardFocusRing}`}>Ver soporte <ArrowRight className="h-4 w-4" /></button>
+            <button type="button" onClick={() => onRemove?.(item)} className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-950 ${cardFocusRing}`} aria-label={`Quitar ${item.name} del Media Kit`}><Trash2 className="h-4 w-4" />Quitar</button>
           </div>
         ) : (
           <div className="mt-auto pt-5">
@@ -180,9 +181,9 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
                 {selected ? <><Check className="h-4 w-4" aria-hidden="true" /><span className="group-hover:hidden">✓ En el Media Kit</span><span className="hidden group-hover:inline">Quitar</span></> : <><Plus className="h-4 w-4" aria-hidden="true" />Añadir al Media Kit</>}
               </button>
             ) : status === 'reservado' ? (
-              <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 w-full items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">Consultar disponibilidad</button>
+              <button type="button" onClick={() => navigate(contactUrl)} className={`flex min-h-11 w-full items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900 ${cardFocusRing}`}>Consultar disponibilidad</button>
             ) : (
-              <button type="button" onClick={openDetail} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-bold text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">Ver soporte <ArrowRight className="h-4 w-4" /></button>
+              <button type="button" onClick={openDetail} className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-bold text-white hover:bg-slate-800 ${cardFocusRing}`}>Ver soporte <ArrowRight className="h-4 w-4" /></button>
             )}
           </div>
         )}
