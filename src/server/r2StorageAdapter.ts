@@ -279,6 +279,7 @@ export function isValidMediaKitExportStorageKey(kitId: string, format: 'pdf' | '
   const extension = format === 'pdf' ? 'pdf' : 'pptx';
   const prefix = `mediakit/${safeId}/exports/${format}-`;
   const suffix = `.${extension}`;
+  if (key === createMediaKitAssetKey(kitId, format)) return true; // backward-compatible legacy export
   if (!key.startsWith(prefix) || !key.endsWith(suffix)) return false;
   return /^[a-f0-9]{32}$/.test(key.slice(prefix.length, -suffix.length));
 }
