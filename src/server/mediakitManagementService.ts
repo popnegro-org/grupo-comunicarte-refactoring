@@ -497,41 +497,54 @@ export async function attachMediaKitExport(
   await ensureTables();
   const column = format === 'pdf' ? 'pdf_url' : 'ppt_url';
   const url = `/api/admin/mediakits/${encodeURIComponent(kitId)}/exports/${format}`;
-  const result = await pool.query(
-    `WITH previous AS (
-       SELECT metadata->'exports'-> $3 ->> 'storageKey' AS previous_storage_key
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const previous = await client.query(
+      `SELECT metadata->'exports'-> $2 ->> 'storageKey' AS storage_key
          FROM mediakits
         WHERE kit_id = $1
-        FOR UPDATE
-     )
-     UPDATE mediakits
-        SET ${column} = $2,
-            metadata = jsonb_set(
-              COALESCE(metadata, '{}'::jsonb),
-              '{exports}',
-              (CASE
-                 WHEN jsonb_typeof(metadata->'exports') = 'object' THEN metadata->'exports'
-                 ELSE '{}'::jsonb
-               END) || jsonb_build_object(
-                 $3,
-                 jsonb_build_object(
-                   'storageKey', $4::text,
-                   'contentType', $5::text,
-                   'size', $6::integer,
-                   'sha256', $7::text,
-                   'uploadedAt', CURRENT_TIMESTAMP,
-                   'actor', 'global_admin'
-                 )
-               ),
-              true
-            ),
-            updated_at = CURRENT_TIMESTAMP
-      WHERE kit_id = $1
-      RETURNING (SELECT previous_storage_key FROM previous) AS previous_storage_key`,
-    [kitId, url, format, storageKey, contentType, size, sha256],
-  );
-  if (!result.rows[0]) return null;
-  return { url, previousStorageKey: result.rows[0].previous_storage_key || null };
+        FOR UPDATE`,
+      [kitId, format],
+    );
+    if (!previous.rows[0]) {
+      await client.query('ROLLBACK');
+      return null;
+    }
+    await client.query(
+      `UPDATE mediakits
+          SET ${column} = $2,
+              metadata = jsonb_set(
+                COALESCE(metadata, '{}'::jsonb),
+                '{exports}',
+                (CASE
+                   WHEN jsonb_typeof(metadata->'exports') = 'object' THEN metadata->'exports'
+                   ELSE '{}'::jsonb
+                 END) || jsonb_build_object(
+                   $3,
+                   jsonb_build_object(
+                     'storageKey', $4::text,
+                     'contentType', $5::text,
+                     'size', $6::integer,
+                     'sha256', $7::text,
+                     'uploadedAt', CURRENT_TIMESTAMP,
+                     'actor', 'global_admin'
+                   )
+                 ),
+                true
+              ),
+              updated_at = CURRENT_TIMESTAMP
+        WHERE kit_id = $1`,
+      [kitId, url, format, storageKey, contentType, size, sha256],
+    );
+    await client.query('COMMIT');
+    return { url, previousStorageKey: previous.rows[0].storage_key || null };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function getMediaKitExportStorageKey(
@@ -560,14 +573,20 @@ export async function removeMediaKitExport(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const result = await client.query(
-      `WITH previous AS (
-         SELECT metadata->'exports'-> $2 ->> 'storageKey' AS storage_key
-           FROM mediakits
-          WHERE kit_id = $1
-          FOR UPDATE
-       )
-       UPDATE mediakits
+    const previous = await client.query(
+      `SELECT metadata->'exports'-> $2 ->> 'storageKey' AS storage_key
+         FROM mediakits
+        WHERE kit_id = $1
+        FOR UPDATE`,
+      [kitId, format],
+    );
+    const storageKey = previous.rows[0]?.storage_key as string | undefined;
+    if (!previous.rows[0] || !storageKey) {
+      await client.query('ROLLBACK');
+      return null;
+    }
+    await client.query(
+      `UPDATE mediakits
           SET ${column} = NULL,
               metadata = jsonb_set(
                 COALESCE(metadata, '{}'::jsonb),
@@ -579,12 +598,11 @@ export async function removeMediaKitExport(
                 true
               ),
               updated_at = CURRENT_TIMESTAMP
-        WHERE kit_id = $1
-        RETURNING (SELECT storage_key FROM previous) AS storage_key`,
+        WHERE kit_id = $1`,
       [kitId, format],
     );
     await client.query('COMMIT');
-    return result.rows[0]?.storage_key || null;
+    return storageKey;
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;
