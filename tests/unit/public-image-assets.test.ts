@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import test from 'node:test';
 
 const assetPath = path.resolve(process.cwd(), 'public/images/bue-trad-09.webp');
+const supportIds = ['01', '03', '05', '07', '09'];
 
 test('the Buenos Aires support image used by Home and Nosotros is decodable', async () => {
   assert.equal(existsSync(assetPath), true, 'expected the recovered R2 source image to exist');
