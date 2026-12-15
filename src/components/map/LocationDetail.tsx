@@ -70,17 +70,17 @@ export function LocationDetail({ item }: LocationDetailProps) {
               <div className={cn(
                 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border',
                 item.tipo_soporte === 'tradicional'
-                  ? 'border-gray-200 bg-gray-50 text-[#173B57]'
+                  ? 'border-gray-200 bg-gray-50 text-primary'
                   : item.tipo_soporte === 'led'
                     ? 'border-blue-100 bg-blue-50 text-blue-800'
-                    : 'border-[#173B57] bg-[#173B57] text-white'
+                    : 'border-primary bg-primary text-white'
               )}>
                 {item.tipo_soporte === 'tradicional' && <PanelTop className="h-5 w-5" aria-hidden="true" />}
                 {item.tipo_soporte === 'led' && <MonitorPlay className="h-5 w-5" aria-hidden="true" />}
                 {item.tipo_soporte === 'led_movil' && <Navigation className="h-5 w-5" aria-hidden="true" />}
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="text-lg font-bold leading-tight text-[#173B57] sm:text-xl">{item.name}</h2>
+                <h2 className="text-lg font-bold leading-tight text-primary sm:text-xl">{item.name}</h2>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <Badge variant="neutral" className="text-[11px]">{cityLabel}</Badge>
                   <Badge variant={item.tipo_soporte === 'led' ? 'blue' : item.tipo_soporte === 'tradicional' ? 'neutral' : 'dark'} className="text-[11px]">
@@ -97,7 +97,7 @@ export function LocationDetail({ item }: LocationDetailProps) {
                 <ul className="grid gap-2 sm:grid-cols-2">
                   {keyAttributes.map((attribute) => (
                     <li key={attribute} className="flex items-start gap-2 text-sm font-medium text-gray-800">
-                      <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#009966]" />
+                      <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-interaction" />
                       <span>{attribute}</span>
                     </li>
                   ))}
@@ -119,7 +119,7 @@ export function LocationDetail({ item }: LocationDetailProps) {
                 onClick={() => toggleSelect(item)}
                 aria-pressed={selected}
                 className={cn(
-                  'group mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2',
+                  'group mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2',
                   selected
                     ? 'border-emerald-600 bg-emerald-50 text-emerald-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'
                     : 'border-transparent bg-slate-900 text-white hover:bg-slate-800'
