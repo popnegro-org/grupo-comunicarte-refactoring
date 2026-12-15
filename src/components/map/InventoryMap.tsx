@@ -103,8 +103,8 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
   const validLocations = locations.filter(loc => loc.lat !== null && loc.lng !== null);
 
   return (
-    <div className="relative w-full h-full bg-gray-100 z-0">
-      <MapContainer center={[-34.6037, -58.3816]} zoom={5} style={{ height: '100%', width: '100%' }} zoomControl={false}>
+    <div className="relative z-0 h-full w-full bg-secondary">
+      <MapContainer center={[-34.6037, -58.3816]} zoom={5} className="h-full w-full" zoomControl={false}>
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} />
         {userLocation && <CircleMarker center={userLocation} radius={8} pathOptions={{ color: '#111827', weight: 3, fillColor: '#10b981', fillOpacity: 1 }}><Tooltip direction="top" offset={[0, -8]} opacity={1}>Tu ubicación</Tooltip></CircleMarker>}
         {validLocations.map((loc) => {
@@ -201,7 +201,7 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
       </aside>
 
       {selectedItem && (
-        <section role="region" aria-label={`Detalle del soporte: ${selectedItem.name}`} className="absolute bottom-0 left-0 right-0 flex max-h-[45dvh] flex-col bg-white rounded-t-3xl shadow-2xl z-[1000] border-t border-gray-200/80 overflow-hidden md:bottom-auto md:top-4 md:left-auto md:right-4 md:w-[410px] md:max-h-[88vh] md:rounded-2xl md:border md:shadow-xl">
+        <section role="region" aria-label={`Detalle del soporte: ${selectedItem.name}`} className="absolute bottom-0 left-0 right-0 z-[1000] flex max-h-[45dvh] flex-col overflow-hidden rounded-t-3xl border-t border-gray-200/80 bg-surface shadow-2xl md:bottom-auto md:left-auto md:right-4 md:top-4 md:max-h-[88dvh] md:w-[410px] md:rounded-2xl md:border md:shadow-xl">
           <div className="md:hidden pt-2.5 pb-1 flex justify-center shrink-0 bg-white">
             <div className="w-10 h-1 rounded-full bg-gray-300" aria-hidden="true" />
           </div>
@@ -210,7 +210,7 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
             <button
               type="button"
               onClick={handleCloseDetail}
-              className="p-2 bg-gray-100 rounded-full text-gray-500 hover:text-black hover:bg-gray-200 transition-colors min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-secondary p-2 text-gray-500 transition-colors hover:bg-gray-200 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2"
               aria-label="Cerrar detalle y volver al mapa" title="Cerrar y volver al mapa"
             >
               <X className="w-4 h-4" />
@@ -231,7 +231,7 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
             <p className="text-sm font-semibold text-gray-900">{selectedPlaza === 'todos' || !selectedPlaza ? 'No encontramos soportes con estos criterios.' : `No encontramos soportes con estos criterios en ${selectedPlaza === 'mendoza' ? 'Mendoza' : 'Buenos Aires'}.`}</p>
             <p className="mt-1.5 text-xs leading-relaxed text-gray-500">Probá limpiando los filtros para volver a explorar el inventario.</p>
             {onResetFilters && (
-              <button type="button" onClick={onResetFilters} className="mt-4 min-h-11 w-full rounded-xl bg-black px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-gray-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2">Limpiar filtros</button>
+              <button type="button" onClick={onResetFilters} className="mt-4 min-h-11 w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-slate-800 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2">Limpiar filtros</button>
             )}
           </div>
         </div>
