@@ -34,7 +34,13 @@ Las diferencias fueron inspeccionadas en las imágenes `expected`, `actual` y `d
 
 **Pendiente:** incorporar las dos capturas PNG actuales como snapshots versionados y repetir Visual QA. Aunque la API Git permite crear blobs binarios en base64, las herramientas disponibles no exponen un puente de transferencia desde el archivo local del artefacto hacia ese argumento. Por ello, no se afirma que los snapshots hayan sido actualizados. No se reemplazaron por imágenes reconstruidas ni se modificaron las pruebas para forzar un PASS.
 
-## 3. Estado de release
+## 3. Preview
+
+- Vercel deployment del HEAD de documentación `ce8130c334d913720a2da9e298ab94b755a31a6d`: [dpl_6vmmorDHGwY7JkrTUGfTzufyu1x3](https://vercel.com/popnegros-projects/grupo-comunicarte-refactoring/6vmmorDHGwY7JkrTUGfTzufyu1x3), **READY**.
+- Alias de rama: https://grupo-comunicarte-refactoring-git-uxu-47dad8-popnegros-projects.vercel.app.
+- Este deployment contiene el mismo código de aplicación que el HEAD funcional auditado; los commits posteriores solo actualizan documentación.
+
+## 4. Estado de release
 
 - PR #105 permanece Draft y abierto.
 - No se hizo merge a `main`.
