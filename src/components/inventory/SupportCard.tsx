@@ -179,7 +179,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           <div className="mt-auto pt-5">
             {canSelect ? (
               <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`group flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 ${selected ? 'border-emerald-600 bg-emerald-50 text-emerald-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700' : 'border-transparent bg-slate-900 text-white hover:bg-slate-800'}`}>
-                {selected ? <><Check className="h-4 w-4" aria-hidden="true" /><span className="group-hover:hidden">✓ En el Media Kit</span><span className="hidden group-hover:inline">Quitar</span></> : <><Plus className="h-4 w-4" aria-hidden="true" />Añadir al Media Kit</>}
+                {selected ? <><Check className="h-4 w-4" aria-hidden="true" /><span className="group-hover:hidden">En el Media Kit</span><span className="hidden group-hover:inline">Quitar</span></> : <><Plus className="h-4 w-4" aria-hidden="true" />Añadir al Media Kit</>}
               </button>
             ) : status === 'reservado' ? (
               <button type="button" onClick={() => navigate(contactUrl)} className={`flex min-h-11 w-full items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900 ${cardFocusRing}`}>Consultar disponibilidad</button>
