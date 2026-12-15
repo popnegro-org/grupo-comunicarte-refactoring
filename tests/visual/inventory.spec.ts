@@ -195,16 +195,17 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('selección cambia el estado visual sin perder la acción secundaria', async ({ page }, testInfo) => {
-    await page.getByRole('button', { name: 'Añadir al Media Kit' }).first().click();
+    await page.getByRole('button', { name: 'Seleccionar', exact: true }).first().click();
     const selectedButton = page.locator('article').first().locator('button[aria-pressed="true"]');
     await page.locator('article').first().evaluate(element => element.scrollIntoView({ block: 'center', inline: 'nearest' }));
     await expect(selectedButton).toBeVisible();
     await selectedButton.hover();
-    await expect(selectedButton).toContainText('Quitar');
+    await expect(selectedButton).toContainText('Quitar selección');
     await page.mouse.move(0, 0);
-    await expect(selectedButton).toContainText('En el Media Kit');
+    await expect(selectedButton).toContainText('Quitar selección');
     await expect(selectedButton.locator('svg')).toHaveCount(1);
     await expect(page.locator('article').first().getByRole('button', { name: 'Pórtico Acceso Norte', exact: true })).toBeVisible();
+    await expect(page.locator('article').first().getByRole('button', { name: /Ver soporte/ })).toBeVisible();
     if (testInfo.project.name === 'chromium-mobile') {
       // Give the card enough vertical viewport to capture it without the sticky header or fixed selection bar covering its edges.
       await page.setViewportSize({ width: 390, height: 1000 });
