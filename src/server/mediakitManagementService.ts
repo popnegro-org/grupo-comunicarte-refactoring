@@ -521,7 +521,7 @@ export async function attachMediaKitExport(
                    WHEN jsonb_typeof(metadata->'exports') = 'object' THEN metadata->'exports'
                    ELSE '{}'::jsonb
                  END) || jsonb_build_object(
-                   $3,
+                   $3::text,
                    jsonb_build_object(
                      'storageKey', $4::text,
                      'contentType', $5::text,
