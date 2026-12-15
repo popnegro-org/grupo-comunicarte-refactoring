@@ -114,7 +114,7 @@ test.describe('Preview deployment · PMV smoke', () => {
   test('inventario público carga soportes y no desborda en anchos PMV', async ({ page }, testInfo) => {
     await gotoWithTransientRetry(page, '/inventario?vista=catalogo');
     await expect(page.getByRole('heading', { name: 'Inventario de soportes publicitarios' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Añadir al Media Kit' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Seleccionar', exact: true }).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Av. J. B. Justo y Lope de Vega' })).toBeVisible();
 
     // Responsive layout QA must not depend on third-party image delivery.
@@ -147,8 +147,8 @@ test.describe('Preview deployment · PMV smoke', () => {
   test('selección pública llega al cierre de Media Kit sin enviar una solicitud real', async ({ page }, testInfo) => {
     test.setTimeout(60_000);
     await gotoWithTransientRetry(page, '/inventario?vista=catalogo');
-    await expect(page.getByRole('button', { name: 'Añadir al Media Kit' }).first()).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: 'Añadir al Media Kit' }).first().click();
+    await expect(page.getByRole('button', { name: 'Seleccionar', exact: true }).first()).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'Seleccionar', exact: true }).first().click();
     await expect(page.locator('article').first().locator('button[aria-pressed="true"]')).toBeVisible();
 
     await page.getByRole('button', { name: /Abrir Media Kit/ }).click();
