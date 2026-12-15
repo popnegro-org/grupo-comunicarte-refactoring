@@ -19,12 +19,12 @@ test('Media Kit export storage keys are scoped to kit and format', () => {
   assert.equal(isValidMediaKitExportStorageKey('KIT-2026-1234-5678', 'pptx', key.replace(/-[a-f0-9]{32}/, '-../')), false);
 });
 
-test('Media Kit export storage keys reject legacy deterministic and traversal keys', () => {
+test('Media Kit export storage keys preserve legacy deterministic exports and reject traversal', () => {
   assert.equal(isValidMediaKitExportStorageKey(
     'KIT-2026-1234-5678',
     'pdf',
     'mediakit/KIT-2026-1234-5678/exports/pdf.pdf',
-  ), false);
+  ), true);
   assert.equal(isValidMediaKitExportStorageKey(
     'KIT-2026-1234-5678',
     'pdf',
