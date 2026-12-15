@@ -50,6 +50,7 @@ test.describe('Inventario · regresión visual', () => {
       await expect(page.getByRole('article').nth(1).getByText('Pantallas LED')).toBeVisible();
     }
     if (testInfo.project.name === 'chromium-desktop') {
+      await expect.poll(() => page.getByTestId('support-card-grid').evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingLeft))).toBe(16);
       const cardContent = page.locator('article').first().locator(':scope > div').nth(1);
       await expect.poll(() => cardContent.evaluate((element) => ({
         left: Number.parseFloat(getComputedStyle(element).paddingLeft),
@@ -74,6 +75,7 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.getByRole('button', { name: 'Añadir al Media Kit' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Consultar disponibilidad' })).toBeVisible();
     if (testInfo.project.name === 'chromium-mobile') {
+      await expect.poll(() => page.getByTestId('support-card-grid').evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingLeft))).toBe(16);
       const cardContent = page.locator('article').first().locator(':scope > div').nth(1);
       await expect.poll(() => cardContent.evaluate((element) => ({
         left: Number.parseFloat(getComputedStyle(element).paddingLeft),
