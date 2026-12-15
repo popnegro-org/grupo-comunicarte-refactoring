@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test, expect, type Page } from '@playwright/test';
 import { createMediaKitPdf, createMediaKitPpt } from '../../src/lib/adminMediaKitExport.ts';
 
@@ -553,6 +554,23 @@ test.describe('Media Kit exports · R2 Preview isolated', () => {
       expect(pdfUpload.status()).toBe(201);
       expect((await pdfUpload.json()).data.url).toBe(`/api/admin/mediakits/${kitId}/exports/pdf`);
 
+      // Race two replacements against the same format. Immutable R2 object keys
+      // must ensure the final DB hash always identifies the downloadable bytes.
+      const replacementLeads = [
+        { ...exportLead, name: 'QA Export Replacement A' },
+        { ...exportLead, name: 'QA Export Replacement B' },
+      ];
+      const replacementPdfBytes = await Promise.all(replacementLeads.map(async (lead) =>
+        Buffer.from(await (await createMediaKitPdf(lead, exportSupport, kitId)).arrayBuffer())
+      ));
+      const replacementUploads = await Promise.all(replacementPdfBytes.map((bytes) =>
+        page.request.put(`/api/admin/mediakits/${kitId}/exports/pdf`, {
+          data: bytes,
+          headers: { ...authHeaders, 'Content-Type': 'application/pdf' },
+        })
+      ));
+      expect(replacementUploads.map((response) => response.status())).toEqual([201, 201]);
+
       const pptUpload = await page.request.put(`/api/admin/mediakits/${kitId}/exports/pptx`, {
         data: pptxBytes,
         headers: { ...authHeaders, 'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation' },
@@ -570,7 +588,10 @@ test.describe('Media Kit exports · R2 Preview isolated', () => {
 
       const pdfDownload = await page.request.get(`/api/admin/mediakits/${kitId}/exports/pdf`, { headers: authHeaders });
       expect(pdfDownload.status()).toBe(200);
-      expect((await pdfDownload.body()).subarray(0, 5).toString('ascii')).toBe('%PDF-');
+      const downloadedPdfBytes = await pdfDownload.body();
+      expect(downloadedPdfBytes.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+      expect(replacementPdfBytes.some((bytes) => Buffer.compare(bytes, downloadedPdfBytes) === 0)).toBe(true);
+      expect(savedPayload.metadata.exports.pdf.sha256).toBe(createHash('sha256').update(downloadedPdfBytes).digest('hex'));
 
       const pptDownload = await page.request.get(`/api/admin/mediakits/${kitId}/exports/pptx`, { headers: authHeaders });
       expect(pptDownload.status()).toBe(200);
