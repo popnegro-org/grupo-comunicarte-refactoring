@@ -444,6 +444,72 @@ test.describe('Preview deployment · PMV smoke', () => {
 });
 
 
+test.describe('Media Kit client concurrency · Neon Preview', () => {
+  test('dos altas simultáneas reutilizan el cliente por tenant y email', async ({ page }) => {
+    test.setTimeout(90_000);
+    test.skip(
+      !process.env.E2E_ADMIN_USER || !process.env.E2E_ADMIN_PASSWORD,
+      'Configurar credenciales E2E para validar concurrencia de clientes.',
+    );
+
+    await page.goto('/login');
+    await page.getByLabel('Usuario / Correo Electrónico').fill(process.env.E2E_ADMIN_USER!);
+    await page.getByRole('textbox', { name: 'Contraseña' }).fill(process.env.E2E_ADMIN_PASSWORD!);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await page.waitForURL(/\/dashboard$/, { timeout: 20_000 });
+    const cookies = (await page.context().cookies()).map((cookie) => `${cookie.name}=${cookie.value}`).join('; ');
+    const headers = { Cookie: cookies, Origin: new URL(page.url()).origin, Referer: page.url() };
+
+    const supportsResponse = await page.request.get('/api/supports', { headers });
+    expect(supportsResponse.status()).toBe(200);
+    const supports = (await supportsResponse.json()).data || [];
+    const supportA = supports.find((item: any) => item.canonical_id === 'bue-trad-05');
+    const supportB = supports.find((item: any) => item.canonical_id === 'bue-trad-06');
+    expect(supportA, 'fixture bue-trad-05 debe estar publicado').toBeTruthy();
+    expect(supportB, 'fixture bue-trad-06 debe estar publicado').toBeTruthy();
+
+    const email = 'qa-client-lock@example.invalid';
+    const createPayload = (kitId: string, supportId: string) => ({
+      kitId,
+      status: 'draft',
+      clientName: 'QA Concurrent Client',
+      clientEmail: email,
+      clientCompany: 'QA',
+      clientPhone: '',
+      supportIds: [supportId],
+      approvedPrices: {},
+      totalAmount: null,
+      currency: 'ARS',
+      metadata: { qaTest: true, testSuite: 'client-concurrency' },
+    });
+    const [first, second] = await Promise.all([
+      page.request.post('/api/admin/mediakits', {
+        headers,
+        data: createPayload('KIT-QA-CLIENT-LOCK-A', supportA.canonical_id),
+      }),
+      page.request.post('/api/admin/mediakits', {
+        headers,
+        data: createPayload('KIT-QA-CLIENT-LOCK-B', supportB.canonical_id),
+      }),
+    ]);
+    expect([first.status(), second.status()]).toEqual([201, 201]);
+
+    const kitsResponse = await page.request.get('/api/admin/mediakits', { headers });
+    expect(kitsResponse.status()).toBe(200);
+    const kits = (await kitsResponse.json()).data || [];
+    expect(kits.some((kit: any) => kit.kitId === 'KIT-QA-CLIENT-LOCK-A' && kit.clientEmail === email)).toBe(true);
+    expect(kits.some((kit: any) => kit.kitId === 'KIT-QA-CLIENT-LOCK-B' && kit.clientEmail === email)).toBe(true);
+
+    for (const kitId of ['KIT-QA-CLIENT-LOCK-A', 'KIT-QA-CLIENT-LOCK-B']) {
+      const archived = await page.request.patch(`/api/admin/mediakits/${kitId}/status`, {
+        headers,
+        data: { status: 'archived' },
+      });
+      expect(archived.status()).toBe(200);
+    }
+  });
+});
+
 test.describe('Media Kit exports · R2 Preview isolated', () => {
   test('PDF/PPTX se persisten, se recuperan con autorización y la entrega queda auditada', async ({ page }) => {
     test.setTimeout(120_000);
