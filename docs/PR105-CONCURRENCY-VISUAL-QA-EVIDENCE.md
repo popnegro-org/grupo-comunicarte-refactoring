@@ -1,58 +1,88 @@
 # Evidencia de cierre — PR #105
 
-Fecha de verificación: 2026-12-15  
+Fecha de auditoría: 2026-12-15  
+Código auditado: `5e4bd5722389996392507a0003eb79083567d344` (`5e4bd57`)  
 Rama: `uxui-evolution-candidate`  
-HEAD auditado: `c2ae03d4c73e701690428763bc636f4f1c75c495`  
-Base del PR: `a85cfc32adfd4d978618efcb7c329d7e33ff48ff`  
+Base: `pmv-validation-candidate` (`a85cfc32adfd4d978618efcb7c329d7e33ff48ff`)  
 PR: https://github.com/popnegro-org/grupo-comunicarte-refactoring/pull/105
 
-## 1. Concurrencia de clientes y exportaciones Media Kit
+> Esta evidencia describe el código del SHA indicado. La actualización documental genera un commit posterior y no cambia el resultado de QA del código auditado.
 
-- `saveMediaKit` serializa la resolución/creación de cliente mediante advisory transaction lock por tenant + email normalizado.
-- Las nuevas exportaciones PDF/PPTX usan claves R2 inmutables/versionadas.
-- El reemplazo de exportación bloquea la fila del Media Kit y persiste metadatos transaccionalmente.
-- La eliminación desvincula la clave en DB bajo lock y elimina el objeto R2 después del commit.
-- Se mantiene compatibilidad de lectura/eliminación para claves legacy determinísticas.
-- E2E de dos altas simultáneas para el mismo tenant/email: PASS en la ejecución documentada anteriormente.
-- Verificación anterior en Neon Preview: dos Media Kits de QA archivados y una sola fila de cliente para `qa-client-lock@example.invalid`.
-- E2E anterior de reemplazo concurrente PDF, descarga final y verificación SHA-256: PASS.
+## 1. CI y E2E del HEAD auditado
 
-Estos resultados corresponden a las ejecuciones previas documentadas; no se atribuyen automáticamente al HEAD actual.
+- CI `49533083161`: SUCCESS.
+  - Lint/typecheck: PASS.
+  - Unit tests: 121/121 PASS.
+  - Build: PASS.
+  - Bundle budget: PASS.
+- CI Candidate `49533083187`: SUCCESS.
+  - Validación: PASS.
+  - Preflight Vercel Preview/Neon Preview: PASS.
+  - E2E autenticado: 14/14 PASS.
+  - El preflight verificó la rama aislada de Neon, catálogo público de 28 soportes, exclusión de `mza-trad-16` y rechazo anónimo de endpoints administrativos/precios.
+  - Los jobs alternativos Neon QA, Render Preview y otros smokes quedaron SKIPPED; no se contabilizan como aprobados.
+- Vercel Preview: READY, deployment `dpl_7TLdb4ZamKXGZQvrpmRxSEmvPFbz`.
+  - URL: https://grupo-comunicarte-refactoring-1h6ugof0g-popnegros-projects.vercel.app
+  - SHA desplegado: `5e4bd5722389996392507a0003eb79083567d344`.
 
-## 2. Baselines y regresión visual
+## 2. Visual QA — FAIL
 
-- Los PNG de referencia originales se preservan sin modificaciones en el árbol de la rama.
-- La comparación del diff acumulado de PR contra su base confirma **0 archivos PNG modificados** (61 archivos totales).
-- Decisión de alcance: **no incorporar, regenerar, reemplazar ni versionar snapshots nuevos** como parte de este PR. Los baselines existentes son referencias de regresión y no se alteran para convertir diferencias visuales en PASS.
-- La ejecución histórica Visual QA `49450518443` obtuvo 164 PASS / 2 FAIL / 2 SKIP. Los dos fallos identificados fueron diferencias de geometría/espaciado en `inventory-catalog-desktop.png` y `inventory-card-selected.png`. No se relajaron umbrales ni assertions.
-- La ejecución Visual QA para HEAD `c2ae03d` es [49532313827](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/49532313827). En la última consulta seguía `in_progress`, comparando el candidato con sus snapshots committed. No se declara PASS ni FAIL hasta que termine.
+Ejecución: [49533083141](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/49533083141)  
+Job: `152502244932`  
+Artefacto: [visual-qa-report](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/49533083141/artifacts/16876467158)
 
-## 3. CI, E2E y Preview del HEAD actual
+Resultado: **161 PASS / 5 FAIL / 2 SKIP**.
 
-- CI para `c2ae03d`: SUCCESS.
-- CI Candidate para `c2ae03d`: validación y job UX/UI Vercel Preview E2E · Neon Preview SUCCESS; el E2E autenticado reportó 14/14 PASS en esa ejecución.
-- Los jobs QA Deployment E2E · Neon QA, Authenticated Preview Smoke · Render Preview, Preview Deployment E2E · Neon Preview y Vercel Preview E2E · Neon Preview quedaron SKIPPED. No se contabilizan como pruebas aprobadas.
-- Vercel Preview del HEAD actual: [deployment](https://vercel.com/popnegros-projects/grupo-comunicarte-refactoring/dpl_5ZANzphe7RVyTWrL46oDPfsjKKDL), READY. URL: https://grupo-comunicarte-refactoring-73rke69zb-popnegros-projects.vercel.app.
-- El deployment informa commit `c2ae03d4c73e701690428763bc636f4f1c75c495`.
+Fallos de comparación visual contra snapshots comprometidos:
 
-## 4. Hallazgos funcionales pendientes
+1. `inventory-catalog-desktop.png`.
+2. `inventory-catalog-mobile.png`.
+3. `inventory-map-responsive.png` (mobile).
+4. `inventory-card-selected.png` (desktop).
+5. `inventory-card-selected.png` (mobile).
 
-- En `makePdf`, `loadAssets(supports)` devuelve `resolved`, `logo` y `supportRasters`, pero el PDF solo consume `resolved`; las imágenes de soportes y el logotipo no se incorporan.
-- Las tarjetas PDF muestran una vista genérica “VISTA PREVIA” y pueden presentar placeholders como `[Ubicación]` y `[Medidas]`.
-- La página de ubicaciones PDF es un esquema ilustrativo, no un mapa geográfico verificado.
-- El PPTX sí incorpora los raster de soportes disponibles; la auditoría del PDF no debe extrapolarse al PPTX.
-- No se debe completar información comercial ausente con datos inventados. Los campos no confirmados deben identificarse como pendientes o excluirse del documento final.
-- Queda pendiente verificar el teléfono estructurado del sitio contra una fuente institucional vigente.
+No se alteraron snapshots, umbrales, tolerancias ni assertions. El diff acumulado del PR contiene 61 archivos y **0 PNG modificados**. No se debe declarar Visual QA PASS hasta resolver las diferencias mediante cambios de interfaz compatibles con la baseline o una decisión explícita de producto sobre el cambio visual y su baseline.
 
-## 5. Revisión y estado de release
+## 3. Auditoría Media Kit — bloqueo funcional/documental
 
-- PR #105 permanece abierto y Draft.
-- No hay reviews formales ni threads de revisión registrados en la última consulta.
-- Revisión independiente pendiente.
-- QA manual restante: mapa, panel de detalle, editor, preview y reserva en viewports representativos; accesibilidad por teclado/lector de pantalla; consola del navegador.
-- **NO-GO para merge** hasta que Visual QA del HEAD actual termine, se resuelvan o acepten explícitamente los hallazgos funcionales/visuales, y se complete revisión independiente y QA manual.
-- No se hizo merge a `main`, no se promovió Production y no se modificó Neon.
+Archivos inspeccionados:
 
-## 6. Política de evidencia
+- `src/lib/adminMediaKitExport.ts`
+- `tests/unit/mediakit-export.test.ts`
+- `src/pages/dashboard/DashboardMediaKitBuilder.tsx`
+- `src/server/mediakitExports.ts`
+- `src/server/mediakitManagementService.ts`
 
-No se modifican snapshots, baselines, tolerancias ni assertions para forzar resultados verdes. Cada estado PASS/SKIP/FAIL debe conservar su significado. Las ejecuciones anteriores se identifican como históricas y no sustituyen la validación del HEAD actual.
+Hallazgos:
+
+- `loadAssets` obtiene `logo` y `supportRasters`, pero `makePdf` solo consume `resolved`; no incrusta el logotipo ni las imágenes de los soportes.
+- Las tarjetas PDF dibujan una vista genérica `VISTA PREVIA`, no una fotografía del soporte.
+- PDF y PPTX incluyen una composición geométrica esquemática en la sección de ubicaciones. No es un mapa geográfico verificado.
+- Se conservan textos de plantilla sin completar, por ejemplo objetivo, fechas y condiciones; también existen fallbacks como `[Ubicación]` y `[Medidas]`.
+- PPTX incorpora los raster disponibles en las tarjetas, pero la sección territorial continúa siendo esquemática.
+- Los tests actuales comprueban estructura, número de páginas/diapositivas, proporción y privacidad de precios internos; no verifican incrustación de imágenes, ausencia de placeholders ni la naturaleza del mapa.
+
+Criterio de corrección: no inventar ubicaciones, coordenadas, medidas, fechas, disponibilidad ni condiciones comerciales. Los datos ausentes deben excluirse o identificarse explícitamente como pendientes. Solo usar un mapa geográfico cuando existan coordenadas verificadas; en caso contrario, retirar el mapa o rotularlo inequívocamente como ilustrativo.
+
+No se modificó el exportador durante esta auditoría.
+
+## 4. Revisión independiente y QA manual
+
+- Reviewer solicitado: `smartweb-pmv`.
+- Reviews formales: ninguna.
+- Threads de revisión: ninguno.
+- QA manual pendiente: mapa, detalle, editor, preview y reserva en viewports representativos; recorrido de teclado/lector de pantalla; inspección de consola en happy path autenticado.
+
+## 5. Integridad y restricciones
+
+- La fuente primaria del inventario continúa siendo los PDFs del proyecto.
+- El preflight del HEAD auditado confirma 28 soportes en el catálogo público y excluye `mza-trad-16`.
+- El diff del PR contiene 0 PNG modificados.
+- No se modificaron `main`, Production, datos productivos de Neon, secretos ni configuración de producción.
+- No se realizaron operaciones destructivas ni comunicaciones reales.
+
+## 6. Estado de release
+
+**Draft / NO-GO.**
+
+No fusionar PR #105 a `main` ni promover a Production. El cierre requiere resolver la regresión visual, corregir/validar el contenido del Media Kit, completar QA manual y obtener revisión independiente formal. La autorización humana de merge y promoción sigue siendo obligatoria.
