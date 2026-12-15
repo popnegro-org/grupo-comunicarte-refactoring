@@ -203,7 +203,13 @@ export default function Home() {
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             <article className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
               <div className="relative aspect-[16/9] overflow-hidden">
-                <img src="/images/bue-trad-09.webp" alt="Soporte de publicidad exterior en Buenos Aires" className="h-full w-full object-cover" loading="lazy" />
+                <div className="grid h-full grid-cols-3 grid-rows-2 gap-1">
+                <img src="https://media.grupocomunicarte.com.ar/soporte/bue-trad-01/gallery/1788154524645-2d8b758553e8.png" alt="Soporte tradicional de Buenos Aires 01" className="col-span-1 row-span-2 h-full w-full object-cover" loading="lazy" decoding="async" />
+                <img src="https://media.grupocomunicarte.com.ar/soporte/bue-trad-03/gallery/1788443290617-08f4ed02bacb.webp" alt="Soporte tradicional de Buenos Aires 03" className="h-full w-full object-cover" loading="lazy" decoding="async" />
+                <img src="https://media.grupocomunicarte.com.ar/soporte/bue-trad-05/gallery/1788443162019-b79af1e0a339.webp" alt="Soporte tradicional de Buenos Aires 05" className="h-full w-full object-cover" loading="lazy" decoding="async" />
+                <img src="https://media.grupocomunicarte.com.ar/soporte/bue-trad-07/gallery/1788443361920-04ae71e3b025.webp" alt="Soporte tradicional de Buenos Aires 07" className="h-full w-full object-cover" loading="lazy" decoding="async" />
+                <img src="https://media.grupocomunicarte.com.ar/soporte/bue-trad-09/gallery/1788436956282-39c7ee50b168.webp" alt="Soporte tradicional de Buenos Aires 09" className="h-full w-full object-cover" loading="lazy" decoding="async" />
+              </div>
                 <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-800">OOH · Buenos Aires</span>
               </div>
               <div className="p-6">

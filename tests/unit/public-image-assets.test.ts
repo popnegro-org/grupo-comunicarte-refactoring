@@ -13,3 +13,13 @@ test('the Buenos Aires support image used by Home and Nosotros is decodable', as
   assert.equal(metadata.width, 1920);
   assert.equal(metadata.height, 1280);
 });
+
+
+test('the Home Buenos Aires gallery uses all five recovered R2 support images', async () => {
+  const homePath = path.resolve(process.cwd(), 'src/pages/Home.tsx');
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(homePath, 'utf8');
+  for (const id of supportIds) {
+    assert.match(source, new RegExp('bue-trad-' + id + '/gallery/'), `expected support image ${id} to be used in Home`);
+  }
+});
