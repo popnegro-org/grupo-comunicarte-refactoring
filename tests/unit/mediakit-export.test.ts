@@ -29,6 +29,9 @@ test('PDF export follows the six-page 16:9 canonical Media Kit structure', async
   assert.match(source, /Tu marca/);
   assert.match(source, /RESUMEN COMERCIAL/);
   assert.ok(source.includes('PR'));
+  assert.ok(source.includes('UBICACIONES DOCUMENTADAS'));
+  assert.equal(source.includes('Mapa esquemático'), false);
+  for (const placeholder of ['[Ubicación]', '[Medidas]', '[DD/MM/AAAA]', '[X días]', '[completar]', '[NOMBRE DEL CLIENTE]']) assert.equal(source.includes(placeholder), false);
   assert.match(source, /startxref/);
   assert.match(source, / c\n/); // rounded card paths used by the canonical template
   assert.ok(source.includes('0.867 0.886 0.910 rg')); // subtle card shadow layer
@@ -105,6 +108,18 @@ function extractZipTextEntries(zip: Buffer, prefix: string): string[] {
   }
   return output;
 }
+
+test('client PPTX uses documented location rows and does not ship template placeholders or a schematic map', async () => {
+  const ppt = await createMediaKitPpt(lead, supports, 'QA-LOCATION');
+  const entries = extractZipTextEntries(Buffer.from(await ppt.arrayBuffer()), 'ppt/slides/slide');
+  const slides = entries.join('\n');
+  assert.match(slides, /UBICACIONES DOCUMENTADAS/);
+  assert.match(slides, /Av\. San Martín/);
+  assert.equal(slides.includes('Mapa esquemático'), false);
+  for (const placeholder of ['[Ubicación]', '[Medidas]', '[DD/MM/AAAA]', '[X días]', '[completar]', '[NOMBRE DEL CLIENTE]']) {
+    assert.equal(slides.includes(placeholder), false, 'template placeholder leaked into PPTX: ' + placeholder);
+  }
+});
 
 test('client PPTX export never includes internal base pricing even if extra runtime fields are supplied', async () => {
   const supportsWithInternalPricing = supports.map((support) => ({
