@@ -203,7 +203,7 @@ export default function Home() {
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             <article className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
               <div className="relative aspect-[16/9] overflow-hidden">
-                <img src="/images/bue-trad-09.jpg" alt="Soporte de publicidad exterior en Buenos Aires" className="h-full w-full object-cover" loading="lazy" />
+                <img src="/images/bue-trad-09.webp" alt="Soporte de publicidad exterior en Buenos Aires" className="h-full w-full object-cover" loading="lazy" />
                 <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-800">OOH · Buenos Aires</span>
               </div>
               <div className="p-6">

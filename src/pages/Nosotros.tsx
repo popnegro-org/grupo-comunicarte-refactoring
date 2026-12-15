@@ -66,7 +66,7 @@ export default function Nosotros() {
 
           <div className="grid gap-5 md:grid-cols-2">
             <article className="group relative min-h-[340px] overflow-hidden rounded-2xl bg-gray-950">
-              <img src="/images/bue-trad-09.jpg" alt="Soporte de publicidad exterior en Buenos Aires" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" loading="lazy" />
+              <img src="/images/bue-trad-09.webp" alt="Soporte de publicidad exterior en Buenos Aires" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" loading="lazy" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/5" />
               <div className="absolute inset-x-0 bottom-0 p-7 text-white md:p-9">
                 <span className="text-eyebrow text-white/75">Plaza · Buenos Aires</span>
