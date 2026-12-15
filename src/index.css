@@ -27,29 +27,31 @@
   --color-brand-blue-light: #EAF0F5;
   --color-border-subtle: #F3F4F6;
   --color-border-strong: #E5E7EB;
+  --color-placeholder: #64748b;
 }
 
 :root {
-  --background: #F9F9F9;
-  --foreground: #1A1A1A;
-  --primary: #173B57;
-  --primary-foreground: #FFFFFF;
-  --secondary: #F3F4F6;
-  --secondary-foreground: #111827;
-  --muted: #F9FAFB;
-  --muted-foreground: #6B7280;
-  --border: #E5E7EB;
-  --surface: #FFFFFF;
-  --surface-elevated: #FFFFFF;
-  --brand-green: #087A52;
-  --brand-interaction: #009966;
-  --brand-green-light: #EAF7EF;
-  --border-subtle: #F3F4F6;
-  --border-strong: #E5E7EB;
-  --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --brand-blue: #173B57;
-  --brand-blue-light: #EAF0F5;
-  --focus-ring: #009966;
+  /* Runtime aliases: @theme is the single source of truth for design colors. */
+  --background: var(--color-background);
+  --foreground: var(--color-foreground);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-primary-foreground);
+  --secondary: var(--color-secondary);
+  --secondary-foreground: var(--color-secondary-foreground);
+  --muted: var(--color-muted);
+  --muted-foreground: var(--color-muted-foreground);
+  --border: var(--color-border);
+  --surface: var(--color-surface);
+  --surface-elevated: var(--color-surface-elevated);
+  --brand-green: var(--color-brand-green);
+  --brand-interaction: var(--color-brand-interaction);
+  --brand-green-light: var(--color-brand-green-light);
+  --border-subtle: var(--color-border-subtle);
+  --border-strong: var(--color-border-strong);
+  --brand-blue: var(--color-brand-blue);
+  --brand-blue-light: var(--color-brand-blue-light);
+  --focus-ring: var(--color-brand-interaction);
+  --placeholder: var(--color-placeholder);
   --page-padding-x: 1rem;
   --page-padding-x-sm: 1.5rem;
   --page-padding-x-lg: 2rem;
@@ -68,7 +70,7 @@ html { scroll-behavior: smooth; }
 body { font-family: var(--font-sans); color: var(--foreground); background-color: var(--background); }
 
 /* Identidad institucional azul; verde #009966 reservado para interacción y confirmación. */
-::selection { color: #ffffff; background: #009966; }
+::selection { color: var(--primary-foreground); background: var(--brand-interaction); }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: var(--focus-ring); }
 
 .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -136,7 +138,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 :where(input, select, textarea):disabled {
   cursor: not-allowed;
-  background: #f3f4f6;
-  color: #6b7280;
+  background: var(--secondary);
+  color: var(--muted-foreground);
 }
-::placeholder { color: #64748b; opacity: 1; }
+::placeholder { color: var(--placeholder); opacity: 1; }
