@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { InventoryItem, getDisponibilidad } from '../../types';
 import { toInventoryPresentationItem } from '../../lib/inventoryPresentationAdapter';
 import { useSelection } from '../../context/SelectionContext';
+import { cn } from '../../lib/utils';
 import {
   FactStrip,
   LocationLine,
@@ -78,7 +79,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
 
   if (variant === 'showcase') {
     return (
-      <article className={`${cardBase} h-full rounded-3xl`}>
+      <article className={cn(cardBase, 'h-full rounded-3xl')}>
         {media}
         <div className={`flex min-w-0 flex-1 flex-col ${cardContentPadding}`}>
           {titleBlock}
@@ -95,7 +96,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   if (variant === 'map') {
     const canSelectMap = status === 'disponible';
     return (
-      <article className={`${cardBase} h-full rounded-2xl border-slate-200`}>
+      <article className={cn(cardBase, 'h-full rounded-2xl border-slate-200')}>
         {media}
         <div className={`flex min-w-0 flex-1 flex-col ${cardContentPadding}`}>
           {titleBlock}
@@ -132,7 +133,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
             : 'bg-violet-50 text-violet-700';
 
     return (
-      <article className={`${cardBase} h-full rounded-2xl`}>
+      <article className={cn(cardBase, 'h-full rounded-2xl')}>
         {media}
         <div className={`flex min-w-0 flex-1 flex-col ${cardContentPadding}`}>
           {titleBlock}
@@ -160,7 +161,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   const mediaKitCard = variant === 'selectable' && Boolean(onRemove);
 
   return (
-    <article className={`${cardBase} ${mediaKitCard ? 'h-auto' : 'h-full'} border-slate-200`}>
+    <article className={cn(cardBase, mediaKitCard ? 'h-auto' : 'h-full', 'border-slate-200')}>
       {media}
       <div className={`flex min-w-0 flex-1 flex-col ${cardContentPadding}`}>
         {titleBlock}
