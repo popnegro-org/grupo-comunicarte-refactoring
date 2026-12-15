@@ -28,6 +28,23 @@
   --color-border-subtle: #F3F4F6;
   --color-border-strong: #E5E7EB;
   --color-placeholder: #64748b;
+  --color-content-muted: #526b7c;
+  --color-content-subtle: #647789;
+  --color-content-brand-muted: #29485f;
+  --color-border-muted: #dce4e9;
+  --color-border-faint: #edf1f4;
+  --color-surface-subtle: #f5f7f8;
+  --color-surface-hover: #f7f9fa;
+  --color-brand-blue-tint: #edf3f7;
+  --color-brand-blue-border: #d9e4ec;
+  --color-brand-blue-soft: #edf2f5;
+  --color-brand-emerald-soft: #e5f5ee;
+  --color-brand-emerald-border: #B8DCC9;
+  --color-brand-emerald-strong: #005F40;
+  --color-brand-emerald-surface-hover: #F5FBF7;
+  --color-brand-amber-soft: #f7f2e8;
+  --color-brand-amber-strong: #8a6425;
+  --color-brand-amber-border: #eadfc9;
 }
 
 :root {
