@@ -218,7 +218,7 @@ export default function Dashboard() {
                 <SectionHeading eyebrow="Actividad comercial" title="Solicitudes recientes" />
                 <Link to="/dashboard/solicitudes" className="inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-semibold text-brand-emerald hover:text-brand-emerald-strong">Ver todas <ArrowUpRight size={14}/></Link>
               </div>
-              {recent.length ? <div className="divide-y divide-[#edf1f4]">
+              {recent.length ? <div className="divide-y divide-border-faint">
                 {recent.map((request, index) => <Link key={request.id || request.requestId || index} to="/dashboard/solicitudes" className="flex min-h-[62px] items-center gap-3 px-5 py-3 transition hover:bg-surface-subtle sm:px-6">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-blue-soft text-content-muted"><FileText size={16}/></span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-content-brand-muted">{request.requesterName || request.name || 'Solicitud'}</span><span className="mt-0.5 block truncate text-xs text-content-muted">{request.requestId || request.email || 'Sin identificador'}</span></span>
