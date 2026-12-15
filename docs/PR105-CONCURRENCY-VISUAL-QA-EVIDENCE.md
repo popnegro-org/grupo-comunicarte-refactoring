@@ -32,7 +32,7 @@ Resultado: **164 PASS, 2 FAIL, 2 SKIP**. Los únicos fallos son:
 
 Las diferencias fueron inspeccionadas en las imágenes `expected`, `actual` y `diff` del artefacto. No se relajaron umbrales ni assertions. La captura actual de ambos casos está disponible en el artefacto citado.
 
-**Pendiente:** incorporar las dos capturas PNG actuales como snapshots versionados y repetir Visual QA. El conector GitHub disponible permite crear blobs binarios en base64, pero el entorno de ejecución actual no proporciona un canal directo para transferir los bytes locales del artefacto a ese argumento; por ello, no se afirma que los snapshots hayan sido actualizados. No se reemplazaron por imágenes reconstruidas ni se modificaron las pruebas para forzar un PASS.
+**Pendiente:** incorporar las dos capturas PNG actuales como snapshots versionados y repetir Visual QA. Aunque la API Git permite crear blobs binarios en base64, las herramientas disponibles no exponen un puente de transferencia desde el archivo local del artefacto hacia ese argumento. Por ello, no se afirma que los snapshots hayan sido actualizados. No se reemplazaron por imágenes reconstruidas ni se modificaron las pruebas para forzar un PASS.
 
 ## 3. Estado de release
 
