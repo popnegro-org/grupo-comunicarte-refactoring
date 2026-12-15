@@ -277,39 +277,10 @@ export function createMediaKitExportUploadKey(kitId: string, format: 'pdf' | 'pp
 export function isValidMediaKitExportStorageKey(kitId: string, format: 'pdf' | 'pptx', key: string): boolean {
   const safeId = kitId.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 100);
   const extension = format === 'pdf' ? 'pdf' : 'pptx';
-  return new RegExp(`^mediakit/${safeId}/exports/${format}-[a-f0-9]{32}\\\\.${extension}import crypto from 'crypto';
-
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
-export const MAX_DOCUMENT_UPLOAD_BYTES = 4 * 1024 * 1024;
-
-export const ALLOWED_DOCUMENT_MIME_TYPES = new Set([
-  'application/pdf',
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-]);
-
-export const ALLOWED_MEDIA_MIME_TYPES = new Set([
-  'image/jpeg', 'image/png', 'image/webp',
-  'video/mp4', 'video/webm', 'video/quicktime',
-]);
-
-function isValidPdfPayload(body: Buffer): boolean {
-  if (body.length < 512 || body.subarray(0, 5).toString('ascii') !== '%PDF-') return false;
-
-  const source = body.toString('latin1');
-  const eof = /%%EOF\s*$/.exec(source);
-  if (!eof) return false;
-
-  const beforeEof = source.slice(0, eof.index);
-  const startXref = /startxref\s+(\d+)\s*$/.exec(beforeEof);
-  if (!startXref) return false;
-
-  const xrefOffset = Number(startXref[1]);
-  if (!Number.isSafeInteger(xrefOffset) || xrefOffset < 0 || xrefOffset >= body.length) return false;
-  if (!source.startsWith('xref', xrefOffset)) return false;
-
-  return /\/Type\s*\/Catalog\b/.test(source)
-    && /\/Type\s*\/Pages\b/.test(source)
-    && /trailer\s*<</.test(beforeEof);
+  const prefix = `mediakit/${safeId}/exports/${format}-`;
+  const suffix = `.${extension}`;
+  if (!key.startsWith(prefix) || !key.endsWith(suffix)) return false;
+  return /^[a-f0-9]{32}$/.test(key.slice(prefix.length, -suffix.length));
 }
 
 function isValidPptxPayload(body: Buffer): boolean {
