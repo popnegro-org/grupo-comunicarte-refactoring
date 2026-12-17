@@ -70,6 +70,7 @@ test('contact sends escaped content to the configured commercial recipient', asy
   const previousFrom = process.env.CONTACT_FROM;
   const originalFetch = globalThis.fetch;
   let sentPayload: Record<string, unknown> | undefined;
+  let persistedLead: Record<string, string> | undefined;
 
   process.env.RESEND_API_KEY = 'test-resend-key';
   process.env.CONTACT_FROM = 'Grupo Comunicarte <contacto@example.com>';
@@ -89,15 +90,82 @@ test('contact sends escaped content to the configured commercial recipient', asy
       email: 'CLIENTE@EXAMPLE.COM',
       phone: '+54 261 555 0101',
       message: 'Quiero una campaña de publicidad exterior.',
-    }), response);
+    }), response, {
+      saveLead: async (lead) => { persistedLead = lead; return 'CONTACT-test-001'; },
+    });
 
     assert.equal(result.statusCode, 200);
     assert.equal((result.body as { status: string }).status, 'success');
+    assert.equal((result.body as { requestId: string }).requestId, 'CONTACT-test-001');
+    assert.deepEqual(persistedLead, {
+      name: '<script>alert(1)</script>', company: 'Agencia Ejemplo', email: 'cliente@example.com',
+      phone: '+54 261 555 0101', message: 'Quiero una campaña de publicidad exterior.',
+    });
     assert.ok(sentPayload);
     assert.deepEqual(sentPayload.to, ['comercial@grupocomunicarte.com.ar']);
     assert.equal(sentPayload.reply_to, 'cliente@example.com');
     assert.match(String(sentPayload.html), /&lt;script&gt;/);
     assert.doesNotMatch(String(sentPayload.html), /<script>/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (previousApiKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = previousApiKey;
+    if (previousFrom === undefined) delete process.env.CONTACT_FROM;
+    else process.env.CONTACT_FROM = previousFrom;
+  }
+});
+
+
+test('contact remains accepted when Resend is unavailable because the lead is persisted first', async () => {
+  const previousApiKey = process.env.RESEND_API_KEY;
+  const previousFrom = process.env.CONTACT_FROM;
+  const originalFetch = globalThis.fetch;
+  let persisted = false;
+  let emailCalled = false;
+  delete process.env.RESEND_API_KEY;
+  delete process.env.CONTACT_FROM;
+  globalThis.fetch = (async () => {
+    emailCalled = true;
+    return new Response(null, { status: 200 });
+  }) as typeof fetch;
+
+  try {
+    const { response, result } = createResponse();
+    await handleContactSubmission(createRequest({
+      name: 'María Pérez', email: 'maria@example.com', message: 'Necesito una propuesta comercial.',
+    }), response, { saveLead: async () => { persisted = true; return 'CONTACT-persisted-001'; } });
+    assert.equal(persisted, true);
+    assert.equal(emailCalled, false);
+    assert.equal(result.statusCode, 202);
+    assert.equal((result.body as { requestId: string }).requestId, 'CONTACT-persisted-001');
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (previousApiKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = previousApiKey;
+    if (previousFrom === undefined) delete process.env.CONTACT_FROM;
+    else process.env.CONTACT_FROM = previousFrom;
+  }
+});
+
+test('contact fails closed when the lead cannot be persisted', async () => {
+  const previousApiKey = process.env.RESEND_API_KEY;
+  const previousFrom = process.env.CONTACT_FROM;
+  const originalFetch = globalThis.fetch;
+  let emailCalled = false;
+  process.env.RESEND_API_KEY = 'test-resend-key';
+  process.env.CONTACT_FROM = 'Grupo Comunicarte <contacto@example.com>';
+  globalThis.fetch = (async () => {
+    emailCalled = true;
+    return new Response(null, { status: 200 });
+  }) as typeof fetch;
+
+  try {
+    const { response, result } = createResponse();
+    await handleContactSubmission(createRequest({
+      name: 'María Pérez', email: 'maria@example.com', message: 'Necesito una propuesta comercial.',
+    }), response, { saveLead: async () => { throw new Error('database unavailable'); } });
+    assert.equal(result.statusCode, 503);
+    assert.equal(emailCalled, false);
   } finally {
     globalThis.fetch = originalFetch;
     if (previousApiKey === undefined) delete process.env.RESEND_API_KEY;

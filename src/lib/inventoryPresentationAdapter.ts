@@ -84,7 +84,7 @@ export function toInventoryPresentationItem(
   item: InventoryItem,
 ): InventoryPresentationItem {
   const technical = item.technical;
-  let direccion = '';
+  let direccion: string;
   let lat: number | null | undefined;
   let lng: number | null | undefined;
 

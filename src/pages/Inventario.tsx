@@ -111,7 +111,7 @@ export default function Inventario() {
     if (viewMode !== 'mapa') params.set('vista', viewMode);
     if (selectedSoporteId && (viewMode === 'mapa' || vistaParam === 'mapa')) params.set('soporte', selectedSoporteId);
     setSearchParams(params, { replace: true });
-  }, [selectedPlaza, selectedTipo, selectedDisponibilidad, searchText, viewMode, selectedSoporteId, setSearchParams]);
+  }, [selectedPlaza, selectedTipo, selectedDisponibilidad, searchText, viewMode, selectedSoporteId, vistaParam, setSearchParams]);
 
   useEffect(() => {
     if (plazaParam && plazaParam !== selectedPlaza) setSelectedPlaza(plazaParam);
@@ -119,7 +119,7 @@ export default function Inventario() {
     if (dispParam && dispParam !== selectedDisponibilidad) setSelectedDisponibilidad(dispParam);
     if (vistaParam && (vistaParam === 'mapa' || vistaParam === 'catalogo') && vistaParam !== viewMode) setViewMode(vistaParam);
     if (queryParam !== searchText) setSearchText(queryParam);
-  }, [plazaParam, tipoParam, dispParam, vistaParam, queryParam]);
+  }, [plazaParam, tipoParam, dispParam, vistaParam, queryParam, selectedPlaza, selectedTipo, selectedDisponibilidad, viewMode, searchText]);
 
   const query = searchText.trim().toLowerCase();
   const matchesSearch = useCallback((item: InventoryItem) => {

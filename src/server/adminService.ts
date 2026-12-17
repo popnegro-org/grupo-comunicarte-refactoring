@@ -24,6 +24,7 @@ import {
   validateAvailability,
 } from './supportModel.ts';
 import { getAdminSupportByIdFromDB, getAllAdminSupportsFromDB, getAllSupportsFromDB, getSupportByIdFromDB } from './supportsService.ts';
+import { requiresSupportOwnershipForRequestStatus } from './commercialRequestStatus.ts';
 import { isSafeSupportMediaKey } from './r2StorageAdapter.ts';
 import { areRequestItemOwnershipsConsistent, isSupportEligibleForPublicCatalog } from './tenantAccess.ts';
 import { db, pool, isDatabaseConfigured } from '../db/index.ts';
@@ -292,7 +293,7 @@ export async function updateRequestStatusByAdmin(requestId: string, status: stri
   }
   if (!isDatabaseConfigured) throw new Error('La persistencia de solicitudes no está disponible.');
 
-  const requiresOwnership = ['quoted', 'enviado', 'closed', 'cerrado'].includes(status);
+  const requiresOwnership = requiresSupportOwnershipForRequestStatus(requestId, status);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');

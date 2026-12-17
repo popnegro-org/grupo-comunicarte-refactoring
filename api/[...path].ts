@@ -1,6 +1,6 @@
 import { normalizeIncomingRequestUrl } from "../src/server/normalizeIncomingRequestUrl.js";
 
-function useNeonPooler(connectionString: string): string {
+function normalizeNeonPoolerConnectionString(connectionString: string): string {
   try {
     const url = new URL(connectionString);
     if (!url.hostname.endsWith(".neon.tech")) return connectionString;
@@ -18,7 +18,7 @@ function useNeonPooler(connectionString: string): string {
 
 const configuredDatabaseUrl = process.env.DATABASE_URL;
 if (configuredDatabaseUrl) {
-  process.env.DATABASE_URL = useNeonPooler(configuredDatabaseUrl);
+  process.env.DATABASE_URL = normalizeNeonPoolerConnectionString(configuredDatabaseUrl);
 }
 
 const MAX_APP_BOOTSTRAP_ATTEMPTS = 3;

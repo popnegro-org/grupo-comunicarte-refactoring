@@ -1,9 +1,42 @@
 import type { Request, Response as ExpressResponse } from 'express';
+import { randomUUID } from 'node:crypto';
 
 const CONTACT_TO = 'comercial@grupocomunicarte.com.ar';
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
 const requestsByIp = new Map<string, { count: number; resetAt: number }>();
+
+type ContactLeadInput = {
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  message: string;
+};
+
+type ContactDependencies = {
+  saveLead?: (lead: ContactLeadInput) => Promise<string>;
+  fetch?: typeof fetch;
+};
+
+async function persistContactLead(lead: ContactLeadInput): Promise<string> {
+  const [{ db }, { mediakitRequests }] = await Promise.all([
+    import('../db/index.ts'),
+    import('../db/schema.ts'),
+  ]);
+  const requestId = `CONTACT-${randomUUID()}`;
+  await db.insert(mediakitRequests).values({
+    requestId,
+    requestScope: null,
+    requesterName: lead.name,
+    requesterEmail: lead.email,
+    requesterCompany: lead.company || null,
+    requesterPhone: lead.phone || null,
+    message: lead.message,
+    status: 'pending',
+  });
+  return requestId;
+}
 
 function clientIp(req: Request): string {
   const realIp = req.headers['x-real-ip'];
@@ -48,7 +81,7 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => entities[character] || character);
 }
 
-export async function handleContactSubmission(req: Request, res: ExpressResponse) {
+export async function handleContactSubmission(req: Request, res: ExpressResponse, dependencies: ContactDependencies = {}) {
   if (req.method !== 'POST') {
     return res.status(405).json({ status: 'error', message: 'Método no permitido.' });
   }
@@ -85,15 +118,28 @@ export async function handleContactSubmission(req: Request, res: ExpressResponse
     return res.status(400).json({ status: 'error', message: 'Revisá el nombre y escribí un mensaje de al menos 10 caracteres.' });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM;
-
-  if (!apiKey || !from) {
-    console.error('Contact email is not configured: RESEND_API_KEY or CONTACT_FROM is missing.');
+  let requestId: string;
+  try {
+    requestId = await (dependencies.saveLead ?? persistContactLead)({ name, company, email, phone, message });
+  } catch (error) {
+    console.error('Contact lead persistence failed:', error instanceof Error ? error.message : 'Unknown persistence error');
     return res.status(503).json({
       status: 'error',
-      message: 'El formulario todavía no está configurado. Escribinos directamente por email o WhatsApp.',
+      message: 'No pudimos registrar tu consulta. Probá nuevamente en unos minutos o escribinos por WhatsApp.',
     });
+  }
+
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.CONTACT_FROM;
+  const accepted = (message: string) => res.status(202).json({
+    status: 'success',
+    requestId,
+    message,
+  });
+
+  if (!apiKey || !from) {
+    console.error(`Contact notification is not configured for lead ${requestId}.`);
+    return accepted('Tu consulta quedó registrada. Nos pondremos en contacto a la brevedad.');
   }
 
   const rows = [
@@ -110,7 +156,7 @@ export async function handleContactSubmission(req: Request, res: ExpressResponse
 
   let response: globalThis.Response;
   try {
-    response = await fetch('https://api.resend.com/emails', {
+    response = await (dependencies.fetch ?? globalThis.fetch)('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -127,23 +173,20 @@ export async function handleContactSubmission(req: Request, res: ExpressResponse
     });
   } catch (error) {
     console.error('Resend request failed:', error instanceof Error ? error.message : 'Unknown network error');
-    return res.status(502).json({
-      status: 'error',
-      message: 'No pudimos conectar con el servicio de correo. Probá nuevamente o contactanos por email.',
-    });
+    console.error(`Contact notification failed for lead ${requestId}.`);
+    return accepted('Tu consulta quedó registrada. Nos pondremos en contacto a la brevedad.');
   }
 
   if (!response.ok) {
     const providerError = await response.text().catch(() => '');
     console.error('Resend rejected contact email:', response.status, providerError.slice(0, 500));
-    return res.status(502).json({
-      status: 'error',
-      message: 'No pudimos enviar tu consulta en este momento. Probá nuevamente o contactanos por email.',
-    });
+    console.error(`Contact notification provider rejected lead ${requestId} with status ${response.status}.`);
+    return accepted('Tu consulta quedó registrada. Nos pondremos en contacto a la brevedad.');
   }
 
   return res.status(200).json({
     status: 'success',
-    message: 'Tu consulta fue enviada. Nos pondremos en contacto a la brevedad.',
+    requestId,
+    message: 'Tu consulta fue registrada y enviada. Nos pondremos en contacto a la brevedad.',
   });
 }

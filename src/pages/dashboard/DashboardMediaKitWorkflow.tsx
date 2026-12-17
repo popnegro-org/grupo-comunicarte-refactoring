@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download,
   FileText,
@@ -16,7 +16,6 @@ import {
   Mail,
   Phone,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { DashboardShell } from '../../components/dashboard/DashboardShell';
 import { StatusBadge } from '../../components/dashboard/ui/StatusBadge';
 import { Input } from '../../components/ui/Input';
@@ -46,6 +45,7 @@ type Pricing = {
 type LeadRequest = {
   id: string;
   requestId: string;
+  kind: 'contact' | 'mediakit';
   clientName: string;
   email: string;
   company: string;
@@ -92,12 +92,11 @@ function formatRequestDate(value: string) {
 
 function toWorkflowStatus(status: string): WorkflowStatus {
   if (status === 'contactado' || status === 'in_progress') return 'in_progress';
-  if (status === 'enviado' || status === 'quoted' || status === 'done' || status === 'cerrado') return 'done';
+  if (status === 'enviado' || status === 'quoted' || status === 'done' || status === 'cerrado' || status === 'closed') return 'done';
   return 'request';
 }
 
 export default function DashboardMediaKitWorkflow() {
-  const navigate = useNavigate();
   const [leads, setLeads] = useState<LeadRequest[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<'all' | WorkflowStatus>('all');
@@ -117,13 +116,15 @@ export default function DashboardMediaKitWorkflow() {
   const [toast, setToast] = useState('');
   const initialLoadStarted = useRef(false);
 
-  const notify = (m: string) => {
+  const notify = useCallback((m: string) => {
     setToast(m);
     window.setTimeout(() => setToast(''), 3000);
-  };
+  }, []);
+
+  const selectedRequestId = selected?.requestId;
 
   useEffect(() => {
-    if (!selected) {
+    if (!selectedRequestId) {
       setRelatedMediaKit(null);
       setRelatedMediaKitLoading(false);
       return;
@@ -131,7 +132,7 @@ export default function DashboardMediaKitWorkflow() {
     let cancelled = false;
     setRelatedMediaKit(null);
     setRelatedMediaKitLoading(true);
-    apiFetch(`/api/admin/mediakits/by-request/${encodeURIComponent(selected.requestId)}`)
+    apiFetch(`/api/admin/mediakits/by-request/${encodeURIComponent(selectedRequestId)}`)
       .then(async (response) => {
         const json = await response.json().catch(() => null);
         if (response.status === 404) {
@@ -143,7 +144,7 @@ export default function DashboardMediaKitWorkflow() {
         }
         // Validate the persisted relation; the generated ID alone is not proof of association.
         if (!cancelled) {
-          setRelatedMediaKit(json.data.sourceRequestId === selected.requestId ? json.data : null);
+          setRelatedMediaKit(json.data.sourceRequestId === selectedRequestId ? json.data : null);
         }
       })
       .catch((error) => {
@@ -154,9 +155,9 @@ export default function DashboardMediaKitWorkflow() {
       })
       .finally(() => { if (!cancelled) setRelatedMediaKitLoading(false); });
     return () => { cancelled = true; };
-  }, [selected?.requestId]);
+  }, [selectedRequestId, notify]);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setIsFetchingLeads(true);
     setLoadError('');
     try {
@@ -167,6 +168,7 @@ export default function DashboardMediaKitWorkflow() {
         (j.data || []).map((x: any) => ({
           id: String(x.id),
           requestId: x.requestId,
+          kind: String(x.requestId || '').startsWith('CONTACT-') ? 'contact' : 'mediakit',
           clientName: x.requesterName || 'Sin nombre',
           email: x.requesterEmail || '',
           company: x.requesterCompany || 'Particular / Directo',
@@ -188,13 +190,13 @@ export default function DashboardMediaKitWorkflow() {
     } finally {
       setIsFetchingLeads(false);
     }
-  };
+  }, [notify]);
 
   useEffect(() => {
     if (initialLoadStarted.current) return;
     initialLoadStarted.current = true;
     void load();
-  }, [navigate]);
+  }, [load]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -303,13 +305,21 @@ export default function DashboardMediaKitWorkflow() {
       notify('No se puede avanzar: la solicitud contiene soportes pendientes de ownership.');
       return;
     }
-    if (next === 'done' && !deliveryPrepared) {
+    if (next === 'done' && lead.kind !== 'contact' && !deliveryPrepared) {
       notify('Prepará y persistí el PDF y el PPTX antes de confirmar la entrega.');
       return;
     }
     setBusy(true);
     try {
-      if (next === 'done') {
+      if (next === 'done' && lead.kind === 'contact') {
+        const r = await apiFetch(`/api/admin/requests/${encodeURIComponent(lead.requestId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'closed' }),
+        });
+        const j = await r.json().catch(() => null);
+        if (!r.ok || j?.status !== 'success') throw new Error(j?.message || 'No pudimos cerrar la consulta.');
+      } else if (next === 'done') {
         const saved = await persistMediaKit('ready');
         if (!saved) throw new Error('No pudimos guardar el Media Kit.');
 
@@ -357,7 +367,7 @@ export default function DashboardMediaKitWorkflow() {
     setProposalCurrency('ARS');
     setLoading(true);
     try {
-      if (lead.pendingOwnershipCount) return;
+      if (lead.pendingOwnershipCount || lead.kind === 'contact') return;
       const [inventoryResponse, pricingResponse] = await Promise.all([
         apiFetch('/api/admin/supports'),
         apiFetch('/api/admin/support-pricing'),
@@ -455,6 +465,7 @@ export default function DashboardMediaKitWorkflow() {
 
   const prepareDelivery = async () => {
     if (!lead || !selected || !approvalsReady || selected.pendingOwnershipCount) return;
+    const requestId = selected.requestId;
     setBusy(true);
     try {
       const saved = await persistMediaKit('ready');
@@ -479,7 +490,7 @@ export default function DashboardMediaKitWorkflow() {
       await upload('pdf', pdf);
       await upload('pptx', pptx);
 
-      const relatedResponse = await apiFetch(`/api/admin/mediakits/by-request/${encodeURIComponent(selected.requestId)}`);
+      const relatedResponse = await apiFetch(`/api/admin/mediakits/by-request/${encodeURIComponent(requestId)}`);
       const relatedResult = await relatedResponse.json().catch(() => null);
       if (relatedResponse.ok && relatedResult?.status === 'success') {
         setRelatedMediaKit(relatedResult.data);
@@ -592,7 +603,7 @@ export default function DashboardMediaKitWorkflow() {
                     <StatusBadge status={labels[lead.status]} />
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs">
-                    <div><p className="text-slate-500">Soportes</p><p className="mt-0.5 font-medium text-slate-800">{lead.supportNames.length}</p></div>
+                    <div><p className="text-slate-500">{lead.kind === 'contact' ? 'Tipo' : 'Soportes'}</p><p className="mt-0.5 font-medium text-slate-800">{lead.kind === 'contact' ? 'Consulta general' : lead.supportNames.length}</p></div>
                     <div><p className="text-slate-500">Ingreso</p><p className="mt-0.5 font-medium text-slate-800">{formatRequestDate(lead.createdAt)}</p></div>
                   </div>
                   {lead.pendingOwnershipCount ? <p className="mt-2 text-[11px] font-medium text-amber-800">Ownership pendiente</p> : null}
@@ -619,7 +630,7 @@ export default function DashboardMediaKitWorkflow() {
                       <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-slate-700">{lead.requestId}</td>
                       <td className="px-4 py-3.5"><p className="max-w-[150px] truncate font-semibold text-slate-900">{lead.clientName}</p><p className="mt-0.5 max-w-[150px] truncate text-[10px] text-slate-500">{lead.email || 'Sin correo'}</p></td>
                       <td className="px-4 py-3.5"><p className="max-w-[170px] truncate font-medium text-slate-800">{lead.company}</p><p className="mt-0.5 text-[10px] text-slate-500">{lead.supportNames.length} {lead.supportNames.length === 1 ? 'soporte' : 'soportes'}</p></td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-slate-700">{lead.pendingOwnershipCount ? 'Ownership pendiente' : lead.supportNames.length ? 'Kit personalizado' : 'Pendiente'}</td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-slate-700">{lead.pendingOwnershipCount ? 'Ownership pendiente' : lead.kind === 'contact' ? 'Consulta general' : lead.supportNames.length ? 'Kit personalizado' : 'Pendiente'}</td>
                       <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">{formatRequestDate(lead.createdAt)}</td>
                       <td className="whitespace-nowrap px-4 py-3.5"><StatusBadge status={labels[lead.status]} /></td>
                       <td className="whitespace-nowrap px-4 py-3.5 text-right"><button type="button" onClick={() => open(lead)} className="inline-flex min-h-9 items-center rounded-md border border-slate-200 bg-white px-3 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#009966]">Ver solicitud</button></td>
@@ -663,12 +674,12 @@ export default function DashboardMediaKitWorkflow() {
 
                 <section aria-labelledby="commercial-opportunity-heading" className="rounded-xl border border-[#dce4e9] bg-white p-4">
                   <div className="mb-3 flex items-center justify-between gap-2"><div className="flex items-center gap-2"><BriefcaseBusiness className="h-4 w-4 text-slate-500"/><h3 id="commercial-opportunity-heading" className="text-xs font-bold uppercase tracking-wide text-slate-600">Oportunidad comercial</h3></div><StatusBadge status={labels[selected.status]}/></div>
-                  <p className="font-semibold text-slate-900">Solicitud {selected.requestId}</p>
+                  <p className="font-semibold text-slate-900">{selected.kind === 'contact' ? 'Consulta general' : 'Solicitud'} {selected.requestId}</p>
                   <div className="mt-2 grid grid-cols-2 gap-3 text-xs">
                     <div><p className="text-slate-500">Ingreso</p><p className="mt-0.5 font-medium text-slate-800">{formatRequestDate(selected.createdAt)}</p></div>
                     <div><p className="text-slate-500">Soportes solicitados</p><p className="mt-0.5 font-medium text-slate-800">{selected.supportIds.length}</p></div>
                   </div>
-                  <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-900">Esta solicitud funciona como registro de seguimiento. No hay un negocio/pipeline de CRM vinculado en los datos disponibles; no se inventa una etapa ni un importe de oportunidad.</p>
+                  <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-900">{selected.kind === 'contact' ? 'Consulta general sin selección de soportes. El seguimiento se realiza desde este registro y los datos de contacto.' : 'Esta solicitud funciona como registro de seguimiento. No hay un negocio/pipeline de CRM vinculado en los datos disponibles; no se inventa una etapa ni un importe de oportunidad.'}</p>
                 </section>
 
                 <section aria-labelledby="commercial-activity-heading" className="rounded-xl border border-[#dce4e9] bg-white p-4">
@@ -681,6 +692,7 @@ export default function DashboardMediaKitWorkflow() {
                   <p className="mt-3 border-t border-slate-100 pt-3 text-[10px] leading-4 text-slate-500">Se registran la solicitud, el Media Kit, las exportaciones persistidas y la confirmación de entrega. No se registran llamadas, reuniones o tareas.</p>
                 </section>
 
+                {selected.kind !== 'contact' && (
                 <section aria-labelledby="commercial-mediakit-heading" className="rounded-xl border border-[#dce4e9] bg-white p-4">
                   <div className="mb-3 flex items-center justify-between gap-2"><div className="flex items-center gap-2"><FileText className="h-4 w-4 text-slate-500"/><h3 id="commercial-mediakit-heading" className="text-xs font-bold uppercase tracking-wide text-slate-600">Media Kit asociado</h3></div>{relatedMediaKit && <StatusBadge status={{draft:'DRAFT',ready:'DONE',sent:'ENVIADO',archived:'ARCHIVED'}[relatedMediaKit.status]} label={{draft:'Borrador',ready:'Listo',sent:'Enviado',archived:'Archivado'}[relatedMediaKit.status]}/>}</div>
                   {relatedMediaKitLoading ? <p className="text-xs text-slate-500">Consultando documentos asociados…</p> : relatedMediaKit ? <>
@@ -692,71 +704,68 @@ export default function DashboardMediaKitWorkflow() {
                     </div>
                   </> : <p className="text-xs leading-5 text-slate-500">No hay un Media Kit vinculado mediante sourceRequestId. Podés preparar una cotización desde esta solicitud; no se asociarán documentos por coincidencia de nombres o códigos.</p>}
                 </section>
+                )}
 
-                <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Monto global acordado</p>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <label className="block text-xs font-medium text-slate-600">Monto total<input type="number" min={0} step="0.01" value={proposalAmount} disabled={proposalCurrency === 'Por definir'} onChange={(e) => setProposalAmount(e.target.value)} placeholder={proposalCurrency === 'Por definir' ? 'Por definir' : 'Ingresá el monto acordado'} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs disabled:bg-slate-100" /></label>
-                    <label className="block text-xs font-medium text-slate-600">Moneda<select value={proposalCurrency} onChange={(e) => { const value = e.target.value as ProposalCurrency; setProposalCurrency(value); if (value === 'Por definir') setProposalAmount(''); }} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"><option value="ARS">ARS · Peso argentino</option><option value="USD">USD · Dólar estadounidense</option><option value="Por definir">Por definir</option></select></label>
-                  </div>
-                  {proposalAmountInvalid && <p role="alert" className="mt-2 text-xs font-medium text-red-700">El monto global debe ser un número válido igual o mayor que cero.</p>}
-                  <p className="mt-2 text-[10px] text-slate-500">El monto global es el acordado con el cliente; las tarifas base quedan como referencia interna.</p>
-                </section>
-                <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Tiempo de la propuesta</p>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <label className="block text-xs font-medium text-slate-600">Fecha de inicio<input type="date" value={period.fechaInicio} onChange={(e) => setPeriod((p) => ({ ...p, fechaInicio: e.target.value }))} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs" /></label>
-                    <label className="block text-xs font-medium text-slate-600">Fecha de finalización<input type="date" min={period.fechaInicio || undefined} value={period.fechaFin} onChange={(e) => setPeriod((p) => ({ ...p, fechaFin: e.target.value }))} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs" /></label>
-                    <label className="block text-xs font-medium text-slate-600 sm:col-span-2">Duración contratada<select value={proposalDurationOption(period)} onChange={(e) => setPeriod((p) => ({ ...p, ...proposalDurationFromOption(e.target.value) }))} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"><option value="">Seleccionar duración</option><option value="7:días">7 días</option><option value="15:días">15 días</option><option value="21:días">21 días</option><option value="1:meses">Mensual</option></select></label>
-                  </div>
-                  {periodInvalid && <p role="alert" className="mt-2 text-xs font-medium text-red-700">La fecha final no puede ser anterior a la inicial.</p>}
-                  {durationInvalid && <p role="alert" className="mt-2 text-xs font-medium text-red-700">Seleccioná 7, 15, 21 días o mensual. Los períodos históricos no estándar requieren revisión.</p>}
-                  <p className="mt-2 text-[10px] text-slate-500">Se guarda como metadato del Media Kit; no cambia la disponibilidad de los soportes.</p>
-                </section>
-
-                {loading ? (
-                  <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Cargando soportes…</div>
-                ) : (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Soportes ({supports.length})</p>
-                      <button type="button" onClick={applyBaseCatalogPrices} className="text-[11px] font-semibold text-slate-600 hover:text-slate-900">Aplicar tarifas base</button>
-                    </div>
-                    {supports.map((s) => (
-                      <div key={s.canonical_id} className="rounded-lg border border-slate-100 bg-slate-50/60 p-3">
-                        <p className="text-xs font-semibold text-slate-900">{s.name}</p>
-                        <p className="text-[11px] text-slate-500">{s.ciudad} · {s.tipo_soporte}</p>
-                        <label htmlFor={`approved-quote-${s.canonical_id}`} className="mt-2 block text-[10px] font-medium text-slate-700">Monto acordado con el cliente</label>
-                        <p className="text-[10px] leading-4 text-slate-500">Este importe se incluye en el Media Kit que se entrega.</p>
-                        <input
-                          id={`approved-quote-${s.canonical_id}`}
-                          type="number"
-                          min={0}
-                          value={approvedPrices[s.canonical_id] || ''}
-                          onChange={(e) => setApprovedPrices((p) => ({ ...p, [s.canonical_id]: e.target.value }))}
-                          className="mt-1 h-8 w-full rounded-md border border-slate-200 px-2 text-xs outline-none focus:border-[#009966]"
-                        />
-                        <p className="mt-1 text-[10px] text-slate-500">Tarifa base interna (solo referencia; no se exporta): {formatSupportCurrency(calculateSupportTotal(s.pricing))}</p>
+                {selected.kind !== 'contact' && (
+                  <>
+                    <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Monto global acordado</p>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <label className="block text-xs font-medium text-slate-600">Monto total<input type="number" min={0} step="0.01" value={proposalAmount} disabled={proposalCurrency === 'Por definir'} onChange={(e) => setProposalAmount(e.target.value)} placeholder={proposalCurrency === 'Por definir' ? 'Por definir' : 'Ingresá el monto acordado'} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs disabled:bg-slate-100" /></label>
+                        <label className="block text-xs font-medium text-slate-600">Moneda<select value={proposalCurrency} onChange={(e) => { const value = e.target.value as ProposalCurrency; setProposalCurrency(value); if (value === 'Por definir') setProposalAmount(''); }} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"><option value="ARS">ARS · Peso argentino</option><option value="USD">USD · Dólar estadounidense</option><option value="Por definir">Por definir</option></select></label>
                       </div>
-                    ))}
-                    <p className="text-sm font-semibold text-slate-900">Total: {formatSupportCurrency(totalApprovedQuote)} · {approvedCount}/{supports.length} con precio</p>
-                  </div>
+                      {proposalAmountInvalid && <p role="alert" className="mt-2 text-xs font-medium text-red-700">El monto global debe ser un número válido igual o mayor que cero.</p>}
+                      <p className="mt-2 text-[10px] text-slate-500">El monto global es el acordado con el cliente; las tarifas base quedan como referencia interna.</p>
+                    </section>
+                    <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">Tiempo de la propuesta</p>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <label className="block text-xs font-medium text-slate-600">Fecha de inicio<input type="date" value={period.fechaInicio} onChange={(e) => setPeriod((p) => ({ ...p, fechaInicio: e.target.value }))} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs" /></label>
+                        <label className="block text-xs font-medium text-slate-600">Fecha de finalización<input type="date" min={period.fechaInicio || undefined} value={period.fechaFin} onChange={(e) => setPeriod((p) => ({ ...p, fechaFin: e.target.value }))} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs" /></label>
+                        <label className="block text-xs font-medium text-slate-600 sm:col-span-2">Duración contratada<select value={proposalDurationOption(period)} onChange={(e) => setPeriod((p) => ({ ...p, ...proposalDurationFromOption(e.target.value) }))} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"><option value="">Seleccionar duración</option><option value="7:días">7 días</option><option value="15:días">15 días</option><option value="21:días">21 días</option><option value="1:meses">Mensual</option></select></label>
+                      </div>
+                      {periodInvalid && <p role="alert" className="mt-2 text-xs font-medium text-red-700">La fecha final no puede ser anterior a la inicial.</p>}
+                      {durationInvalid && <p role="alert" className="mt-2 text-xs font-medium text-red-700">Seleccioná 7, 15, 21 días o mensual. Los períodos históricos no estándar requieren revisión.</p>}
+                      <p className="mt-2 text-[10px] text-slate-500">Se guarda como metadato del Media Kit; no cambia la disponibilidad de los soportes.</p>
+                    </section>
+                    {loading ? (
+                      <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Cargando soportes…</div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Soportes ({supports.length})</p>
+                          <button type="button" onClick={applyBaseCatalogPrices} className="text-[11px] font-semibold text-slate-600 hover:text-slate-900">Aplicar tarifas base</button>
+                        </div>
+                        {supports.map((support) => (
+                          <div key={support.canonical_id} className="rounded-lg border border-slate-100 bg-slate-50/60 p-3">
+                            <p className="text-xs font-semibold text-slate-900">{support.name}</p>
+                            <p className="text-[11px] text-slate-500">{support.ciudad} · {support.tipo_soporte}</p>
+                            <label htmlFor={`approved-quote-${support.canonical_id}`} className="mt-2 block text-[10px] font-medium text-slate-700">Monto acordado con el cliente</label>
+                            <p className="text-[10px] leading-4 text-slate-500">Este importe se incluye en el Media Kit que se entrega.</p>
+                            <input id={`approved-quote-${support.canonical_id}`} type="number" min={0} value={approvedPrices[support.canonical_id] || ''} onChange={(e) => setApprovedPrices((prices) => ({ ...prices, [support.canonical_id]: e.target.value }))} className="mt-1 h-8 w-full rounded-md border border-slate-200 px-2 text-xs outline-none focus:border-[#009966]" />
+                            <p className="mt-1 text-[10px] text-slate-500">Tarifa base interna (solo referencia; no se exporta): {formatSupportCurrency(calculateSupportTotal(support.pricing))}</p>
+                          </div>
+                        ))}
+                        <p className="text-sm font-semibold text-slate-900">Total: {formatSupportCurrency(totalApprovedQuote)} · {approvedCount}/{supports.length} con precio</p>
+                      </div>
+                    )}
+                  </>
                 )}
 
                 <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
                   {selected.status === 'request' && (
-                    <button type="button" disabled={busy || Boolean(selected.pendingOwnershipCount)} onClick={() => changeStatus(selected, 'in_progress')} className="rounded-lg bg-amber-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Marcar en proceso</button>
+                    <button type="button" disabled={busy || Boolean(selected.pendingOwnershipCount)} onClick={() => changeStatus(selected, 'in_progress')} className="rounded-lg bg-amber-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{selected.kind === 'contact' ? 'Marcar seguimiento' : 'Marcar en proceso'}</button>
                   )}
-                  {selected.status === 'in_progress' && !deliveryPrepared && (
+                  {selected.status === 'in_progress' && !deliveryPrepared && selected.kind !== 'contact' && (
                     <button type="button" disabled={busy || !approvalsReady || Boolean(selected.pendingOwnershipCount)} onClick={() => prepareDelivery()} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Preparar entrega</button>
                   )}
-                  {selected.status === 'in_progress' && deliveryPrepared && (
-                    <button type="button" disabled={busy} onClick={() => changeStatus(selected, 'done')} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Confirmar entrega realizada</button>
+                  {selected.status === 'in_progress' && (deliveryPrepared || selected.kind === 'contact') && (
+                    <button type="button" disabled={busy} onClick={() => changeStatus(selected, 'done')} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{selected.kind === 'contact' ? 'Cerrar consulta' : 'Confirmar entrega realizada'}</button>
                   )}
-                  <button type="button" disabled={busy || !approvalsReady || Boolean(selected.pendingOwnershipCount)} onClick={() => persistMediaKit('draft').catch((e) => notify(e.message))} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50">
+                  {selected.kind !== 'contact' && <button type="button" disabled={busy || !approvalsReady || Boolean(selected.pendingOwnershipCount)} onClick={() => persistMediaKit('draft').catch((e) => notify(e.message))} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50">
                     <Save className="h-3.5 w-3.5" /> Guardar cotización
-                  </button>
-                  {lead && approvalsReady && !selected.pendingOwnershipCount && (
+                  </button>}
+                  {selected.kind !== 'contact' && lead && approvalsReady && !selected.pendingOwnershipCount && (
                     <>
                       <button type="button" disabled={busy} onClick={async () => { setBusy(true); try { await persistMediaKit('ready'); await downloadMediaKitPdf(lead, exportSupports, selected.requestId); notify('PDF listo'); } catch (e: any) { notify(e.message); } finally { setBusy(false); } }} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50">
                         <Download className="h-3.5 w-3.5" /> PDF

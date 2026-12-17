@@ -187,7 +187,7 @@ export async function createApp() {
     }
   });
 
-  app.post('/api/contact', handleContactSubmission);
+  app.post('/api/contact', (req, res) => handleContactSubmission(req, res));
 
   app.get('/api/supports', async (_req, res) => {
     try {

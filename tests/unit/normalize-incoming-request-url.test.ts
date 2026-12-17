@@ -124,8 +124,7 @@ test("precomputes req.query with WHATWG URL before Express accesses Vercel's leg
     return originalParse(...args);
   };
 
-  let request: any;
-  request = Object.create({
+  const request: any = Object.create({
     get query() {
       return urlModule.parse(request.url, true).query;
     },

@@ -49,33 +49,48 @@ export function ContactForm({ isMediaKit = false }: { isMediaKit?: boolean }) {
       return;
     }
 
+    if (!isMediaKit && message.trim().length < 10) {
+      setError('Escribí un mensaje de al menos 10 caracteres.');
+      return;
+    }
+
     if (isMediaKit && selectedSupportIds.length === 0) {
       setError('Seleccioná al menos un soporte antes de solicitar el Media Kit.');
       return;
     }
 
-    const payloadFingerprint = JSON.stringify({ name: normalizedName, email: normalizedEmail, company: company.trim(), phone: phone.trim(), message: message.trim(), selectedSupportIds });
-    if (!idempotencyRef.current || idempotencyRef.current.fingerprint !== payloadFingerprint) {
-      idempotencyRef.current = { fingerprint: payloadFingerprint, key: crypto.randomUUID() };
+    const lead = {
+      name: normalizedName,
+      company: company.trim(),
+      email: normalizedEmail,
+      phone: phone.trim(),
+      message: message.trim(),
+    };
+    let requestOptions: RequestInit;
+    let endpoint: string;
+    if (isMediaKit) {
+      const payloadFingerprint = JSON.stringify({ ...lead, selectedSupportIds });
+      if (!idempotencyRef.current || idempotencyRef.current.fingerprint !== payloadFingerprint) {
+        idempotencyRef.current = { fingerprint: payloadFingerprint, key: crypto.randomUUID() };
+      }
+      endpoint = '/api/mediakit/request';
+      requestOptions = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lead, selectedIds: selectedSupportIds, idempotencyKey: idempotencyRef.current.key }),
+      };
+    } else {
+      endpoint = '/api/contact';
+      requestOptions = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(lead),
+      };
     }
 
     setLoading(true);
     try {
-      const response = await apiFetch('/api/mediakit/request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          lead: {
-            name: normalizedName,
-            company: company.trim(),
-            email: normalizedEmail,
-            phone: phone.trim(),
-            message: message.trim(),
-          },
-          selectedIds: selectedSupportIds,
-          idempotencyKey: idempotencyRef.current.key,
-        }),
-      });
+      const response = await apiFetch(endpoint, requestOptions);
       const data = await response.json().catch(() => null);
       if (!response.ok || data?.status === 'error' || data?.status === 'availability_conflict') {
         throw new Error(data?.message || 'No pudimos enviar tu solicitud. Intentá nuevamente.');
@@ -83,7 +98,7 @@ export function ContactForm({ isMediaKit = false }: { isMediaKit?: boolean }) {
 
       const newRequestId = data?.requestId || `REQ-${new Date().getFullYear()}-${Date.now().toString().slice(-8)}`;
       setRequestId(newRequestId);
-      setSuccess(isMediaKit ? 'Solicitud de Media Kit recibida.' : 'Recibimos tu consulta.');
+      setSuccess(data?.message || (isMediaKit ? 'Solicitud de Media Kit recibida.' : 'Tu consulta quedó registrada.'));
       if (isMediaKit) clearSelection();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No pudimos enviar tu solicitud. Intentá nuevamente.');
@@ -96,11 +111,11 @@ export function ContactForm({ isMediaKit = false }: { isMediaKit?: boolean }) {
     return (
       <div role="status" aria-live="polite" aria-atomic="true" className="rounded-2xl border border-emerald-100 bg-emerald-50 p-6 md:p-8">
         <CheckCircle2 className="h-7 w-7 text-emerald-600" aria-hidden="true" />
-        <h2 ref={successHeadingRef} tabIndex={-1} id="contact-success-title" className="mt-4 text-xl font-semibold text-gray-950 outline-none">Solicitud enviada</h2>
+        <h2 ref={successHeadingRef} tabIndex={-1} id="contact-success-title" className="mt-4 text-xl font-semibold text-gray-950 outline-none">{isMediaKit ? 'Solicitud recibida' : 'Consulta registrada'}</h2>
         <p className="mt-2 text-sm text-gray-600">{success}</p>
-        {isMediaKit && requestId && <p className="mt-3 text-sm font-semibold text-gray-800">Solicitud {requestId}</p>}
+        {requestId && <p className="mt-3 text-sm font-semibold text-gray-800">Referencia {requestId}</p>}
         {isMediaKit && <p className="mt-1 text-xs text-gray-700">El equipo comercial recibió tu selección y preparará el Media Kit.</p>}
-        <Link to="/inventario" className="mt-5 inline-flex items-center rounded-xl bg-gray-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-800">Volver al inventario</Link>
+        <Link to={isMediaKit ? '/inventario' : '/'} className="mt-5 inline-flex items-center rounded-xl bg-gray-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-800">{isMediaKit ? 'Volver al inventario' : 'Volver al sitio'}</Link>
       </div>
     );
   }
@@ -124,7 +139,7 @@ export function ContactForm({ isMediaKit = false }: { isMediaKit?: boolean }) {
         <div><Label htmlFor="contact-phone">Teléfono</Label><Input id="contact-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+54 9 ..." /></div>
       </div>
 
-      <div><Label htmlFor="contact-message">Mensaje</Label><Textarea id="contact-message" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={isMediaKit ? "Opcional: fechas, campaña, objetivos o comentarios." : "Contanos brevemente qué necesitás."} /></div>
+      <div><Label htmlFor="contact-message">Mensaje{isMediaKit ? '' : ' *'}</Label><Textarea id="contact-message" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} required={!isMediaKit} minLength={isMediaKit ? undefined : 10} placeholder={isMediaKit ? "Opcional: fechas, campaña, objetivos o comentarios." : "Contanos brevemente qué necesitás."} /></div>
 
       <Button type="submit" disabled={loading} className="w-full sm:w-auto min-w-48">
         {loading && <Loader2 className="h-4 w-4 animate-spin" />}

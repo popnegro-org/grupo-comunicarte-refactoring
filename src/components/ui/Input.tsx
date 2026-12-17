@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "../../lib/utils"
 
-export interface InputProps extends React.ComponentProps<'input'> {}
+export type InputProps = React.ComponentProps<'input'>;
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(({ className, ...props }, ref) => (
   <input
@@ -15,7 +15,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(({ className, ...pr
 ))
 Input.displayName = "Input"
 
-export interface TextareaProps extends React.ComponentProps<'textarea'> {}
+export type TextareaProps = React.ComponentProps<'textarea'>;
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ className, ...props }, ref) => (
   <textarea
@@ -29,7 +29,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ classNa
 ))
 Textarea.displayName = "Textarea"
 
-export interface LabelProps extends React.ComponentProps<'label'> {}
+export type LabelProps = React.ComponentProps<'label'>;
 
 function Label({ className, ...props }: LabelProps) {
   return <label className={cn("mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] leading-[1.4] text-gray-700", className)} {...props} />

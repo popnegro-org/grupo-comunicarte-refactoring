@@ -535,3 +535,59 @@ test('Media Kit: recuperación de PDF/PPTX accesible en móvil', async ({ page }
   }));
   expect(dimensions.document).toBe(dimensions.viewport);
 });
+
+test('consulta general del formulario se conserva en la bandeja y permite cerrar seguimiento sin cotización', async ({ page }) => {
+  let requestStatus = 'pending';
+  const patchStatuses: string[] = [];
+
+  await page.route('**/api/admin/stats', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: {} }) });
+  });
+  await page.route('**/api/admin/requests', async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'success',
+        data: [{
+          id: 99,
+          requestId: 'CONTACT-test-001',
+          requesterName: 'María Pérez',
+          requesterEmail: 'maria@example.com',
+          requesterCompany: 'Empresa Demo',
+          requesterPhone: '2615550100',
+          message: 'Necesito información sobre campañas publicitarias.',
+          status: requestStatus,
+          requestScope: null,
+          supportIds: [],
+          supportNames: [],
+          createdAt: '2026-12-17T10:00:00.000Z',
+        }],
+      }),
+    });
+  });
+  await page.route('**/api/admin/requests/CONTACT-test-001', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.continue();
+    const body = route.request().postDataJSON();
+    patchStatuses.push(body.status);
+    requestStatus = body.status;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: { status: requestStatus } }) });
+  });
+  await page.route('**/api/admin/mediakits/by-request/CONTACT-test-001', async (route) => {
+    await route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'Media Kit asociado no encontrado.' }) });
+  });
+
+  await page.goto('/dashboard/solicitudes');
+  await expect(page.locator('[aria-label="Solicitudes en tarjetas"]').getByText('Consulta general')).toBeVisible();
+  await page.getByRole('button', { name: 'Ver solicitud' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Consulta general CONTACT-test-001')).toBeVisible();
+  await expect(dialog.getByText('Necesito información sobre campañas publicitarias.')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Guardar cotización' })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Marcar seguimiento' }).click();
+  await expect(dialog.getByRole('button', { name: 'Cerrar consulta' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cerrar consulta' }).click();
+  await expect(dialog.getByText('Entregada').first()).toBeVisible();
+  expect(patchStatuses).toEqual(['contactado', 'closed']);
+});
