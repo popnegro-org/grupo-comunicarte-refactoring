@@ -116,15 +116,21 @@ export function MobileMenu({ open, onClose, onSearch }: MobileMenuProps) {
             <User className="h-5 w-5 text-zinc-500" aria-hidden="true" />
             <span>Iniciar sesión</span>
           </Link>
-
-          <div className="pt-1">
+          <div className="grid gap-2 pt-1 sm:grid-cols-2">
             <Link
               to="/contacto"
               onClick={onClose}
-              className={location.pathname === "/media-kit" || location.pathname === "/mediakits" ? "flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-3 text-sm font-semibold text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2" : "flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#007D54] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#006B49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#007D54] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#006B49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
             >
               Solicitar propuesta <Send className="h-4 w-4" aria-hidden="true" />
             </Link>
+            <a
+              href="tel:+542617500100"
+              onClick={onClose}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-3 text-sm font-semibold text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+            >
+              Llamar al 0261 750-0100
+            </a>
           </div>
         </div>
       </div>
