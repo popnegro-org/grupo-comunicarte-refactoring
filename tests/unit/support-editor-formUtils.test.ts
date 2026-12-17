@@ -27,6 +27,24 @@ test('normalize preserves editorial monthly impacts', () => {
   assert.equal(normalized.traditional.monthly_impacts, 123);
 });
 
+test('normalize hydrates video cover and gallery from persisted media records', () => {
+  const normalized = normalize({
+    name: 'Soporte con video',
+    tipo_soporte: 'led_movil',
+    imageUrls: [],
+    media: [
+      { url: 'https://media.example.test/cover.mp4', media_type: 'video', sort_order: 0, active: true },
+      { url: 'https://media.example.test/gallery.webp', media_type: 'image', sort_order: 1, active: true },
+      { url: 'https://media.example.test/removed.webp', media_type: 'image', sort_order: 2, active: false },
+    ],
+    technical: { metadata: {} },
+  });
+
+  assert.equal(normalized.coverUrl, 'https://media.example.test/cover.mp4');
+  assert.equal(normalized.coverKind, 'video');
+  assert.deepEqual(normalized.restMedia, ['https://media.example.test/gallery.webp']);
+});
+
 test('payloadFrom produces canonical numeric payloads', () => {
   const form = {
     ...emptyForm,
