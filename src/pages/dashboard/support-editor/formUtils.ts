@@ -64,7 +64,15 @@ export function normalize(item: any): FormState {
   const technical = item?.technical || {};
   const pricing = item?.pricing || {};
   const route = item?.route || {};
-  const images = Array.isArray(item?.imageUrls) ? item.imageUrls.map(String).filter(Boolean) : [];
+  const media = Array.isArray(item?.media)
+    ? item.media
+        .filter((entry: any) => entry && entry.active !== false && typeof entry.url === 'string' && entry.url.trim())
+        .sort((a: any, b: any) => Number(a.sort_order ?? a.sortOrder ?? 0) - Number(b.sort_order ?? b.sortOrder ?? 0))
+    : [];
+  const legacyImages = Array.isArray(item?.imageUrls) ? item.imageUrls.map(String).filter(Boolean) : [];
+  const images = media.length ? media.map((entry: any) => entry.url.trim()) : legacyImages;
+  const coverMediaKind = technical?.metadata?.cover_media_type;
+  const firstMediaKind = media[0]?.media_type ?? media[0]?.mediaType;
   const period = splitPeriod(item?.availableFrom);
   return {
     ...emptyForm,
@@ -82,7 +90,7 @@ export function normalize(item: any): FormState {
     mapa_url: text(item?.mapa_url),
     description: text(item?.description),
     coverUrl: images[0] || '',
-    coverKind: technical?.metadata?.cover_media_type === 'video' ? 'video' : 'image',
+    coverKind: coverMediaKind === 'video' || (!coverMediaKind && firstMediaKind === 'video') ? 'video' : 'image',
     restMedia: images.slice(1, 3),
     traditional: {
       formato: text(technical.formato || technical.format),
