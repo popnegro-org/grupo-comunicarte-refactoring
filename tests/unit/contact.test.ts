@@ -10,8 +10,10 @@ function createRequest(body: Record<string, unknown>): Request {
   return {
     method: 'POST',
     body,
-    headers: { 'x-real-ip': `contact-test-${requestSequence}` },
+    // Simulate untrusted forwarding headers; Express's resolved req.ip is authoritative.
+    headers: { 'x-real-ip': '198.51.100.200', 'x-forwarded-for': '198.51.100.200' },
     socket: { remoteAddress: '127.0.0.1' },
+    ip: '203.0.113.20',
   } as unknown as Request;
 }
 
@@ -63,6 +65,20 @@ test('contact validates email before calling Resend', async () => {
   }), response);
   assert.equal(result.statusCode, 400);
   assert.match(String((result.body as { message: string }).message), /email válido/i);
+});
+
+test('contact rate limiting uses Express-resolved req.ip, not spoofable forwarding headers', async () => {
+  let receivedIp = '';
+  const { response, result } = createResponse();
+  await handleContactSubmission(createRequest({
+    name: 'María Pérez',
+    email: 'maria@example.com',
+    message: 'Consulta comercial de prueba para validar la IP.',
+  }), response, {
+    allowRateLimit: async (ip) => { receivedIp = ip; return false; },
+  });
+  assert.equal(receivedIp, '203.0.113.20');
+  assert.equal(result.statusCode, 429);
 });
 
 test('contact sends escaped content to the configured commercial recipient', async () => {

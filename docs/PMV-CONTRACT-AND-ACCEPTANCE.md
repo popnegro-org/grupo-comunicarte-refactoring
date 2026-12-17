@@ -115,7 +115,7 @@ Una variable de entorno, botón o URL externa no acredita una integración.
 ## 7. Seguridad
 
 - Sesión admin validada en servidor; cookies seguras en Production.
-- Rate limit distribuido del login; fallo de DB bloquea autenticación.
+- Rate limit distribuido para login administrativo y contacto público; claves HMAC por ámbito, IPs no persistidas en claro y fallo de DB bloquea ambos flujos.
 - No registrar contraseñas, tokens, IPs en claro ni precios internos.
 - Validar input, tenant y autorización en cada endpoint; evitar IDOR y mass assignment.
 - Archivos: MIME real, extensión, tamaño, autorización y rutas.

@@ -39,13 +39,9 @@ async function persistContactLead(lead: ContactLeadInput): Promise<string> {
 }
 
 function clientIp(req: Request): string {
-  const realIp = req.headers['x-real-ip'];
-  if (typeof realIp === 'string' && realIp.trim()) return realIp.trim();
-
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.trim()) return forwarded.split(',')[0].trim();
-
-  return req.socket.remoteAddress || 'unknown';
+  // Express resolves req.ip using the single trusted ingress proxy configured in server.ts.
+  // Never trust client-supplied X-Real-IP / X-Forwarded-For headers directly.
+  return req.ip || req.socket.remoteAddress || 'unknown';
 }
 
 async function allowContactRequest(ip: string): Promise<boolean> {

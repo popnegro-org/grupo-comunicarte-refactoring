@@ -46,10 +46,10 @@ Para multimedia, completar las variables R2 definidas por el adaptador del proye
 
 ### Contacto comercial y analítica
 
-- `RESEND_API_KEY` y `CONTACT_FROM` habilitan el envío de consultas desde `/coming-soon` a `comercial@grupocomunicarte.com.ar`.
+- `RESEND_API_KEY` y `CONTACT_FROM` habilitan el envío de consultas del formulario comercial a `comercial@grupocomunicarte.com.ar`.
 - Verificar el dominio remitente en Resend antes de habilitar el envío. No utilizar credenciales reales en archivos versionados.
 - `VITE_GA_MEASUREMENT_ID` es opcional. Si no existe o no tiene formato GA4 (`G-...`), Analytics no se inicializa.
-- La limitación de frecuencia del formulario es best-effort por instancia serverless; no equivale a un rate limit distribuido.
+- El formulario aplica un rate limit distribuido de 5 envíos por IP cada 15 minutos, con HMAC-SHA256 y ámbito independiente del login administrativo. Si Neon o `ADMIN_SECRET` no están disponibles, el endpoint falla cerrado (HTTP 503); las IP no se persisten en claro.
 - `/coming-soon` permite validar la experiencia comercial en Preview. Los dominios canónicos mantienen esa experiencia; los hostnames de Preview/QA conservan el PMV funcional.
 
 
