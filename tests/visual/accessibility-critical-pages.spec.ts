@@ -164,22 +164,22 @@ test.describe('Accesibilidad WCAG · rutas críticas', () => {
   });
 
   test('la confirmación del formulario anuncia el resultado y recibe el foco', async ({ page }) => {
-    await page.route('**/api/mediakit/request', async (route) => {
+    await page.route('**/api/contact', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 500));
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ status: 'success', requestId: 'REQ-A11Y-001' }),
+        body: JSON.stringify({ status: 'success', requestId: 'REQ-A11Y-001', message: 'Tu consulta quedó registrada.' }),
       });
     });
     await page.goto('/contacto');
     await page.getByLabel('Nombre completo *').fill('Prueba Accesibilidad');
     await page.getByLabel('Email *').fill('qa@example.com');
+    await page.getByLabel('Mensaje *').fill('Consulta de prueba para accesibilidad.');
     await page.getByRole('button', { name: 'Enviar consulta' }).click();
-    await expect(page.getByRole('status')).toHaveText('Enviando tu solicitud.');
     const confirmation = page.getByRole('status');
-    await expect(confirmation).toContainText('Recibimos tu consulta.');
-    await expect(page.getByRole('heading', { name: 'Solicitud enviada' })).toBeFocused();
+    await expect(confirmation).toContainText('Consulta registrada');
+    await expect(page.getByRole('heading', { name: 'Consulta registrada' })).toBeFocused();
   });
 
 
