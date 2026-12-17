@@ -100,7 +100,15 @@ export default function Inventario() {
     );
   }, [showToast]);
 
-  const handleViewModeChange = useCallback((mode: ViewMode) => setViewMode(mode), []);
+  const handleViewModeChange = useCallback((mode: ViewMode) => {
+    setViewMode(mode);
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current);
+      if (mode === 'mapa') params.delete('vista');
+      else params.set('vista', mode);
+      return params;
+    }, { replace: true });
+  }, [setSearchParams]);
 
   useEffect(() => {
     const params = new URLSearchParams();
