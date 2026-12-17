@@ -3,10 +3,7 @@ import assert from 'node:assert/strict';
 import type { Request, Response } from 'express';
 import { handleContactSubmission } from '../../src/server/contact.ts';
 
-let requestSequence = 0;
-
 function createRequest(body: Record<string, unknown>): Request {
-  requestSequence += 1;
   return {
     method: 'POST',
     body,
