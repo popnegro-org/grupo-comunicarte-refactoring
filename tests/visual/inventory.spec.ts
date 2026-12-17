@@ -72,7 +72,7 @@ test.describe('Inventario · regresión visual', () => {
       await page.reload();
       await expect(page.getByRole('article')).toHaveCount(3);
     }
-    await expect(page.getByRole('button', { name: 'Añadir al Media Kit' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Seleccionar' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Consultar disponibilidad' })).toBeVisible();
     if (testInfo.project.name === 'chromium-mobile') {
       await expect.poll(() => page.getByTestId('support-card-grid').evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingLeft))).toBe(16);
@@ -249,7 +249,7 @@ test.describe('Inventario · regresión visual', () => {
 
   test('la barra de selección acompaña al catálogo y abre el Media Kit', async ({ page }, testInfo) => {
     await expect(page.getByText('soportes seleccionados', { exact: false })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Añadir al Media Kit' }).first().click();
+    await page.getByRole('button', { name: 'Seleccionar' }).first().click();
     const selectionBar = page.locator('div.fixed.inset-x-0.bottom-0').filter({ has: page.getByRole('link', { name: 'Ver Media Kit →' }) });
     await expect(selectionBar).toBeVisible();
     await expect(selectionBar).toContainText('1 soporte en tu Media Kit');
@@ -268,7 +268,7 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('la barra de selección permanece disponible al alternar entre catálogo y mapa', async ({ page }) => {
-    await page.getByRole('button', { name: 'Añadir al Media Kit' }).first().click();
+    await page.getByRole('button', { name: 'Seleccionar' }).first().click();
     const mediaKitLink = page.getByRole('link', { name: 'Ver Media Kit →' });
     await expect(mediaKitLink).toBeVisible();
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
