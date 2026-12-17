@@ -62,7 +62,7 @@ export default function DashboardMediaKitBuilder() {
     (async () => {
       try {
         const [supportsResponse, pricingResponse] = await Promise.all([
-          apiFetch('/api/supports'),
+          apiFetch('/api/admin/supports'),
           apiFetch('/api/admin/support-pricing'),
         ]);
         const [supportsJson, pricingJson] = await Promise.all([supportsResponse.json(), pricingResponse.json()]);

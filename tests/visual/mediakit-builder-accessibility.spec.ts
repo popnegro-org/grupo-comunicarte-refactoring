@@ -19,7 +19,7 @@ test('Media Kit builder: accessible controls, keyboard flow and mobile touch tar
   await page.route('**/api/admin/requests', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: [] }) });
   });
-  await page.route('**/api/supports', async (route) => {
+  await page.route('**/api/admin/supports', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',

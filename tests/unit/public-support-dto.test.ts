@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizePublicSupport } from '../../src/server/publicSupportDto.ts';
+import { sanitizeAdminSupport, sanitizePublicSupport } from '../../src/server/publicSupportDto.ts';
 
 test('public support DTO removes private storage, ownership and pricing metadata recursively', () => {
   const source = {
@@ -61,4 +61,25 @@ test('admin inventory can retain ownership while private pricing and storage rem
   assert.deepEqual(adminSupport.tenant_ownership_evidence, { source: 'source-pdf' });
   assert.equal(adminSupport.pricing, undefined);
   assert.deepEqual(adminSupport.media[0].metadata, { role: 'cover' });
+});
+
+
+test('admin support DTO preserves top-level pricing and ownership while removing private storage metadata', () => {
+  const source = {
+    canonical_id: 'mza-trad-01',
+    tenant_id: 'tenant-default',
+    tenant_ownership_evidence: { source: 'inventario.pdf', page: 2 },
+    pricing: { exhibition_price: '125000', installation_price: '25000', currency: 'ARS' },
+    media: [{
+      url: '/api/media/1',
+      metadata: { storage_key: 'private-key', bucket: 'private-bucket', role: 'cover' },
+    }],
+  } as any;
+
+  const adminSupport = sanitizeAdminSupport(source) as any;
+  assert.equal(adminSupport.tenant_id, 'tenant-default');
+  assert.deepEqual(adminSupport.tenant_ownership_evidence, { source: 'inventario.pdf', page: 2 });
+  assert.deepEqual(adminSupport.pricing, source.pricing);
+  assert.deepEqual(adminSupport.media[0].metadata, { role: 'cover' });
+  assert.equal(JSON.stringify(adminSupport).includes('private-key'), false);
 });

@@ -92,8 +92,8 @@ export function FactStrip({ item }: { item: InventoryItem }) {
     ? { ...fact, value: splitMeasureAndMaterial(fact.value).measure }
     : fact);
   if (!facts.length) return null;
-  return <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-3 border-y border-slate-100 py-3">
-    {facts.map((fact) => <div key={fact.label} className="min-w-0">
+  return <div className="grid min-w-0 grid-cols-3 divide-x divide-slate-100 border-y border-slate-100 py-3">
+    {facts.map((fact, index) => <div key={fact.label} className={`min-w-0 px-3 ${index === 0 ? 'pl-0' : ''} ${index === facts.length - 1 ? 'pr-0' : ''}`}>
       <div className="break-words text-sm font-bold leading-tight text-slate-900">{fact.value}</div>
       <div className="mt-0.5 break-words text-xs font-medium leading-tight text-slate-600">{fact.label}</div>
     </div>)}

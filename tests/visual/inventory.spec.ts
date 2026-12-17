@@ -50,16 +50,17 @@ test.describe('Inventario · regresión visual', () => {
       await expect(page.getByRole('article').nth(1).getByText('Pantallas LED')).toBeVisible();
     }
     if (testInfo.project.name === 'chromium-desktop') {
-      await expect.poll(() => page.getByTestId('support-card-grid').evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingLeft))).toBe(16);
+      await expect.poll(() => page.getByTestId('support-card-grid').evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingLeft))).toBe(32);
       const cardContent = page.locator('article').first().locator(':scope > div').nth(1);
       await expect.poll(() => cardContent.evaluate((element) => ({
         left: Number.parseFloat(getComputedStyle(element).paddingLeft),
         right: Number.parseFloat(getComputedStyle(element).paddingRight),
-      }))).toEqual({ left: 16, right: 16 });
-      const factGrid = page.locator('article').first().locator('[class*="grid-cols-2"]').first();
+      }))).toEqual({ left: 20, right: 20 });
+      const factGrid = page.locator('article').first().locator('[class*="grid-cols-3"]').first();
       await expect.poll(() => factGrid.evaluate((element) =>
         getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length,
-      )).toBe(2);
+      )).toBe(3);
+      await expect(factGrid).toHaveClass(/divide-x/);
       await expect(page.getByTestId('page-transition')).toHaveCSS('opacity', '1');
       await page.screenshot({ path: testInfo.outputPath('candidate-inventory-catalog-desktop.png') });
       await expect(page).toHaveScreenshot('inventory-catalog-desktop.png', { stylePath: 'tests/visual/screenshot.css' });
@@ -264,7 +265,7 @@ test.describe('Inventario · regresión visual', () => {
     } else {
       await expect(page.locator('header').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
     }
-    await expect(page.locator('article').first()).toHaveClass(/border-slate-200/);
+    await expect(page.locator('article').first()).toHaveClass(/border-emerald-300/);
   });
 
   test('la barra de selección permanece disponible al alternar entre catálogo y mapa', async ({ page }) => {
@@ -313,7 +314,7 @@ test.describe('Inventario · regresión visual', () => {
       await page.getByRole('button', { name: 'Abrir menú' }).click();
       const menuCta = page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Solicitar propuesta' });
       await expect(menuCta).toBeVisible();
-      await expect(menuCta).toHaveClass(/border-zinc-300/);
+      await expect(menuCta).toHaveClass(/bg-\[#007D54\]/);
     }
   });
 

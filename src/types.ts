@@ -106,6 +106,7 @@ export interface MobileRoute {
   duration: string;
   waypoints: { name: string; lat: number | null; lng: number | null }[];
   routePath: [number, number][];
+  route?: SupportRouteData;
   imageUrls?: string[];
   disponibilidad?: Disponibilidad;
   availableFrom?: string;

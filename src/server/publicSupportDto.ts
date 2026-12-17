@@ -58,3 +58,20 @@ export function sanitizePublicSupport(item: InventoryItem, includeOwnership = fa
       }
     : sanitizedItem) as InventoryItem;
 }
+
+/** Protected admin DTO: retain top-level pricing and ownership, but never expose storage keys. */
+export function sanitizeAdminSupport(item: InventoryItem): InventoryItem {
+  const source = item as InventoryItem & {
+    pricing?: unknown;
+    tenant_id?: unknown;
+    tenant_ownership_evidence?: unknown;
+  };
+  const { pricing, tenant_id, tenant_ownership_evidence, ...safeItem } = source;
+  const sanitizedItem = sanitizeMetadata(safeItem) as InventoryItem;
+  return {
+    ...sanitizedItem,
+    pricing: pricing as InventoryItem['pricing'],
+    tenant_id: (tenant_id ?? null) as InventoryItem['tenant_id'],
+    tenant_ownership_evidence: tenant_ownership_evidence ?? null,
+  } as InventoryItem;
+}

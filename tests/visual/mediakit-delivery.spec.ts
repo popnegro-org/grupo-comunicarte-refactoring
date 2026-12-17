@@ -79,7 +79,7 @@ test('Media Kit: cotizar, preparar archivos y confirmar entrega en dos pasos', a
     await route.continue();
   });
 
-  await page.route('**/api/supports', async (route) => {
+  await page.route('**/api/admin/supports', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -251,7 +251,7 @@ test('Media Kit constructor: el PDF no expone tarifas base si el monto global no
   await page.route('**/api/admin/requests', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: [] }) });
   });
-  await page.route('**/api/supports', async (route) => {
+  await page.route('**/api/admin/supports', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -401,7 +401,7 @@ test('Media Kit asociado distingue el estado Enviado de Cotizado', async ({ page
   await page.route('**/api/admin/mediakits/KIT-REQ-SENT-STATUS', async (route) => {
     await route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'Media Kit no encontrado.' }) });
   });
-  await page.route('**/api/supports', async (route) => {
+  await page.route('**/api/admin/supports', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: [{ canonical_id: 'SUP-SENT', name: 'Soporte QA', ciudad: 'mendoza', tipo_soporte: 'tradicional', address: 'Mendoza', description: 'Soporte de prueba', characteristics: [] }] }) });
   });
   await page.route('**/api/admin/support-pricing', async (route) => {
@@ -441,7 +441,7 @@ test('Media Kit constructor mobile no genera overflow horizontal', async ({ page
   await page.route('**/api/admin/requests', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: [] }) });
   });
-  await page.route('**/api/supports', async (route) => {
+  await page.route('**/api/admin/supports', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: [] }) });
   });
   await page.route('**/api/admin/support-pricing', async (route) => {
@@ -512,7 +512,7 @@ test('Media Kit: recuperación de PDF/PPTX accesible en móvil', async ({ page }
       } }),
     });
   });
-  await page.route('**/api/supports', async (route) => {
+  await page.route('**/api/admin/supports', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: [] }) });
   });
   await page.route('**/api/admin/support-pricing', async (route) => {

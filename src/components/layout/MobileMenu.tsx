@@ -39,7 +39,7 @@ export function MobileMenu({ open, onClose, onSearch }: MobileMenuProps) {
         return;
       }
       if (event.key !== 'Tab') return;
-      const elements = Array.from(focusable()).filter(element => element.offsetParent !== null);
+      const elements = Array.from(focusable()).filter(element => element.getClientRects().length > 0 && window.getComputedStyle(element).visibility !== 'hidden');
       if (elements.length === 0) {
         event.preventDefault();
         dialogRef.current?.focus();
@@ -56,10 +56,10 @@ export function MobileMenu({ open, onClose, onSearch }: MobileMenuProps) {
       }
     };
 
-    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keydown', onKeyDown, true);
     return () => {
       document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('keydown', onKeyDown, true);
       previousFocusRef.current?.focus();
     };
   }, [open]);

@@ -23,7 +23,7 @@ import {
   validateFamily,
   validateAvailability,
 } from './supportModel.ts';
-import { getAllSupportsFromDB, getSupportByIdFromDB } from './supportsService.ts';
+import { getAdminSupportByIdFromDB, getAllAdminSupportsFromDB, getAllSupportsFromDB, getSupportByIdFromDB } from './supportsService.ts';
 import { isSafeSupportMediaKey } from './r2StorageAdapter.ts';
 import { areRequestItemOwnershipsConsistent, isSupportEligibleForPublicCatalog } from './tenantAccess.ts';
 import { db, pool, isDatabaseConfigured } from '../db/index.ts';
@@ -146,11 +146,11 @@ export async function getAdminStats() {
 }
 
 export async function listAdminSupports() {
-  return getAllSupportsFromDB({ includeInactive: true, includeUnassigned: true });
+  return getAllAdminSupportsFromDB({ includeInactive: true, includeUnassigned: true });
 }
 
 export async function getAdminSupportById(canonicalId: string) {
-  const support = await getSupportByIdFromDB(canonicalId, { includeInactive: true, includeUnassigned: true });
+  const support = await getAdminSupportByIdFromDB(canonicalId, { includeInactive: true, includeUnassigned: true });
   if (!support) {
     throw new Error(`Soporte con ID '${canonicalId}' no encontrado.`);
   }

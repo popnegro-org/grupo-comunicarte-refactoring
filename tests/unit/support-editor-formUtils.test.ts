@@ -27,6 +27,26 @@ test('normalize preserves editorial monthly impacts', () => {
   assert.equal(normalized.traditional.monthly_impacts, 123);
 });
 
+test('normalize hydrates mobile route details from the persisted route DTO', () => {
+  const normalized = normalize({
+    name: 'LED móvil',
+    tipo_soporte: 'led_movil',
+    route: {
+      route_name: 'Circuito Centro',
+      schedule: 'Turno tarde',
+      duration: '6',
+      weekdays: 'Lunes a viernes',
+      routePath: [[-32.89, -68.84]],
+      waypoints: [{ name: 'Plaza Independencia', lat: -32.89, lng: -68.84 }],
+    },
+    technical: { metadata: {} },
+  });
+
+  assert.equal(normalized.mobile.recorrido, 'Circuito Centro');
+  assert.equal(normalized.mobile.operation_days, 'Lunes a viernes');
+  assert.equal(normalized.mobile.duration, 6);
+});
+
 test('normalize hydrates video cover and gallery from persisted media records', () => {
   const normalized = normalize({
     name: 'Soporte con video',

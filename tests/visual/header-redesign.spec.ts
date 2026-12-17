@@ -65,7 +65,7 @@ test.describe('public header redesign', () => {
     expect(accessibility.violations).toEqual([]);
     await expect(dialog.getByRole('button', { name: 'Buscar soportes' })).toBeFocused();
     await page.keyboard.press('Shift+Tab');
-    await expect(dialog.getByRole('link', { name: 'Solicitar propuesta' })).toBeFocused();
+    await expect(dialog.getByRole('link', { name: 'Llamar al 0261 750-0100' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(dialog.getByRole('button', { name: 'Buscar soportes' })).toBeFocused();
     await page.keyboard.press('Escape');

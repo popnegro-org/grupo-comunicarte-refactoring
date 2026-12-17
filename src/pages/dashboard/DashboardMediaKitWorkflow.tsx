@@ -359,7 +359,7 @@ export default function DashboardMediaKitWorkflow() {
     try {
       if (lead.pendingOwnershipCount) return;
       const [inventoryResponse, pricingResponse] = await Promise.all([
-        apiFetch('/api/supports'),
+        apiFetch('/api/admin/supports'),
         apiFetch('/api/admin/support-pricing'),
       ]);
       const [inventoryJson, pricingJson] = await Promise.all([inventoryResponse.json(), pricingResponse.json()]);

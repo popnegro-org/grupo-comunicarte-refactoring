@@ -3,7 +3,7 @@ import { db } from '../db/index.ts';
 import { supportTechnical } from '../db/schema.ts';
 import { inArray } from 'drizzle-orm';
 import { InventoryItem } from '../types.ts';
-import { sanitizePublicSupport } from './publicSupportDto.ts';
+import { sanitizeAdminSupport, sanitizePublicSupport } from './publicSupportDto.ts';
 import { getStorageAdapter, isSafeSupportMediaKey } from './r2StorageAdapter.ts';
 import { isSafePublicImagePath } from './publicMediaPath.ts';
 
@@ -97,6 +97,20 @@ export async function getSupportByIdFromDB(canonicalId: string, options?: { incl
   if (!support) return null;
   const [enriched] = await enrichTechnicalMetadata([support]);
   return withPublicMediaUrls(sanitizePublicSupport(enriched, options?.includeUnassigned === true));
+}
+
+/** Protected admin inventory keeps internal pricing/ownership but strips private R2 metadata. */
+export async function getAllAdminSupportsFromDB(options?: { includeInactive?: boolean; includeUnassigned?: boolean }): Promise<InventoryItem[]> {
+  const supports = await getSupportCatalog(options);
+  const enriched = await enrichTechnicalMetadata(supports);
+  return enriched.map((item) => sanitizeAdminSupport(withPublicMediaUrls(item)));
+}
+
+export async function getAdminSupportByIdFromDB(canonicalId: string, options?: { includeInactive?: boolean; includeUnassigned?: boolean }): Promise<InventoryItem | null> {
+  const support = await getSupportDetail(canonicalId, options);
+  if (!support) return null;
+  const [enriched] = await enrichTechnicalMetadata([support]);
+  return sanitizeAdminSupport(withPublicMediaUrls(enriched));
 }
 
 export async function validateSupportsForRequest(selectedIds: string[]): Promise<{
