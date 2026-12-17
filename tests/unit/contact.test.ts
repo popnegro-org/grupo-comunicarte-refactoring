@@ -92,6 +92,7 @@ test('contact sends escaped content to the configured commercial recipient', asy
       message: 'Quiero una campaña de publicidad exterior.',
     }), response, {
       saveLead: async (lead) => { persistedLead = lead; return 'CONTACT-test-001'; },
+      allowRateLimit: async () => true,
     });
 
     assert.equal(result.statusCode, 200);
@@ -133,7 +134,7 @@ test('contact remains accepted when Resend is unavailable because the lead is pe
     const { response, result } = createResponse();
     await handleContactSubmission(createRequest({
       name: 'María Pérez', email: 'maria@example.com', message: 'Necesito una propuesta comercial.',
-    }), response, { saveLead: async () => { persisted = true; return 'CONTACT-persisted-001'; } });
+    }), response, { saveLead: async () => { persisted = true; return 'CONTACT-persisted-001'; }, allowRateLimit: async () => true });
     assert.equal(persisted, true);
     assert.equal(emailCalled, false);
     assert.equal(result.statusCode, 202);
@@ -163,7 +164,7 @@ test('contact fails closed when the lead cannot be persisted', async () => {
     const { response, result } = createResponse();
     await handleContactSubmission(createRequest({
       name: 'María Pérez', email: 'maria@example.com', message: 'Necesito una propuesta comercial.',
-    }), response, { saveLead: async () => { throw new Error('database unavailable'); } });
+    }), response, { saveLead: async () => { throw new Error('database unavailable'); }, allowRateLimit: async () => true });
     assert.equal(result.statusCode, 503);
     assert.equal(emailCalled, false);
   } finally {
@@ -173,4 +174,31 @@ test('contact fails closed when the lead cannot be persisted', async () => {
     if (previousFrom === undefined) delete process.env.CONTACT_FROM;
     else process.env.CONTACT_FROM = previousFrom;
   }
+});
+
+
+test('contact enforces the distributed submission limit before persisting the lead', async () => {
+  let saveCalled = false;
+  const { response, result } = createResponse();
+  await handleContactSubmission(createRequest({
+    name: 'María Pérez', email: 'maria@example.com', message: 'Necesito una propuesta comercial.',
+  }), response, {
+    allowRateLimit: async () => false,
+    saveLead: async () => { saveCalled = true; return 'CONTACT-not-used'; },
+  });
+  assert.equal(result.statusCode, 429);
+  assert.equal(saveCalled, false);
+});
+
+test('contact fails closed when the distributed rate-limit store is unavailable', async () => {
+  let saveCalled = false;
+  const { response, result } = createResponse();
+  await handleContactSubmission(createRequest({
+    name: 'María Pérez', email: 'maria@example.com', message: 'Necesito una propuesta comercial.',
+  }), response, {
+    allowRateLimit: async () => { throw new Error('database unavailable'); },
+    saveLead: async () => { saveCalled = true; return 'CONTACT-not-used'; },
+  });
+  assert.equal(result.statusCode, 503);
+  assert.equal(saveCalled, false);
 });
