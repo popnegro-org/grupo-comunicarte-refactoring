@@ -89,7 +89,7 @@ test.describe('Coming Soon · contacto comercial', () => {
           '@type': 'Organization',
           name: 'Grupo Comunicarte',
           email: 'comercial@grupocomunicarte.com.ar',
-          telephone: '+5492617500100',
+          telephone: '+542617500100',
           address: expect.objectContaining({
             streetAddress: '9 de Julio 891',
             addressLocality: 'Godoy Cruz',
@@ -142,7 +142,7 @@ test.describe('Coming Soon · contacto comercial', () => {
     await expect(floatingWhatsApp).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, window.innerHeight));
     await expect(floatingWhatsApp).toBeVisible();
-    await expect(floatingWhatsApp).toHaveAttribute('href', 'https://wa.me/5492617500100');
+    await expect(floatingWhatsApp).toHaveAttribute('href', 'https://wa.me/542617500100');
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(floatingWhatsApp).toHaveCount(0);
   });
