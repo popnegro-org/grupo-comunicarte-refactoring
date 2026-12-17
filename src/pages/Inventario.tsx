@@ -119,7 +119,9 @@ export default function Inventario() {
     if (dispParam && dispParam !== selectedDisponibilidad) setSelectedDisponibilidad(dispParam);
     if (vistaParam && (vistaParam === 'mapa' || vistaParam === 'catalogo') && vistaParam !== viewMode) setViewMode(vistaParam);
     if (queryParam !== searchText) setSearchText(queryParam);
-  }, [plazaParam, tipoParam, dispParam, vistaParam, queryParam, selectedPlaza, selectedTipo, selectedDisponibilidad, viewMode, searchText]);
+  // URL hydration runs only when navigation params change; including local state here can reapply stale params over a user's filter or view selection.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plazaParam, tipoParam, dispParam, vistaParam, queryParam]);
 
   const query = searchText.trim().toLowerCase();
   const matchesSearch = useCallback((item: InventoryItem) => {
