@@ -28,7 +28,7 @@ test.describe('Inventario público · selección persistente', () => {
   });
 
   test('muestra la barra contextual y permite revisar la selección', async ({ page }) => {
-    await page.getByRole('button', { name: 'Añadir al Media Kit' }).click();
+    await page.getByRole('button', { name: 'Seleccionar' }).click();
     const review = page.getByRole('link', { name: 'Ver Media Kit →' });
     await expect(review).toBeVisible();
     await expect(page.getByText('1 soporte en tu Media Kit', { exact: true })).toBeVisible();
@@ -38,7 +38,7 @@ test.describe('Inventario público · selección persistente', () => {
   });
 
   test('mantiene la barra contextual al volver al mapa', async ({ page }) => {
-    await page.getByRole('button', { name: 'Añadir al Media Kit' }).click();
+    await page.getByRole('button', { name: 'Seleccionar' }).click();
     await expect(page.getByRole('link', { name: 'Ver Media Kit →' })).toBeVisible();
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
     await expect(page.getByRole('link', { name: 'Ver Media Kit →' })).toBeVisible();
