@@ -2,10 +2,11 @@ name: Visual QA
 
 on:
   pull_request:
-    branches: [main, pmv-production-refinement, 'feat/**']
+    branches: [main, pmv-validation-candidate, pmv-production-refinement, 'feat/**']
   push:
-    branches: [main, pmv-production-refinement]
+    branches: [main, pmv-validation-candidate, pmv-production-refinement]
 
+# PR code is executed by Playwright; never expose a write-capable token to it.
 permissions:
   contents: read
 
@@ -24,6 +25,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v6
@@ -32,7 +35,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Build
         run: npm run build
@@ -46,34 +49,59 @@ jobs:
           done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
 
-      - name: Restore visual baseline
+      - name: Restore trusted visual baseline
+        if: github.event_name == 'push' && github.ref_name != 'pmv-validation-candidate'
         id: baseline
         uses: actions/cache/restore@v4
         with:
           path: tests/visual/__snapshots__
-          key: visual-baseline-${{ github.base_ref || github.ref_name }}-${{ github.sha }}
+          key: visual-baseline-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ github.sha }}
           restore-keys: |
-            visual-baseline-${{ github.base_ref || github.ref_name }}-
+            visual-baseline-${{ github.event.pull_request.head.ref || github.ref_name }}-
 
-      - name: Bootstrap missing baseline
-        if: github.event_name == 'pull_request' && steps.baseline.outputs.cache-hit != 'true'
-        continue-on-error: true
-        run: npx playwright test --update-snapshots
+      - name: Compare candidate against its committed visual snapshots
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'pmv-validation-candidate' && !startsWith(github.event.head_commit.message, 'visual-baseline:'))
+        run: |
+          test -d tests/visual/__snapshots__
+          npx playwright test
+          git diff --exit-code -- tests/visual/__snapshots__
+          {
+            echo "## Visual QA: candidate snapshot comparison"
+            echo "Playwright compared the candidate against snapshots committed in this branch. No snapshot was generated or overwritten. This is a candidate-branch regression check, not approval of a trusted visual baseline; manual baseline review remains a release criterion."
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Validate bootstrapped baseline
-        if: github.event_name == 'pull_request' && steps.baseline.outputs.cache-hit != 'true'
-        run: npx playwright test
+      - name: Validate committed snapshots and establish trusted cache
+        if: github.event_name == 'push' && github.ref_name != 'pmv-validation-candidate' && steps.baseline.outputs.cache-matched-key == '' && !startsWith(github.event.head_commit.message, 'visual-baseline:')
+        run: |
+          test -d tests/visual/__snapshots__
+          npx playwright test
+          git diff --exit-code -- tests/visual/__snapshots__
+          {
+            echo "## Visual QA: trusted baseline cache established"
+            echo "No previous trusted-branch cache was available. Existing committed snapshots passed Playwright and were cached without generating or overwriting files. Missing snapshots require an explicitly reviewed visual-baseline commit."
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Run visual regression
-        if: github.event_name == 'pull_request' && steps.baseline.outputs.cache-hit == 'true'
-        run: npx playwright test
+      - name: Refresh manually reviewed visual snapshots
+        if: github.event_name == 'push' && github.ref_name == 'pmv-validation-candidate' && startsWith(github.event.head_commit.message, 'visual-baseline:')
+        run: |
+          npx playwright test --update-snapshots=changed
+          npx playwright test
+          {
+            echo "## Visual QA: reviewed baseline refresh"
+            echo "Snapshots were refreshed only by an explicitly named baseline commit. Review the uploaded artifact and commit the accepted PNG changes manually; this workflow has no write token and never pushes code."
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Refresh baseline on trusted branch
-        if: github.event_name == 'push'
-        run: npx playwright test --update-snapshots=all
+      - name: Compare against previous trusted baseline
+        if: github.event_name == 'push' && github.ref_name != 'pmv-validation-candidate' && steps.baseline.outputs.cache-matched-key != '' && !startsWith(github.event.head_commit.message, 'visual-baseline:')
+        run: |
+          npx playwright test
+          {
+            echo "## Visual QA: trusted baseline regression"
+            echo "Playwright passed against the previously cached trusted-branch baseline: ${{ steps.baseline.outputs.cache-matched-key }}."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save trusted baseline
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref_name != 'pmv-validation-candidate'
         uses: actions/cache/save@v4
         with:
           path: tests/visual/__snapshots__
@@ -87,5 +115,6 @@ jobs:
           path: |
             playwright-report/
             test-results/visual/
+            tests/visual/__snapshots__/
             /tmp/gc-preview.log
           retention-days: 14

@@ -76,14 +76,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
     const loadFresh = async () => {
       setLoadingDetail(true);
       try {
-        const token = localStorage.getItem('admin_token');
-        if (!token) {
-          navigate('/login');
-          return;
-        }
-        const res = await apiFetch(`/api/admin/supports/${encodeURIComponent(support.canonical_id)}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await apiFetch(`/api/admin/supports/${encodeURIComponent(support.canonical_id)}`);
         if (res.status === 401) {
           navigate('/login');
           return;
@@ -149,12 +142,6 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
 
     setSaving(true);
     try {
-      const token = localStorage.getItem('admin_token');
-      if (!token) {
-        navigate('/login');
-        return;
-      }
-
       const availableFrom =
         form.disponibilidad === 'reservado' ? `${form.from}|${form.until}` : null;
 
@@ -162,7 +149,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
         `/api/admin/supports/${encodeURIComponent(support.canonical_id)}`,
         {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ disponibilidad: form.disponibilidad, availableFrom }),
         }
       );
