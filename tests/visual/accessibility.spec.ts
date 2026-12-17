@@ -73,11 +73,11 @@ test.describe('Accesibilidad · navegación y formularios', () => {
   });
 
   test('anuncia y enfoca la confirmación de envío del formulario', async ({ page }) => {
-    await page.route('**/api/mediakit/request', async route => {
+    await page.route('**/api/contact', async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ status: 'success', requestId: 'REQ-TEST-001' }),
+        body: JSON.stringify({ status: 'success', requestId: 'REQ-TEST-001', message: 'Tu consulta quedó registrada.' }),
       });
     });
 
@@ -90,12 +90,13 @@ test.describe('Accesibilidad · navegación y formularios', () => {
 
     await page.getByLabel('Nombre completo *').fill('Equipo de prueba');
     await page.getByLabel('Email *').fill('qa@example.com');
+    await page.getByLabel('Mensaje *').fill('Consulta de prueba para accesibilidad.');
     await page.getByRole('button', { name: 'Enviar consulta' }).click();
 
-    const confirmation = page.getByRole('heading', { name: 'Solicitud enviada' });
+    const confirmation = page.getByRole('heading', { name: 'Consulta registrada' });
     await expect(confirmation).toBeVisible();
     await expect(confirmation).toBeFocused();
-    await expect(page.getByRole('status').filter({ has: confirmation })).toBeVisible();
+    await expect(page.getByRole('status').filter({ has: confirmation })).toContainText('Tu consulta quedó registrada.');
   });
 
   test('mantiene conformidad automatizada WCAG 2.2 AA en páginas públicas principales', async ({ page }) => {
