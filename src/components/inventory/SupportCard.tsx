@@ -33,7 +33,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   const [slide, setSlide] = useState(0);
   const index = slides.length ? Math.min(slide, slides.length - 1) : 0;
   const period = reservationPeriod(item);
-  const locationUrl = `/inventario?plaza=${item.ciudad}&tipo=${item.tipo_soporte}&soporte=${encodeURIComponent(item.canonical_id)}`;
+  const locationUrl = `/inventario?plaza=${item.ciudad}&tipo=${item.tipo_soporte}&vista=mapa&soporte=${encodeURIComponent(item.canonical_id)}`;
   const detailUrl = locationUrl;
   const contactUrl = `/contacto?soporte=${encodeURIComponent(item.canonical_id)}`;
   const alt = `Soporte publicitario ${item.name}`;
