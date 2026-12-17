@@ -4,6 +4,9 @@ import { ContactForm } from '../components/contact/ContactForm';
 import { InteriorHero } from '../components/layout/InteriorHero';
 import { buttonStyles } from '../components/ui/Button';
 
+const CONTACT_PHONE = '0261 750-0100';
+const CONTACT_PHONE_HREF = 'tel:+542617500100';
+
 export default function Contacto() {
   const [searchParams] = useSearchParams();
   const isMediaKit = searchParams.get('origen') === 'mediakit';
@@ -38,10 +41,10 @@ export default function Contacto() {
               <h2 className="text-card-title mt-3 text-base">Oficina Comercial</h2>
               <p className="mt-1 text-sm leading-6 text-gray-500">9 de Julio 891, M5501 Godoy Cruz, Mendoza</p>
             </a>
-            <a href="https://wa.me/542615830208" className="surface-card block p-5 transition-colors hover:border-gray-300">
+            <a href={CONTACT_PHONE_HREF} className="surface-card block p-5 transition-colors hover:border-gray-300">
               <PhoneCallIcon className="h-5 w-5 text-gray-700" aria-hidden="true" />
-              <h2 className="text-card-title mt-3 text-base">WhatsApp</h2>
-              <p className="mt-1 text-sm leading-6 text-gray-500">+54 261 583 0208</p>
+              <h2 className="text-card-title mt-3 text-base">Teléfono comercial</h2>
+              <p className="mt-1 text-sm leading-6 text-gray-500">{CONTACT_PHONE}</p>
             </a>
           </aside>
         </div>
