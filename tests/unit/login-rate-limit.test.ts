@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allowLoginAttempt, loginRateLimitPolicy } from '../../src/server/loginRateLimit.ts';
+import { allowLoginAttempt, allowRateLimitAttempt, loginRateLimitPolicy } from '../../src/server/loginRateLimit.ts';
 
 function fakeDatabase() {
   const attempts = new Map<string, { count: number; startedAt: number }>();
@@ -46,4 +46,17 @@ test('does not persist the raw client IP and refuses a missing HMAC secret', asy
 test('fails closed when the persistent store is unavailable', async () => {
   const database = { async query() { throw new Error('database unavailable'); } };
   await assert.rejects(() => allowLoginAttempt(database, '203.0.113.13', 'test-secret'), /database unavailable/);
+});
+
+
+test('scoped contact rate limits do not consume administrator login attempts', async () => {
+  const database = fakeDatabase();
+  const policy = { scope: 'public-contact', windowMs: 15 * 60 * 1000, maxAttempts: 5 };
+  const results = [];
+  for (let i = 0; i < 7; i += 1) {
+    results.push(await allowRateLimitAttempt(database, '203.0.113.20', 'test-secret', policy, 1000));
+  }
+  assert.deepEqual(results, [true, true, true, true, true, false, false]);
+  assert.equal(await allowLoginAttempt(database, '203.0.113.20', 'test-secret', 1000), true);
+  assert.equal(database.attempts.size, 2);
 });
