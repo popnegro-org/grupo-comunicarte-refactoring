@@ -536,7 +536,8 @@ test('Media Kit: recuperación de PDF/PPTX accesible en móvil', async ({ page }
   expect(dimensions.document).toBe(dimensions.viewport);
 });
 
-test('consulta general del formulario se conserva en la bandeja y permite cerrar seguimiento sin cotización', async ({ page }) => {
+test('consulta general del formulario se conserva en la bandeja y permite cerrar seguimiento sin cotización', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium-mobile', 'La vista en tarjetas solo está disponible en mobile.');
   let requestStatus = 'pending';
   const patchStatuses: string[] = [];
 
