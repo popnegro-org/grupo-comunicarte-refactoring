@@ -4,7 +4,6 @@ import { randomUUID } from 'node:crypto';
 const CONTACT_TO = 'comercial@grupocomunicarte.com.ar';
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;
-const requestsByIp = new Map<string, { count: number; resetAt: number }>();
 
 type ContactLeadInput = {
   name: string;
@@ -17,6 +16,7 @@ type ContactLeadInput = {
 type ContactDependencies = {
   saveLead?: (lead: ContactLeadInput) => Promise<string>;
   fetch?: typeof fetch;
+  allowRateLimit?: (ip: string) => Promise<boolean>;
 };
 
 async function persistContactLead(lead: ContactLeadInput): Promise<string> {
@@ -48,22 +48,20 @@ function clientIp(req: Request): string {
   return req.socket.remoteAddress || 'unknown';
 }
 
-function allowRequest(ip: string): boolean {
-  const now = Date.now();
-
-  for (const [key, entry] of requestsByIp) {
-    if (now > entry.resetAt) requestsByIp.delete(key);
+async function allowContactRequest(ip: string): Promise<boolean> {
+  const [{ pool, isDatabaseConfigured }, { allowRateLimitAttempt }] = await Promise.all([
+    import('../db/index.ts'),
+    import('./loginRateLimit.ts'),
+  ]);
+  const secret = process.env.ADMIN_SECRET;
+  if (!isDatabaseConfigured || !secret) {
+    throw new Error('Persistent contact rate limiting is not configured.');
   }
-
-  const current = requestsByIp.get(ip);
-  if (!current || now > current.resetAt) {
-    requestsByIp.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return true;
-  }
-
-  if (current.count >= RATE_LIMIT_MAX) return false;
-  current.count += 1;
-  return true;
+  return allowRateLimitAttempt(pool, ip, secret, {
+    scope: 'public-contact',
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    maxAttempts: RATE_LIMIT_MAX,
+  });
 }
 
 function text(value: unknown, maxLength: number): string {
@@ -84,14 +82,6 @@ function escapeHtml(value: string): string {
 export async function handleContactSubmission(req: Request, res: ExpressResponse, dependencies: ContactDependencies = {}) {
   if (req.method !== 'POST') {
     return res.status(405).json({ status: 'error', message: 'Método no permitido.' });
-  }
-
-  const ip = clientIp(req);
-  if (!allowRequest(ip)) {
-    return res.status(429).json({
-      status: 'error',
-      message: 'Recibimos demasiadas consultas desde esta conexión. Probá nuevamente más tarde.',
-    });
   }
 
   const body = req.body && typeof req.body === 'object' ? req.body : {};
@@ -116,6 +106,19 @@ export async function handleContactSubmission(req: Request, res: ExpressResponse
 
   if (name.length < 2 || message.length < 10) {
     return res.status(400).json({ status: 'error', message: 'Revisá el nombre y escribí un mensaje de al menos 10 caracteres.' });
+  }
+
+  try {
+    const allowed = await (dependencies.allowRateLimit ?? allowContactRequest)(clientIp(req));
+    if (!allowed) {
+      return res.status(429).json({
+        status: 'error',
+        message: 'Recibimos demasiadas consultas desde esta conexión. Probá nuevamente más tarde.',
+      });
+    }
+  } catch (error) {
+    console.error('Contact rate limit check failed:', error instanceof Error ? error.message : 'Unknown rate limit error');
+    return res.status(503).json({ status: 'error', message: 'No pudimos verificar el envío. Probá nuevamente en unos minutos.' });
   }
 
   let requestId: string;
