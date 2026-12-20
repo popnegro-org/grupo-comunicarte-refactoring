@@ -49,5 +49,8 @@ test('Inventario adapta la vista inicial y carga Leaflet solo cuando se solicita
 
   await expect(page.locator('.leaflet-container')).toBeVisible();
   await expect(page.locator('.leaflet-marker-icon')).toHaveCount(1);
+  await expect(page.getByRole('complementary', { name: 'Referencias del mapa' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Acercar mapa' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Alejar mapa' })).toBeVisible();
   await expect.poll(() => mapAssets.length).toBeGreaterThan(0);
 });
