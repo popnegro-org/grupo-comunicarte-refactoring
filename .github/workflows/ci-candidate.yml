@@ -632,7 +632,7 @@ jobs:
         env:
           E2E_ADMIN_USER: ${{ secrets.E2E_ADMIN_USER }}
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
-          # R2 export E2E remains skipped until Render QA bucket isolation is verified.
+          R2_EXPORT_E2E_ENABLED: 'true'
         run: npx playwright test --config=playwright.deployment.config.ts
 
       - name: Upload Render QA E2E evidence
