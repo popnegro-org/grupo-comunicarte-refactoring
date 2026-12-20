@@ -21,3 +21,10 @@ export function isSafePublicImagePath(value: string): boolean {
 export function isSupportMediaRouteForId(value: string, mediaId: number | undefined): boolean {
   return Number.isSafeInteger(mediaId) && Number(mediaId) > 0 && value === `/api/media/${mediaId}`;
 }
+
+/** Normalize support media URLs so private routes are emitted only for rows with a storage key. */
+export function normalizeSupportMediaUrl(value: string, mediaId: number, hasStorageKey: boolean): string {
+  if (hasStorageKey && Number.isSafeInteger(mediaId) && mediaId > 0) return `/api/media/${mediaId}`;
+  if (/^\/api\/media\/[1-9]\d*$/.test(value)) return '';
+  return value;
+}
