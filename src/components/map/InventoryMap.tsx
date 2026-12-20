@@ -39,6 +39,9 @@ function MapZoomControls() {
   useEffect(() => {
     const control = L.control.zoom({ position: 'bottomright', zoomInTitle: 'Acercar mapa', zoomOutTitle: 'Alejar mapa' });
     control.addTo(map);
+    const container = control.getContainer();
+    container?.querySelector('.leaflet-control-zoom-in')?.setAttribute('aria-label', 'Acercar mapa');
+    container?.querySelector('.leaflet-control-zoom-out')?.setAttribute('aria-label', 'Alejar mapa');
     return () => { control.remove(); };
   }, [map]);
   return null;
