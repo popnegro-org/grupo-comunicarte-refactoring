@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isSafePublicImagePath, isSupportMediaRouteForId } from '../../src/server/publicMediaPath.ts';
+import { isSafePublicImagePath, isSupportMediaRouteForId, normalizeSupportMediaUrl } from '../../src/server/publicMediaPath.ts';
 
 test('allows checked-in same-origin public image assets', () => {
   assert.equal(isSafePublicImagePath('/images/led-movil-feature.webp'), true);
@@ -32,4 +32,11 @@ test('accepts private media URLs only when the route ID matches the media row ID
   assert.equal(isSupportMediaRouteForId('/api/media/64', 85), false);
   assert.equal(isSupportMediaRouteForId('/api/media/85', undefined), false);
   assert.equal(isSupportMediaRouteForId('/api/media/0', 0), false);
+});
+
+test('normalizes private media URLs only when a storage key exists', () => {
+  assert.equal(normalizeSupportMediaUrl('/api/media/64', 85, false), '');
+  assert.equal(normalizeSupportMediaUrl('/api/media/85', 85, false), '');
+  assert.equal(normalizeSupportMediaUrl('legacy-url', 85, true), '/api/media/85');
+  assert.equal(normalizeSupportMediaUrl('/images/support.webp', 85, false), '/images/support.webp');
 });
