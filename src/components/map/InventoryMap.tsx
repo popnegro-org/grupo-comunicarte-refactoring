@@ -34,6 +34,16 @@ function MapUpdater({ locations, routes, userLocation }: { locations: LocationRe
   return null;
 }
 
+function MapZoomControls() {
+  const map = useMap();
+  useEffect(() => {
+    const control = L.control.zoom({ position: 'bottomright', zoomInTitle: 'Acercar mapa', zoomOutTitle: 'Alejar mapa' });
+    control.addTo(map);
+    return () => { control.remove(); };
+  }, [map]);
+  return null;
+}
+
 function SelectedMapUpdater({ item }: { item: InventoryItem | null }) {
   const map = useMap();
   useEffect(() => {
@@ -174,7 +184,33 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
         ))}
         <MapUpdater locations={locations} routes={routes} userLocation={userLocation} />
         <SelectedMapUpdater item={selectedItem} />
+        <MapZoomControls />
       </MapContainer>
+
+      <aside
+        aria-label="Referencias del mapa"
+        className="absolute right-4 top-4 z-[800] flex max-w-[min(52vw,220px)] flex-col gap-2 rounded-xl border border-gray-200/90 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
+      >
+        <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-500">Referencias</p>
+        <ul className="grid gap-1.5 text-[11px] font-medium text-gray-700">
+          <li className="flex items-center gap-2">
+            <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white bg-gray-950 shadow-sm" aria-hidden="true" />
+            Tradicional
+          </li>
+          <li className="flex items-center gap-2">
+            <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white bg-red-600 shadow-sm" aria-hidden="true" />
+            Pantalla LED / LED móvil
+          </li>
+          <li className="flex items-center gap-2">
+            <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white bg-slate-500 shadow-sm" aria-hidden="true" />
+            Reservado
+          </li>
+          <li className="flex items-center gap-2">
+            <span className="flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-[8px] font-bold text-white" aria-hidden="true">✓</span>
+            En tu selección
+          </li>
+        </ul>
+      </aside>
 
       <aside aria-label="Listado de soportes del mapa" className="absolute left-4 top-4 z-[800] hidden w-[310px] max-h-[min(76vh,680px)] flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white/95 shadow-xl backdrop-blur-md min-[1200px]:flex">
         <header className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3.5">
