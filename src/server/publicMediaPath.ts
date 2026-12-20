@@ -16,3 +16,8 @@ export function isSafePublicImagePath(value: string): boolean {
 
   return SAFE_PUBLIC_IMAGE_EXTENSION.test(segments[segments.length - 1] || '');
 }
+
+/** A private media URL is valid only when its path ID matches the support_media row ID. */
+export function isSupportMediaRouteForId(value: string, mediaId: number | undefined): boolean {
+  return Number.isSafeInteger(mediaId) && Number(mediaId) > 0 && value === `/api/media/${mediaId}`;
+}
