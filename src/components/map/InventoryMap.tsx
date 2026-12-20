@@ -176,7 +176,7 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
         <SelectedMapUpdater item={selectedItem} />
       </MapContainer>
 
-      <aside aria-label="Listado de soportes del mapa" className="absolute left-4 top-4 z-[800] hidden w-[310px] max-h-[min(76vh,680px)] flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white/95 shadow-xl backdrop-blur-md xl:flex">
+      <aside aria-label="Listado de soportes del mapa" className="absolute left-4 top-4 z-[800] hidden w-[310px] max-h-[min(76vh,680px)] flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white/95 shadow-xl backdrop-blur-md min-[1200px]:flex">
         <header className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3.5">
           <div className="min-w-0">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-gray-500">Soportes en esta vista</p>
