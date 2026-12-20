@@ -511,7 +511,7 @@ test.describe('Media Kit client concurrency · Neon Preview', () => {
 });
 
 test.describe('Media Kit exports · R2 Preview isolated', () => {
-  test('PDF/PPTX se persisten, se recuperan con autorización y la entrega queda auditada', async ({ page }) => {
+  test('PDF/PPTX se persisten, se descargan con autorización y se eliminan sin dejar objetos', async ({ page }) => {
     test.setTimeout(120_000);
     test.skip(
       process.env.R2_EXPORT_E2E_ENABLED !== 'true',
@@ -663,25 +663,6 @@ test.describe('Media Kit exports · R2 Preview isolated', () => {
       expect(pptDownload.status()).toBe(200);
       expect((await pptDownload.body()).subarray(0, 4)).toEqual(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
 
-      const sent = await page.request.patch(`/api/admin/mediakits/${kitId}/status`, {
-        headers: authHeaders,
-        data: { status: 'sent', deliveryChannel: 'manual' },
-      });
-      expect(sent.status()).toBe(200);
-      const sentPayload = (await sent.json()).data;
-      expect(sentPayload.status).toBe('sent');
-      expect(sentPayload.metadata.deliveryEvents.at(-1)).toMatchObject({
-        type: 'delivery_confirmed',
-        actor: 'global_admin',
-        channel: 'manual',
-      });
-      expect(sentPayload.metadata.deliveryEvents.at(-1).confirmedAt).toBeTruthy();
-
-      const requestsResponse = await page.request.get('/api/admin/requests', { headers: authHeaders });
-      expect(requestsResponse.status()).toBe(200);
-      const requestsPayload = await requestsResponse.json();
-      const sentRequest = (requestsPayload.data || []).find((item: any) => item.requestId === requestId);
-      expect(sentRequest?.status).toBe('enviado');
     } finally {
       if (kitSaved) {
         await page.request.patch(`/api/admin/mediakits/${kitId}/status`, { headers: authHeaders, data: { status: 'draft' } }).catch(() => null);
@@ -701,6 +682,22 @@ test.describe('Media Kit exports · R2 Preview isolated', () => {
       if (requestId) {
         await page.request.patch(`/api/admin/requests/${requestId}`, { headers: authHeaders, data: { status: 'pending' } }).catch(() => null);
       }
+    }
+
+    if (kitSaved) {
+      const restoredKit = await page.request.get(`/api/admin/mediakits/${kitId}`, { headers: authHeaders });
+      expect(restoredKit.status()).toBe(200);
+      const restored = (await restoredKit.json()).data;
+      expect(restored.status).toBe('draft');
+      expect(restored.pdfUrl).toBeNull();
+      expect(restored.pptUrl).toBeNull();
+      expect(restored.metadata.exports).toEqual({});
+    }
+    if (requestId) {
+      const requests = await page.request.get('/api/admin/requests', { headers: authHeaders });
+      expect(requests.status()).toBe(200);
+      const restoredRequest = (await requests.json()).data.find((item: any) => item.requestId === requestId);
+      expect(restoredRequest?.status).toBe('pending');
     }
   });
 });
