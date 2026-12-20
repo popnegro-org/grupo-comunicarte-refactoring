@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isSafePublicImagePath } from '../../src/server/publicMediaPath.ts';
+import { isSafePublicImagePath, isSupportMediaRouteForId } from '../../src/server/publicMediaPath.ts';
 
 test('allows checked-in same-origin public image assets', () => {
   assert.equal(isSafePublicImagePath('/images/led-movil-feature.webp'), true);
@@ -25,4 +25,11 @@ test('rejects unsupported file extensions and malformed path segments', () => {
   assert.equal(isSafePublicImagePath('/images/active-content.svg'), false);
   assert.equal(isSafePublicImagePath('/images//support.webp'), false);
   assert.equal(isSafePublicImagePath('/images/.hidden.webp'), false);
+});
+
+test('accepts private media URLs only when the route ID matches the media row ID', () => {
+  assert.equal(isSupportMediaRouteForId('/api/media/85', 85), true);
+  assert.equal(isSupportMediaRouteForId('/api/media/64', 85), false);
+  assert.equal(isSupportMediaRouteForId('/api/media/85', undefined), false);
+  assert.equal(isSupportMediaRouteForId('/api/media/0', 0), false);
 });
