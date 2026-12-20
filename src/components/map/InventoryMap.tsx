@@ -165,10 +165,10 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
         })}
         {routes.map((route) => (
           <LayerGroup key={route.canonical_id}>
-            <Polyline positions={route.routePath as [number, number][]} color="#E53935" weight={4} opacity={0.8} dashArray="10, 10" eventHandlers={{ click: () => handleSelect(route) }} />
+            <Polyline positions={route.routePath as [number, number][]} color="#009966" weight={4} opacity={0.9} dashArray="10, 8" eventHandlers={{ click: () => handleSelect(route) }} />
             {route.waypoints?.map((wp, idx) => {
               if (wp.lat === null || wp.lng === null) return null;
-              return <CircleMarker key={'wp-' + idx} center={[wp.lat, wp.lng]} radius={6} pathOptions={{ color: 'white', weight: 2, fillColor: '#E53935', fillOpacity: 1 }} eventHandlers={{ click: () => handleSelect(route) }}><Tooltip direction="top" offset={[0, -10]} opacity={1} className="font-semibold shadow-lg rounded-md text-sm border-0 bg-white px-2 py-1">{wp.name}</Tooltip></CircleMarker>;
+              return <CircleMarker key={'wp-' + idx} center={[wp.lat, wp.lng]} radius={6} pathOptions={{ color: 'white', weight: 2, fillColor: '#009966', fillOpacity: 1 }} eventHandlers={{ click: () => handleSelect(route) }}><Tooltip direction="top" offset={[0, -10]} opacity={1} className="font-semibold shadow-lg rounded-md text-sm border-0 bg-white px-2 py-1">{wp.name}</Tooltip></CircleMarker>;
             })}
           </LayerGroup>
         ))}
@@ -176,23 +176,48 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
         <SelectedMapUpdater item={selectedItem} />
       </MapContainer>
 
-      <aside aria-label="Listado de soportes del mapa" className="absolute left-4 top-4 z-[800] hidden w-[310px] max-h-[min(72vh,620px)] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white/95 shadow-lg backdrop-blur-sm xl:flex">
-        <div className="border-b border-gray-100 px-4 py-3">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500">Explorá en el mapa</p>
-        </div>
-        <ul className="min-h-0 divide-y divide-gray-100 overflow-y-auto">
+      <aside aria-label="Listado de soportes del mapa" className="absolute left-4 top-4 z-[800] hidden w-[310px] max-h-[min(76vh,680px)] flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white/95 shadow-xl backdrop-blur-md xl:flex">
+        <header className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3.5">
+          <div className="min-w-0">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-gray-500">Soportes en esta vista</p>
+            <p className="mt-0.5 text-xs text-gray-500">Seleccioná un punto para ver su ficha</p>
+          </div>
+          <span className="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 px-2 text-xs font-bold text-emerald-700" aria-label="Cantidad de soportes">
+            {locations.length + routes.length}
+          </span>
+        </header>
+        <ul className="min-h-0 divide-y divide-gray-100 overflow-y-auto overscroll-contain">
           {[...locations, ...routes].map((item) => {
             const active = selectedItem?.canonical_id === item.canonical_id;
             const selected = isSelected(item.canonical_id);
+            const availability = getDisponibilidad(item);
+            const typeLabel = item.tipo_soporte === 'tradicional'
+              ? 'Soporte tradicional'
+              : item.tipo_soporte === 'led'
+                ? 'Pantallas LED'
+                : 'LED móvil';
             return (
-              <li key={item.canonical_id}>
-                <button type="button" onClick={() => handleSelect(item)} aria-pressed={active} className={'flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-900 ' + (active ? 'bg-gray-50' : '')}>
-                  <span className={'h-2.5 w-2.5 shrink-0 rounded-full ' + (selected ? 'bg-emerald-600' : active ? 'bg-gray-950' : 'bg-gray-300')} aria-hidden="true" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block line-clamp-2 text-xs font-semibold leading-snug text-gray-950">{item.name}</span>
-                    <span className="mt-1 block truncate text-[11px] capitalize text-gray-500">{item.ciudad.replace('-', ' ')}</span>
+              <li key={item.canonical_id} className="p-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleSelect(item)}
+                  aria-pressed={active}
+                  className={'flex min-h-[82px] w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-interaction ' + (active ? 'border-emerald-600 bg-emerald-50/80' : 'border-transparent hover:border-gray-200 hover:bg-gray-50')}
+                >
+                  <span className={'mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ' + (active ? 'border-emerald-600 bg-white text-emerald-700' : selected ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-white text-gray-500')} aria-hidden="true">
+                    <span className="h-2 w-2 rounded-full bg-current" />
                   </span>
-                  {getDisponibilidad(item) === 'disponible' && <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-label="Disponible" />}
+                  <span className="min-w-0 flex-1">
+                    <span className="block line-clamp-2 text-xs font-bold leading-snug text-gray-950">{item.name}</span>
+                    <span className="mt-1 block truncate text-[11px] capitalize text-gray-500">{item.ciudad.replace('-', ' ')}</span>
+                    <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full border border-gray-200 bg-white/80 px-2 py-0.5 text-[9px] font-semibold text-gray-700">{typeLabel}</span>
+                      <span className={'rounded-full px-2 py-0.5 text-[9px] font-bold ' + (availability === 'reservado' ? 'bg-amber-50 text-amber-800' : availability === 'disponible' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600')}>
+                        {availability === 'reservado' ? 'Reservado' : availability === 'disponible' ? 'Disponible' : 'Inactivo'}
+                      </span>
+                      {selected && <span className="text-[9px] font-bold text-emerald-700">En tu selección</span>}
+                    </span>
+                  </span>
                 </button>
               </li>
             );
