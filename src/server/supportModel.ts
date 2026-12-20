@@ -13,6 +13,7 @@ import {
 } from '../db/schema.ts';
 import { isSupportEligibleForPublicCatalog, resolveSupportTenantAssignment } from './tenantAccess.ts';
 import { withSupportFaceCount } from '../lib/supportTechnicalFacts.ts';
+import { normalizeSupportMediaUrl } from './publicMediaPath.ts';
 import {
   Disponibilidad,
   InventoryItem,
@@ -259,7 +260,7 @@ function mapMediaRows(rows: SupportMediaRow[], includePrivateStorageKey = false)
       return {
         id: row.id,
         media_type: row.mediaType as SupportMediaType,
-        url: typeof metadata?.storage_key === 'string' ? `/api/media/${row.id}` : row.url,
+        url: normalizeSupportMediaUrl(row.url, row.id, typeof metadata?.storage_key === 'string'),
         title: row.title || undefined,
         alt: row.alt || undefined,
         mime_type: row.mimeType || undefined,
