@@ -5,15 +5,15 @@ import { inArray } from 'drizzle-orm';
 import { InventoryItem } from '../types.ts';
 import { sanitizeAdminSupport, sanitizePublicSupport } from './publicSupportDto.ts';
 import { getStorageAdapter, isSafeSupportMediaKey } from './r2StorageAdapter.ts';
-import { isSafePublicImagePath } from './publicMediaPath.ts';
+import { isSafePublicImagePath, isSupportMediaRouteForId } from './publicMediaPath.ts';
 
 const R2_URI_PREFIX = 'r2://';
 
 /** Resolve private R2 object references into short-lived read URLs for public catalog imagery. */
-function resolvePublicMediaUrl(canonicalId: string, media: { url: string; metadata?: Record<string, unknown>; media_type?: string }): string | null {
+function resolvePublicMediaUrl(canonicalId: string, media: { id?: number; url: string; metadata?: Record<string, unknown>; media_type?: string }): string | null {
   // Storage-backed media rows use this same-origin route, which checks public-catalog eligibility
   // before redirecting to a short-lived R2 URL.
-  if (/^\/api\/media\/[1-9]\d*$/.test(media.url)) return media.url;
+  if (/^\/api\/media\/[1-9]\d*$/.test(media.url)) return isSupportMediaRouteForId(media.url, media.id) ? media.url : null;
   // Checked-in public images may use same-origin /images paths; reject arbitrary relative URLs.
   if (isSafePublicImagePath(media.url)) return media.url;
   if (!media.url.startsWith(R2_URI_PREFIX)) return /^https?:\/\//i.test(media.url) ? media.url : null;
