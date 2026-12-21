@@ -37,14 +37,9 @@ function FaceAvailability({ item }: { item: InventoryItem }) {
       </div>
     );
   }
-  const reserved = faces.filter((face) => face.availability === 'reservado').length;
   return (
     <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5" aria-label="Disponibilidad por cara">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold text-slate-700">{faces.length} {faces.length === 1 ? 'cara' : 'caras'}</span>
-        <span className="text-[10px] font-medium text-slate-500">{reserved} reservada{reserved === 1 ? '' : 's'}</span>
-      </div>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1.5">
         {faces.map((face) => (
           <span key={face.face_key} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${face.availability === 'reservado' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}`}>
             {face.label}: {face.availability === 'reservado' ? `Reservada${face.reserved_from ? ` · ${face.reserved_from.slice(8, 10)}/${face.reserved_from.slice(5, 7)}${face.reserved_until ? '–' + face.reserved_until.slice(8, 10) + '/' + face.reserved_until.slice(5, 7) : ''}` : ''}` : 'Disponible'}
