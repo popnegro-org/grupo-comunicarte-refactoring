@@ -26,7 +26,7 @@ export function MapFilterPanel({ selectedPlaza, setSelectedPlaza, selectedTipo, 
     <div className="flex h-full flex-col bg-white p-4 sm:p-5">
       <div className="relative mb-5">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
-        <Input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Buscar soporte o ubicación..." aria-label="Buscar soportes" className="h-10 rounded-lg bg-gray-50 pl-10 pr-9 text-sm focus:bg-white" />
+        <Input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Buscar" aria-label="Buscar soportes" className="h-10 rounded-lg bg-gray-50 pl-10 pr-9 text-sm focus:bg-white" />
         {searchText && <button type="button" onClick={() => setSearchText('')} aria-label="Limpiar búsqueda" className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2"><X className="h-3.5 w-3.5" /></button>}
       </div>
 

@@ -731,7 +731,7 @@ test('LED Móvil publica imagen y tres atributos canónicos sin inventar impacto
     { timeout: 45_000 },
   );
   await page.goto('/inventario?vista=catalogo', { waitUntil: 'domcontentloaded', timeout: 60_000 });
-  await page.getByPlaceholder('Buscar soporte o ubicación...').fill('Camión LED Móvil');
+  await page.getByPlaceholder('Buscar').fill('Camión LED Móvil');
   const card = page.getByRole('article').filter({ hasText: 'Camión LED Móvil' }).first();
   await card.scrollIntoViewIfNeeded();
   await expect(card).toBeVisible();
