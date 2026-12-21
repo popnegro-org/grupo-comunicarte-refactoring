@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withSupportFaceCount } from '../../src/lib/supportTechnicalFacts.ts';
 import { getDocumentedSupportFaces } from '../../src/lib/documentedSupportFaces.ts';
+import { buildFaceReservationMetadata } from '../../src/lib/faceReservation.ts';
 
 test('derives card face count from active support face records', () => {
   const technical = withSupportFaceCount({ measures: '4 x 2 m' }, [
@@ -40,4 +41,28 @@ test('maps the seven Mendoza double-sided supports to their PDF face orientation
 test('does not invent a second face for supports without documented double-sided evidence', () => {
   assert.equal(getDocumentedSupportFaces('mza-trad-06'), null);
   assert.equal(getDocumentedSupportFaces('bue-trad-01'), null);
+});
+
+test('stores a reservation period only on the selected face metadata', () => {
+  assert.deepEqual(
+    buildFaceReservationMetadata({ substrate: 'Lona Front' }, {
+      disponibilidad: 'reservado', from: '2026-12-22', until: '2026-12-31',
+    }),
+    { substrate: 'Lona Front', availability: 'reservado', reserved_from: '2026-12-22', reserved_until: '2026-12-31' },
+  );
+});
+
+test('releasing a face clears only its reservation fields', () => {
+  assert.deepEqual(
+    buildFaceReservationMetadata({ substrate: 'Lona Front', availability: 'reservado', reserved_from: '2026-12-22', reserved_until: '2026-12-31' }, {
+      disponibilidad: 'disponible',
+    }),
+    { substrate: 'Lona Front', availability: 'disponible' },
+  );
+});
+
+test('rejects missing, invalid and reversed reservation periods', () => {
+  assert.throws(() => buildFaceReservationMetadata({}, { disponibilidad: 'reservado' }), /completá/);
+  assert.throws(() => buildFaceReservationMetadata({}, { disponibilidad: 'reservado', from: '2026-02-31', until: '2026-03-02' }), /período/);
+  assert.throws(() => buildFaceReservationMetadata({}, { disponibilidad: 'reservado', from: '2026-12-31', until: '2026-12-22' }), /período/);
 });
