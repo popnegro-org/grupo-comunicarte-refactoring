@@ -23,6 +23,7 @@ import {
   getAdminSupportById,
   createAdminSupport,
   updateSupportByAdmin,
+  updateSupportFaceReservation,
   deactivateSupportByAdmin,
   getSupportMediaByAdmin,
   addSupportMediaByAdmin,
@@ -330,6 +331,17 @@ export async function createApp() {
       const msg = err.message || '';
       const status = msg.includes('vacío') || msg.includes('inválida') || msg.includes('desconocida') || msg.includes('tenant_id requerido') || msg.includes('tenant_id inválido') || msg.includes('evidencia de ownership requerida') ? 400 : 500;
       res.status(status).json({ status: 'error', message: msg || 'Error al crear el soporte.' });
+    }
+  });
+
+  app.patch('/api/admin/supports/:id/faces/:faceKey/reservation', requireAdmin, async (req, res) => {
+    try {
+      const result = await updateSupportFaceReservation(req.params.id, req.params.faceKey, req.body || {});
+      res.status(200).json({ status: 'success', data: result, message: 'Reserva de cara actualizada.' });
+    } catch (err: any) {
+      const msg = err.message || '';
+      const status = msg.includes('no encontrada') ? 404 : msg.includes('inválida') || msg.includes('completá') || msg.includes('período') ? 400 : 500;
+      res.status(status).json({ status: 'error', message: msg || 'No se pudo actualizar la reserva de la cara.' });
     }
   });
 

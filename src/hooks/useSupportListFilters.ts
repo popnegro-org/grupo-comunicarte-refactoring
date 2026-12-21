@@ -9,6 +9,7 @@ export type SupportListItem = {
   disponibilidad: string;
   active?: boolean;
   address?: string;
+  faces?: Array<{ face_key: string; label: string; availability: 'disponible' | 'reservado'; reserved_from?: string | null; reserved_until?: string | null }>;
   pricing?: {
     exhibition_price?: number | string | null;
     installation_price?: number | string | null;

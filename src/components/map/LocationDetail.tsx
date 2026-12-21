@@ -105,6 +105,26 @@ export function LocationDetail({ item }: LocationDetailProps) {
               </section>
             )}
 
+            {item.faces && item.faces.length > 0 && (
+              <section aria-label="Disponibilidad por cara" className="mb-4 rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-700">Disponibilidad por cara</h3>
+                  <span className="text-[11px] text-gray-500">{item.faces.length} {item.faces.length === 1 ? 'cara' : 'caras'}</span>
+                </div>
+                <ul className="mt-2 space-y-2">
+                  {item.faces.map((face) => (
+                    <li key={face.face_key} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-gray-800">{face.label}</span>
+                      <span className={cn('rounded-full px-2.5 py-1 font-semibold', face.availability === 'reservado' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900')}>
+                        {face.availability === 'reservado' ? 'Reservada' : 'Disponible'}
+                        {face.availability === 'reservado' && face.reserved_from ? ` · desde ${face.reserved_from}` : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             {isReserved && (
               <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
                 <p className="font-semibold">Soporte reservado</p>

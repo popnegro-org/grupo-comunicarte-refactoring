@@ -13,6 +13,7 @@ import {
 } from '../db/schema.ts';
 import { isSupportEligibleForPublicCatalog, resolveSupportTenantAssignment } from './tenantAccess.ts';
 import { withSupportFaceCount } from '../lib/supportTechnicalFacts.ts';
+import { getDocumentedSupportFaces } from '../lib/documentedSupportFaces.ts';
 import { normalizeSupportMediaUrl } from './publicMediaPath.ts';
 import {
   Disponibilidad,
@@ -275,6 +276,8 @@ function mapTechnicalRow(row: SupportTechnicalRow | null | undefined): SupportTe
   if (!row) return null;
   return {
     summary: row.summary || undefined,
+    caras: Number((row.metadata as any)?.caras) || null,
+    metadata: (row.metadata as Record<string, unknown>) || undefined,
     measures: row.measures || undefined,
     monthly_impacts: row.monthlyImpacts === null || row.monthlyImpacts === undefined ? null : Number(row.monthlyImpacts),
     resolution: row.resolution || undefined,
@@ -361,10 +364,67 @@ function rowToInventoryItem(
 ): InventoryItem {
   const location = related.locations.get(row.canonicalId);
   const technical = related.technical.get(row.canonicalId);
-  const technicalData = withSupportFaceCount(mapTechnicalRow(technical), related.faces.get(row.canonicalId) || []);
   const pricing = related.pricing.get(row.canonicalId);
   const route = related.routes.get(row.canonicalId);
   const media = mapMediaRows(related.media.get(row.canonicalId) || []);
+  const storedFaces = (related.faces.get(row.canonicalId) || [])
+    .filter((face) => face.active !== false)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+  const documentedFaces = getDocumentedSupportFaces(row.canonicalId);
+  const legacyDefaultRows = storedFaces.filter((face) => face.faceKey === 'front' && face.label === 'Cara principal');
+  const documentedKeys = new Set((documentedFaces || []).map((face) => face.face_key));
+  const hasFaceLevelAvailability = storedFaces.some((face) => {
+    const metadata = (face.metadata || {}) as Record<string, unknown>;
+    return metadata.availability === 'disponible' || metadata.availability === 'reservado';
+  });
+  const fallbackAvailability = !hasFaceLevelAvailability && row.disponibilidad === 'reservado' ? 'reservado' as const : 'disponible' as const;
+  const legacyPeriod = typeof row.availableFrom === 'string' ? row.availableFrom.split('|') : [];
+  const fallbackReservedFrom = fallbackAvailability === 'reservado' ? legacyPeriod[0] || null : null;
+  const fallbackReservedUntil = fallbackAvailability === 'reservado' ? legacyPeriod[1] || null : null;
+  const canUseDocumentedOrientations = Boolean(documentedFaces)
+    && storedFaces.every((face) => documentedKeys.has(face.faceKey) || (face.faceKey === 'front' && face.label === 'Cara principal'));
+  const faces = canUseDocumentedOrientations && documentedFaces
+    ? documentedFaces.map((documentedFace) => {
+        const stored = storedFaces.find((face) => face.faceKey === documentedFace.face_key);
+        const metadata = (stored?.metadata || {}) as Record<string, unknown>;
+        return {
+          ...documentedFace,
+          availability: metadata.availability === 'reservado' ? 'reservado' as const : metadata.availability === 'disponible' ? 'disponible' as const : fallbackAvailability,
+          reserved_from: typeof metadata.reserved_from === 'string' ? metadata.reserved_from : fallbackReservedFrom,
+          reserved_until: typeof metadata.reserved_until === 'string' ? metadata.reserved_until : fallbackReservedUntil,
+        };
+      })
+    : storedFaces.map((face) => {
+        const metadata = (face.metadata || {}) as Record<string, unknown>;
+        return {
+          face_key: face.faceKey,
+          label: face.label,
+          side: face.side,
+          availability: metadata.availability === 'reservado' ? 'reservado' as const : metadata.availability === 'disponible' ? 'disponible' as const : fallbackAvailability,
+          reserved_from: typeof metadata.reserved_from === 'string' ? metadata.reserved_from : fallbackReservedFrom,
+          reserved_until: typeof metadata.reserved_until === 'string' ? metadata.reserved_until : fallbackReservedUntil,
+        };
+      });
+  const declaredFaceCount = Math.max(
+    faces.length,
+    storedFaces.length - legacyDefaultRows.length,
+    Math.min(12, Number(technical?.metadata && (technical.metadata as any).caras) || 1),
+  );
+  for (let index = faces.length; index < declaredFaceCount; index += 1) {
+    const suffix = String.fromCharCode(65 + index);
+    faces.push({
+      face_key: index === 0 ? 'front' : 'face-' + suffix,
+      label: declaredFaceCount === 1 ? 'Cara principal' : 'Cara ' + suffix,
+      side: index === 0 ? 'front' : 'side-' + suffix,
+      availability: fallbackAvailability,
+      reserved_from: fallbackReservedFrom,
+      reserved_until: fallbackReservedUntil,
+    });
+  }
+  const technicalData = withSupportFaceCount(
+    mapTechnicalRow(technical),
+    faces.map(() => ({ active: true })),
+  );
   const family = (row.family as SupportFamily) || resolveFamily({ tipo_soporte: row.tipoSoporte as TipoSoporte });
   const isMobile = family === 'led_mobile' || row.tipoSoporte === 'led_movil';
   const imageUrls = media.filter((entry) => entry.media_type === 'image' && entry.active !== false).map((entry) => entry.url);
@@ -388,6 +448,7 @@ function rowToInventoryItem(
     isFeatured: row.isFeatured ?? false,
     pricing: mapPricingRow(pricing) ?? undefined,
     media,
+    faces,
     technical: technicalData ?? undefined,
   };
 
@@ -546,6 +607,7 @@ async function syncSupportTechnical(executor: SupportExecutor, canonicalId: stri
       routeDurationHours: technical.route_duration_hours === undefined || technical.route_duration_hours === null ? null : String(technical.route_duration_hours),
       operationDays: technical.operation_days || null,
       videoMode: technical.video_mode || null,
+      metadata: { ...(technical.metadata || {}), ...(technical.caras !== undefined ? { caras: Number(technical.caras) } : {}) },
       updatedAt: new Date(),
     })
     .onConflictDoUpdate({
@@ -564,6 +626,7 @@ async function syncSupportTechnical(executor: SupportExecutor, canonicalId: stri
         routeDurationHours: technical.route_duration_hours === undefined || technical.route_duration_hours === null ? null : String(technical.route_duration_hours),
         operationDays: technical.operation_days || null,
         videoMode: technical.video_mode || null,
+        metadata: { ...(technical.metadata || {}), ...(technical.caras !== undefined ? { caras: Number(technical.caras) } : {}) },
         updatedAt: new Date(),
       },
     });
@@ -646,6 +709,17 @@ async function syncSupportRoute(executor: SupportExecutor, canonicalId: string, 
 }
 
 async function syncSupportFaces(executor: SupportExecutor, canonicalId: string, payload: SupportWritePayload, family: SupportFamily) {
+  const existingRows = await executor.select().from(supportFaces).where(eq(supportFaces.supportCanonicalId, canonicalId));
+  const preservedReservations = new Map(existingRows.map((row) => [row.faceKey, row.metadata || null]));
+  const declaredFaceCount = Math.max(1, Math.min(12, Number(payload.technical?.caras) || 1));
+  const traditionalFaces: SupportFaceInput[] = Array.from({ length: declaredFaceCount }, (_, index) => ({
+    face_key: index === 0 ? 'front' : `face-${String.fromCharCode(65 + index)}`,
+    label: declaredFaceCount === 1 ? 'Cara principal' : `Cara ${String.fromCharCode(65 + index)}`,
+    side: index === 0 ? 'front' : `side-${String.fromCharCode(65 + index)}`,
+    width_meters: null, height_meters: null, width_pixels: null, height_pixels: null,
+    substrate: payload.characteristics || 'Frontlight', sort_order: index + 1,
+  }));
+  const documentedFaces = getDocumentedSupportFaces(canonicalId);
   const faces = payload.faces && payload.faces.length > 0
     ? payload.faces
     : family === 'led_mobile'
@@ -684,19 +758,7 @@ async function syncSupportFaces(executor: SupportExecutor, canonicalId: string, 
             sort_order: 3,
           },
         ]
-      : [
-          {
-            face_key: 'front',
-            label: 'Cara principal',
-            side: 'front',
-            width_meters: null,
-            height_meters: null,
-            width_pixels: null,
-            height_pixels: null,
-            substrate: payload.characteristics || 'Frontlight',
-            sort_order: 1,
-          },
-        ];
+      : documentedFaces || traditionalFaces;
 
   await executor.delete(supportFaces).where(eq(supportFaces.supportCanonicalId, canonicalId));
   for (const face of faces) {
@@ -713,7 +775,10 @@ async function syncSupportFaces(executor: SupportExecutor, canonicalId: string, 
       notes: face.notes || null,
       active: face.active ?? true,
       sortOrder: face.sort_order ?? 0,
-      metadata: face.metadata || null,
+      metadata: {
+        ...((preservedReservations.get(face.face_key) || {}) as Record<string, unknown>),
+        ...((face.metadata || {}) as Record<string, unknown>),
+      },
       updatedAt: new Date(),
     });
   }
@@ -838,7 +903,7 @@ export async function upsertSupportRecord(canonicalId: string, payload: SupportW
     if (payload.pricing !== undefined) await syncSupportPricing(tx, canonicalId, payload);
     if (payload.route !== undefined) await syncSupportRoute(tx, canonicalId, payload, core);
     const faceRows = await tx.select({ id: supportFaces.id }).from(supportFaces).where(eq(supportFaces.supportCanonicalId, canonicalId));
-    if (payload.faces !== undefined || faceRows.length === 0) {
+    if (payload.faces !== undefined || faceRows.length === 0 || (payload.technical?.caras !== undefined && Number(payload.technical.caras) !== faceRows.length)) {
       await syncSupportFaces(tx, canonicalId, payload, core.family);
     }
     if (payload.media !== undefined) {

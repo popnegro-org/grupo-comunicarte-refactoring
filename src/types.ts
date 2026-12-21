@@ -17,6 +17,15 @@ export interface SupportPricing {
   price_public: boolean;
 }
 
+export interface SupportFaceAvailability {
+  face_key: string;
+  label: string;
+  side?: string | null;
+  availability: 'disponible' | 'reservado';
+  reserved_from?: string | null;
+  reserved_until?: string | null;
+}
+
 export interface SupportMediaItem {
   id: number;
   media_type: SupportMediaType;
@@ -88,6 +97,7 @@ export interface LocationRecord {
   isFeatured?: boolean;
   pricing?: SupportPricing | null;
   media?: SupportMediaItem[];
+  faces?: SupportFaceAvailability[];
   technical?: SupportTechnicalData | null;
 }
 
@@ -115,6 +125,7 @@ export interface MobileRoute {
   isFeatured?: boolean;
   pricing?: SupportPricing | null;
   media?: SupportMediaItem[];
+  faces?: SupportFaceAvailability[];
   technical?: SupportTechnicalData | null;
 }
 

@@ -16,6 +16,7 @@ interface Stats {
   buenosAiresTotal: number; buenosAiresAvailable: number;
   tradicionalCount: number; ledCount: number; movilCount: number;
   totalRequests: number; pendingRequests: number; plazaCount: number;
+  totalFaces: number; availableFaces: number; reservedFaces: number;
 }
 interface RequestItem {
   id?: string | number; requestId?: string; requesterName?: string; name?: string;
@@ -25,6 +26,7 @@ const emptyStats: Stats = {
   total: 0, available: 0, reserved: 0, inactive: 0,
   mendozaTotal: 0, mendozaAvailable: 0, buenosAiresTotal: 0, buenosAiresAvailable: 0,
   tradicionalCount: 0, ledCount: 0, movilCount: 0, totalRequests: 0, pendingRequests: 0, plazaCount: 0,
+  totalFaces: 0, availableFaces: 0, reservedFaces: 0,
 };
 const number = (value: number) => new Intl.NumberFormat('es-AR').format(value);
 function formatDate(value: unknown) {
@@ -146,10 +148,12 @@ export default function Dashboard() {
 
         {error && <ErrorState description={error} action={<button type="button" onClick={() => setRefreshKey((key) => key + 1)} className="font-semibold underline underline-offset-2">Reintentar</button>} />}
         {loading ? <LoadingState label="Cargando información del panel…" /> : !error && <>
-          <section aria-label="Indicadores principales" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label="Indicadores principales" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <MetricCard label="Inventario total" value={stats.total} detail={`${number(stats.plazaCount)} plazas con inventario`} icon={LayoutGrid} />
             <MetricCard label="Disponibles" value={stats.available} detail={`${availableRate}% del inventario activo`} icon={ArrowUpRight} accent="green" />
-            <MetricCard label="Reservados" value={stats.reserved} detail={`${reservedRate}% de ocupación`} icon={ArrowDownRight} accent="amber" />
+            <MetricCard label="Reservados" value={stats.reserved} detail={`${reservedRate}% de soportes`} icon={ArrowDownRight} accent="amber" />
+            <MetricCard label="Caras disponibles" value={stats.availableFaces} detail={`${stats.totalFaces} caras configuradas`} icon={MapPin} accent="green" />
+            <MetricCard label="Caras reservadas" value={stats.reservedFaces} detail={`${percentage(stats.reservedFaces, stats.totalFaces)}% de caras`} icon={ArrowDownRight} accent="amber" />
             <MetricCard label="Solicitudes" value={stats.totalRequests || requests.length} detail={`${number(stats.pendingRequests)} pendientes de gestión`} icon={FileText} accent="slate" />
           </section>
 

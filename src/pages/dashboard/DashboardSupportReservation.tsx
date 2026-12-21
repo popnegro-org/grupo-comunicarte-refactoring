@@ -1,123 +1,192 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CalendarDays, Loader2 } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DashboardShell } from '../../components/dashboard/DashboardShell';
 import { apiFetch } from '../../lib/api';
 
-type ReservationForm = { disponibilidad: 'disponible' | 'reservado'; from: string; until: string };
-
-function parseLegacyPeriod(value: unknown): { from: string; until: string } {
-  const raw = typeof value === 'string' ? value.trim() : '';
-  if (!raw) return { from: '', until: '' };
-  const [from, until] = raw.split('|');
-  return until ? { from: from || '', until: until || '' } : { from: '', until: '' };
-}
-
-function displayDate(value: string) {
-  if (!value) return '';
-  const parts = value.split('-');
-  return parts.length === 3 ? `${parts[2]}/${parts[1]}` : value;
-}
+type Face = {
+  face_key: string;
+  label: string;
+  availability: 'disponible' | 'reservado';
+  reserved_from?: string | null;
+  reserved_until?: string | null;
+};
+type Form = { disponibilidad: 'disponible' | 'reservado'; from: string; until: string };
 
 export default function DashboardSupportReservation() {
   const { canonicalId } = useParams();
   const navigate = useNavigate();
   const [name, setName] = useState('');
-  const [form, setForm] = useState<ReservationForm>({ disponibilidad: 'disponible', from: '', until: '' });
+  const [faces, setFaces] = useState<Face[]>([]);
+  const [faceKey, setFaceKey] = useState('');
+  const [form, setForm] = useState<Form>({ disponibilidad: 'disponible', from: '', until: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const applyFace = (face: Face) => {
+    setFaceKey(face.face_key);
+    setForm({
+      disponibilidad: face.availability === 'reservado' ? 'reservado' : 'disponible',
+      from: face.reserved_from || '',
+      until: face.reserved_until || '',
+    });
+  };
+
+  const load = async () => {
     if (!canonicalId) return;
+    const response = await apiFetch('/api/admin/supports/' + encodeURIComponent(canonicalId));
+    const json = await response.json();
+    if (!response.ok || json.status !== 'success') throw new Error(json.message || 'No se pudo cargar el soporte.');
+    const data = json.data || {};
+    const nextFaces = Array.isArray(data.faces) ? data.faces as Face[] : [];
+    setName(String(data.name || ''));
+    setFaces(nextFaces);
+    const current = nextFaces.find((face) => face.face_key === faceKey) || nextFaces[0];
+    if (current) applyFace(current);
+    else setFaceKey('');
+  };
+
+  useEffect(() => {
+    let cancelled = false;
     (async () => {
       try {
-
-        const response = await apiFetch(`/api/admin/supports/${encodeURIComponent(canonicalId)}`, {  });
+        if (!canonicalId) throw new Error('Falta el identificador del soporte.');
+        const response = await apiFetch('/api/admin/supports/' + encodeURIComponent(canonicalId));
         const json = await response.json();
-        
         if (!response.ok || json.status !== 'success') throw new Error(json.message || 'No se pudo cargar el soporte.');
+        if (cancelled) return;
         const data = json.data || {};
-        const period = parseLegacyPeriod(data.availableFrom);
+        const nextFaces = Array.isArray(data.faces) ? data.faces as Face[] : [];
         setName(String(data.name || ''));
-        setForm({ disponibilidad: data.disponibilidad === 'reservado' ? 'reservado' : 'disponible', from: period.from, until: period.until });
+        setFaces(nextFaces);
+        if (nextFaces[0]) {
+          setFaceKey(nextFaces[0].face_key);
+          setForm({
+            disponibilidad: nextFaces[0].availability === 'reservado' ? 'reservado' : 'disponible',
+            from: nextFaces[0].reserved_from || '',
+            until: nextFaces[0].reserved_until || '',
+          });
+        }
       } catch (caught) {
-        setError(caught instanceof Error ? caught.message : 'No se pudo cargar el soporte.');
+        if (!cancelled) setError(caught instanceof Error ? caught.message : 'No se pudo cargar el soporte.');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
-  }, [canonicalId, navigate]);
+    return () => { cancelled = true; };
+  }, [canonicalId]);
 
   const save = async () => {
     setError('');
     setMessage('');
-    if (!canonicalId) return;
+    if (!canonicalId || !faceKey) return setError('Seleccioná una cara para continuar.');
     if (form.disponibilidad === 'reservado') {
-      if (!form.from || !form.until) return setError('Para marcar el soporte como reservado, completá Desde y Hasta.');
-      if (form.until < form.from) return setError('La fecha Hasta no puede ser anterior a Desde.');
+      if (!form.from || !form.until) return setError('Completá las fechas Desde y Hasta.');
+      const validDate = (value: string) => {
+        const parsed = new Date(value + 'T00:00:00.000Z');
+        return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+      };
+      if (!validDate(form.from) || !validDate(form.until) || form.until < form.from) {
+        return setError('Revisá el período: las fechas deben ser válidas y Hasta no puede ser anterior a Desde.');
+      }
     }
     setSaving(true);
     try {
-
-      const availableFrom = form.disponibilidad === 'reservado' ? `${form.from}|${form.until}` : null;
-      const response = await apiFetch(`/api/admin/supports/${encodeURIComponent(canonicalId)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ disponibilidad: form.disponibilidad, availableFrom }),
-      });
+      const response = await apiFetch(
+        '/api/admin/supports/' + encodeURIComponent(canonicalId) + '/faces/' + encodeURIComponent(faceKey) + '/reservation',
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            disponibilidad: form.disponibilidad,
+            from: form.from || undefined,
+            until: form.until || undefined,
+          }),
+        },
+      );
       const json = await response.json();
-      
-      if (!response.ok || json.status !== 'success') throw new Error(json.message || 'No se pudo guardar el período.');
-      setMessage('Período de reserva actualizado.');
+      if (!response.ok || json.status !== 'success') throw new Error(json.message || 'No se pudo guardar la reserva.');
+      await load();
+      setMessage('Disponibilidad de la cara actualizada.');
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'No se pudo guardar el período.');
+      setError(caught instanceof Error ? caught.message : 'No se pudo guardar la reserva.');
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading) return <DashboardShell><div className="mx-auto max-w-7xl py-16 text-center text-sm text-gray-500">Cargando soporte…</div></DashboardShell>;
-
-  return <DashboardShell>
-    <div className="mx-auto max-w-7xl space-y-6 pb-10">
-      <header className="flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <button onClick={() => navigate('/dashboard/soportes')} className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-gray-500 hover:text-gray-950"><ArrowLeft className="h-4 w-4" />Gestión de Soportes</button>
-          <div className="flex items-center gap-3"><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-700"><CalendarDays className="h-4 w-4" /></div><div><div className="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-500">Período de reserva</div><h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-950 md:text-3xl">{name || 'Soporte'}</h1></div></div>
-          <p className="mt-2 text-sm text-gray-500">Registrá el período comercial vigente. Esto no automatiza la disponibilidad.</p>
-        </div>
-      </header>
-
-      {error && <div role="alert" className="border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</div>}
-      {message && <div role="status" className="border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{message}</div>}
-
-      <section className="border border-gray-200 bg-white p-5">
-        <div className="space-y-5">
-          <div>
-            <label className="text-xs font-bold uppercase tracking-[0.12em] text-gray-500">Disponibilidad</label>
-            <select className="mt-1 h-10 w-full rounded-lg border border-gray-200 bg-white px-3.5 text-sm font-semibold text-gray-900 outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10" value={form.disponibilidad} onChange={(e) => setForm((current) => ({ ...current, disponibilidad: e.target.value as ReservationForm['disponibilidad'] }))}>
-              <option value="disponible">Disponible</option><option value="reservado">Reservado</option>
-            </select>
-          </div>
-
-          {form.disponibilidad === 'reservado' && <div className="border border-amber-100 bg-amber-50/60 p-4">
-            <div className="text-sm font-bold text-gray-900">Período reservado</div>
-            <p className="mt-1 text-xs text-gray-600">Las fechas son parte de la información comercial visible en el inventario.</p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div><label className="text-xs font-bold uppercase tracking-[0.12em] text-gray-500">Desde</label><input type="date" className="mt-1 h-10 w-full rounded-lg border border-gray-200 bg-white px-3.5 text-sm text-gray-900 outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10" value={form.from} onChange={(e) => setForm((current) => ({ ...current, from: e.target.value }))} /></div>
-              <div><label className="text-xs font-bold uppercase tracking-[0.12em] text-gray-500">Hasta</label><input type="date" className="mt-1 h-10 w-full rounded-lg border border-gray-200 bg-white px-3.5 text-sm text-gray-900 outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10" value={form.until} onChange={(e) => setForm((current) => ({ ...current, until: e.target.value }))} /></div>
+  return (
+    <DashboardShell>
+      <div className="mx-auto max-w-3xl space-y-6 pb-10">
+        <header className="border-b border-gray-200 pb-5">
+          <button type="button" onClick={() => navigate('/dashboard/soportes')} className="mb-3 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-gray-600 hover:text-gray-950">
+            <ArrowLeft className="h-4 w-4" /> Gestión de soportes
+          </button>
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-50 text-amber-800"><CalendarDays className="h-5 w-5" /></span>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500">Reserva comercial por cara</p>
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-950">{name || 'Soporte'}</h1>
             </div>
-            {form.from && form.until && <div className="mt-4 border border-amber-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800">La Card mostrará: <strong>Reservado desde {displayDate(form.from)} a {displayDate(form.until)}</strong></div>}
-          </div>}
-
-          <div className="flex flex-col gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
-            <button onClick={() => navigate(`/dashboard/soportes/${encodeURIComponent(canonicalId || '')}/edit`)} className="rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Volver a editar soporte</button>
-            <button disabled={saving} onClick={save} className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-950 px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50">{saving && <Loader2 className="h-4 w-4 animate-spin" />}{saving ? 'Guardando…' : 'Guardar período'}</button>
           </div>
-        </div>
-      </section>
-    </div>
-  </DashboardShell>;
+          <p className="mt-2 text-sm text-gray-500">Cada cara mantiene su propia disponibilidad y período. Reservar una cara no bloquea las demás.</p>
+        </header>
+
+        {error && <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">{error}</div>}
+        {message && <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">{message}</div>}
+        {loading ? (
+          <div className="flex items-center justify-center gap-2 py-16 text-sm text-gray-500"><Loader2 className="h-5 w-5 animate-spin" /> Cargando caras…</div>
+        ) : faces.length === 0 ? (
+          <div className="rounded-xl border border-gray-200 bg-white p-5 text-sm text-gray-600">Este soporte todavía no tiene caras configuradas. Revisá su ficha técnica.</div>
+        ) : (
+          <section className="rounded-xl border border-gray-200 bg-white p-5 sm:p-6">
+            <div className="space-y-5">
+              <div>
+                <label htmlFor="reservation-face-page" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-gray-600">Cara a gestionar</label>
+                <select id="reservation-face-page" value={faceKey} onChange={(event) => {
+                  const selected = faces.find((face) => face.face_key === event.target.value);
+                  if (selected) applyFace(selected);
+                }} className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm font-semibold text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">
+                  {faces.map((face) => <option key={face.face_key} value={face.face_key}>{face.label} · {face.availability === 'reservado' ? 'Reservada' : 'Disponible'}</option>)}
+                </select>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 px-3.5 py-3">
+                <span className="text-sm font-semibold text-gray-800">{faces.find((face) => face.face_key === faceKey)?.label}</span>
+                <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${form.disponibilidad === 'reservado' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}`}>{form.disponibilidad === 'reservado' ? 'Reservada' : 'Disponible'}</span>
+              </div>
+
+              <div>
+                <label htmlFor="reservation-face-status" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-gray-600">Disponibilidad</label>
+                <select id="reservation-face-status" value={form.disponibilidad} onChange={(event) => setForm((current) => ({ ...current, disponibilidad: event.target.value as Form['disponibilidad'] }))} className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm font-semibold text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">
+                  <option value="disponible">Disponible</option>
+                  <option value="reservado">Reservada</option>
+                </select>
+              </div>
+
+              {form.disponibilidad === 'reservado' && (
+                <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-4">
+                  <h2 className="text-sm font-bold text-gray-900">Período reservado</h2>
+                  <p className="mt-1 text-xs text-gray-600">Estas fechas se aplican únicamente a la cara seleccionada.</p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div><label htmlFor="reservation-face-from" className="mb-1 block text-xs font-semibold text-gray-700">Desde</label><input id="reservation-face-from" type="date" value={form.from} onChange={(event) => setForm((current) => ({ ...current, from: event.target.value }))} className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]" /></div>
+                    <div><label htmlFor="reservation-face-until" className="mb-1 block text-xs font-semibold text-gray-700">Hasta</label><input id="reservation-face-until" type="date" value={form.until} onChange={(event) => setForm((current) => ({ ...current, until: event.target.value }))} className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]" /></div>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-col-reverse gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+                <button type="button" onClick={() => navigate('/dashboard/soportes')} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-xs font-semibold text-gray-700 hover:bg-gray-50">Volver al inventario</button>
+                <button type="button" onClick={save} disabled={saving} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gray-950 px-4 text-xs font-semibold text-white hover:bg-gray-800 disabled:opacity-50">
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{saving ? 'Guardando…' : 'Guardar disponibilidad'}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+    </DashboardShell>
+  );
 }

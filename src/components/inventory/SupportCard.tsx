@@ -24,6 +24,27 @@ interface SupportCardProps {
 
 const cardBase = 'overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
 
+function FaceAvailability({ item }: { item: InventoryItem }) {
+  const faces = item.faces || [];
+  if (faces.length === 0) return null;
+  const reserved = faces.filter((face) => face.availability === 'reservado').length;
+  return (
+    <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5" aria-label="Disponibilidad por cara">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold text-slate-700">{faces.length} {faces.length === 1 ? 'cara' : 'caras'}</span>
+        <span className="text-[10px] font-medium text-slate-500">{reserved} reservada{reserved === 1 ? '' : 's'}</span>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {faces.map((face) => (
+          <span key={face.face_key} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${face.availability === 'reservado' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}`}>
+            {face.label}: {face.availability === 'reservado' ? `Reservada${face.reserved_from ? ` · ${face.reserved_from.slice(8, 10)}/${face.reserved_from.slice(5, 7)}${face.reserved_until ? '–' + face.reserved_until.slice(8, 10) + '/' + face.reserved_until.slice(5, 7) : ''}` : ''}` : 'Disponible'}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SupportCard({ item, variant = 'catalog', selectable = false, onRemove, imagePriority = false }: SupportCardProps) {
   const navigate = useNavigate();
   const { isSelected, toggleSelect } = useSelection();
@@ -78,6 +99,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         <div className="p-5 sm:p-6">
           {titleBlock}
           <div className="mt-5"><FactStrip item={item} /></div>
+          <FaceAvailability item={item} />
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
           <button type="button" onClick={openDetail} className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white hover:bg-slate-800">
             Ver soporte <ArrowRight className="h-4 w-4" />
@@ -95,6 +117,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         <div className="p-4 sm:p-5">
           {titleBlock}
           <div className="mt-5"><FactStrip item={item} /></div>
+          <FaceAvailability item={item} />
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
           <div className="mt-5 flex gap-3">
             {canSelectMap ? (
@@ -138,6 +161,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
             </span>
           </div>
           <div className="mt-5"><FactStrip item={item} /></div>
+          <FaceAvailability item={item} />
           <div className="mt-5 grid grid-cols-2 gap-3">
             <button type="button" onClick={() => navigate(`/dashboard/soportes/${encodeURIComponent(item.canonical_id)}/edit`)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50">
               <Pencil className="h-3.5 w-3.5" /> Editar
@@ -168,6 +192,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
       <div className="p-4 sm:p-5">
         {titleBlock}
         <div className="mt-5"><FactStrip item={item} /></div>
+          <FaceAvailability item={item} />
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
         <div className="mt-5 flex gap-3">
           {canSelect ? (

@@ -263,6 +263,15 @@ export function SupportListView(props: Props) {
                         <td className="px-3 py-2.5">
                           <p className="font-semibold text-gray-800 capitalize">{item.ciudad?.replace('-', ' ')}</p>
                           <p className="text-[11px] text-gray-500">{item.tipo_soporte}</p>
+                          {item.faces && item.faces.length > 0 && (
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {item.faces.map((face) => (
+                                <span key={face.face_key} className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${face.availability === 'reservado' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
+                                  {face.label}: {face.availability === 'reservado' ? `Reservada${face.reserved_from ? ` · ${face.reserved_from.slice(8, 10)}/${face.reserved_from.slice(5, 7)}${face.reserved_until ? '–' + face.reserved_until.slice(8, 10) + '/' + face.reserved_until.slice(5, 7) : ''}` : ''}` : 'Disponible'}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </td>
                         <td className="px-3 py-2.5">
                           <StatusBadge status={item.active === false ? 'archived' : item.disponibilidad} />
@@ -320,6 +329,15 @@ export function SupportListView(props: Props) {
                     <span className="text-gray-500 capitalize">{item.ciudad?.replace('-', ' ')}</span>
                     <span className="font-semibold text-gray-900">{formatSupportCurrency(total, item.pricing?.currency || 'ARS')}</span>
                   </div>
+                  {item.faces && item.faces.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Disponibilidad por cara">
+                      {item.faces.map((face) => (
+                        <span key={face.face_key} className={`rounded-full px-2 py-1 text-[10px] font-bold ${face.availability === 'reservado' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
+                          {face.label}: {face.availability === 'reservado' ? `Reservada${face.reserved_from ? ` · ${face.reserved_from.slice(8, 10)}/${face.reserved_from.slice(5, 7)}${face.reserved_until ? '–' + face.reserved_until.slice(8, 10) + '/' + face.reserved_until.slice(5, 7) : ''}` : ''}` : 'Disponible'}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={() => navigate(`/dashboard/soportes/${encodeURIComponent(item.canonical_id)}/edit`)}
