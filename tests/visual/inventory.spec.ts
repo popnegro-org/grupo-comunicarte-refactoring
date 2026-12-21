@@ -34,7 +34,7 @@ test.describe('Inventario · regresión visual', () => {
     });
     await page.reload();
     const card = page.getByRole('article').first();
-    await expect(card.getByRole('img', { name: 'Imagen no disponible' })).toBeVisible();
+    await expect(card.getByRole('img', { name: 'Sin imagen del soporte' })).toBeVisible();
     await expect(card.locator('[class*="aspect-[16/9]"]')).toBeVisible();
   });
 

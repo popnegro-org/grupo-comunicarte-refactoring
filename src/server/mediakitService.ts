@@ -74,7 +74,10 @@ export async function handleMediakitRequest(body: any): Promise<{
     }
 
     const { lead, selectedIds } = body as MediakitRequestBody;
-    const requestedFaces = body.selectedFaces && typeof body.selectedFaces === 'object' && !Array.isArray(body.selectedFaces) ? body.selectedFaces as Record<string, unknown> : {};
+    if (body.selectedFaces !== undefined && (!body.selectedFaces || typeof body.selectedFaces !== 'object' || Array.isArray(body.selectedFaces))) {
+      return { statusCode: 400, response: { status: 'error', message: 'La selección de caras tiene un formato inválido.' } };
+    }
+    const requestedFaces = body.selectedFaces ? body.selectedFaces as Record<string, unknown> : {};
     const uniqueSelectedIds = Array.from(new Set((selectedIds || []).filter((id): id is string => typeof id === 'string' && id.trim().length > 0)));
     if (Object.keys(requestedFaces).some((supportId) => !uniqueSelectedIds.includes(supportId))) {
       return { statusCode: 400, response: { status: 'error', message: 'La selección de caras incluye soportes que no forman parte del Media Kit.' } };
