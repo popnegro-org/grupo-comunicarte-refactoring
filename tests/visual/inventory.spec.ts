@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+async function openMobileViewSelector(page: import('@playwright/test').Page) {
+  const filters = page.locator('[data-inventory-toolbar] button[aria-controls="mobile-inventory-filters"]');
+  if ((page.viewportSize()?.width ?? 1024) < 768) await filters.click();
+}
+
+
 const image = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#e5e7eb"/><rect x="70" y="70" width="1460" height="760" rx="28" fill="#cbd5e1"/><circle cx="800" cy="390" r="100" fill="#94a3b8"/><path d="M650 610h300" stroke="#64748b" stroke-width="28" stroke-linecap="round"/></svg>',
 );
@@ -124,6 +130,7 @@ test.describe('Inventario · regresión visual', () => {
 
 
   test('mapa responsive: marcadores y encuadre', async ({ page }, testInfo) => {
+    await openMobileViewSelector(page);
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
     const map = page.locator('.leaflet-container');
     await expect(map).toBeVisible();
@@ -164,6 +171,7 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('mapa mantiene tipologías normalizadas y detalle en escritorio/móvil', async ({ page }, testInfo) => {
+    await openMobileViewSelector(page);
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
     await expect(page.locator('.leaflet-container')).toBeVisible();
     const markers = page.locator('.leaflet-marker-icon');
@@ -200,9 +208,11 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.getByRole('heading', { name: 'Inventario de soportes', exact: true })).toHaveCount(0);
     await expect(page.getByText('Explorá ubicaciones, compará formatos y armá tu selección.')).toHaveCount(0);
     await expect(page.getByText(/\d+ resultados/)).toHaveCount(0);
+    await openMobileViewSelector(page);
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
     await expect(page.locator('.leaflet-container')).toBeVisible();
     await expect(page.getByText(/\d+ soportes en esta vista/)).toHaveCount(0);
+    await expect(page.getByRole('complementary', { name: 'Referencias del mapa' })).toHaveCount(0);
   });
 
   test('soporte destacado muestra la etiqueta editorial', async ({ page }) => {
@@ -218,7 +228,7 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('el filtro comercial muestra las Pantallas LED tipificadas en Neon y oculta estados internos', async ({ page }) => {
-    const mobileFilters = page.getByRole('button', { name: /Filtros/ });
+    const mobileFilters = page.locator('[data-inventory-toolbar] button[aria-controls="mobile-inventory-filters"]');
     if (await mobileFilters.isVisible()) await mobileFilters.click();
     const typeFilter = page.getByRole('combobox', { name: /tipo de soporte/i });
     await typeFilter.selectOption('pantallas_led');
@@ -258,14 +268,14 @@ test.describe('Inventario · regresión visual', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.reload();
     }
+    await openMobileViewSelector(page);
     const controls = [
       page.getByRole('textbox', { name: 'Buscar soportes' }),
       page.getByRole('button', { name: 'Buscar soportes cerca de mi ubicación' }),
-      page.getByRole('button', { name: /Filtros/ }),
+      page.locator('[data-inventory-toolbar] button[aria-controls="mobile-inventory-filters"]'),
       page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }),
       page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Catálogo' }),
     ];
-    if (testInfo.project.name === 'chromium-mobile') await page.getByRole('button', { name: /Filtros/ }).click();
     const carouselControls = page.locator('article').first().locator('button[aria-label="Imagen anterior"], button[aria-label="Imagen siguiente"], button[aria-label^="Ver recurso"]');
     for (const control of await carouselControls.all()) {
       await expect(control).toBeVisible();
@@ -283,38 +293,86 @@ test.describe('Inventario · regresión visual', () => {
     }
   });
 
-  test('la barra de selección acompaña al catálogo y abre el Media Kit', async ({ page }, testInfo) => {
-    await expect(page.getByText('soportes seleccionados', { exact: false })).toHaveCount(0);
+  test('el encabezado mantiene el acceso al Media Kit sin un indicador negro fijo', async ({ page }) => {
     await page.getByRole('button', { name: 'Seleccionar' }).first().click();
-    const selectionBar = page.locator('div.fixed.inset-x-0.bottom-0').filter({ has: page.getByRole('link', { name: 'Ver Media Kit →' }) });
-    await expect(selectionBar).toBeVisible();
-    await expect(selectionBar).toContainText('1 soporte en tu Media Kit');
-    await selectionBar.getByRole('link', { name: 'Ver Media Kit →' }).click();
-    await expect(page).toHaveURL(/\/media-kit$/);
-    await expect(page.getByText('1 soporte', { exact: false }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: '+ Agregar más soportes' })).toBeVisible();
-    await expect(page.locator('article').first().getByRole('button', { name: 'Quitar', exact: true })).toBeVisible();
-    if (testInfo.project.name === 'chromium-mobile') {
-      await page.getByRole('button', { name: 'Abrir menú' }).click();
-      await expect(page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
-    } else {
-      await expect(page.locator('header').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
-    }
-    await expect(page.locator('article').first()).toHaveClass(/border-emerald-300/);
+    await expect(page.locator('div.fixed.inset-x-0.bottom-0')).toHaveCount(0);
+    const access = page.getByRole('button', { name: 'Abrir Media Kit, 1 soporte seleccionado' });
+    await expect(access).toBeVisible();
+    await access.click();
+    await expect(page.getByRole('dialog', { name: 'Tu Media Kit' })).toBeVisible();
+    await expect(page.getByRole('dialog').getByText('Pórtico Acceso Norte')).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('link', { name: 'Solicitar propuesta' })).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('link', { name: 'Revisar en página' })).toHaveCount(0);
   });
 
-  test('la barra de selección permanece disponible al alternar entre catálogo y mapa', async ({ page }) => {
+  test('la selección y el acceso al Media Kit persisten al alternar entre catálogo y mapa', async ({ page }) => {
     await page.getByRole('button', { name: 'Seleccionar' }).first().click();
-    const mediaKitLink = page.getByRole('link', { name: 'Ver Media Kit →' });
-    await expect(mediaKitLink).toBeVisible();
+    const access = page.getByRole('button', { name: 'Abrir Media Kit, 1 soporte seleccionado' });
+    await expect(access).toBeVisible();
+    await openMobileViewSelector(page);
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
     await expect(page.locator('.leaflet-container')).toBeVisible();
-    await expect(mediaKitLink).toBeVisible();
-    await expect(page.locator('div.fixed.inset-x-0.bottom-0').filter({ has: mediaKitLink })).toContainText('1 soporte en tu Media Kit');
+    await expect(access).toBeVisible();
+    await expect(page.locator('div.fixed.inset-x-0.bottom-0')).toHaveCount(0);
+  });
+
+  test('al elegir una cara, el rotador muestra su fotografía documentada', async ({ page }) => {
+    const faceSur = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="45"><rect width="80" height="45" fill="#0f766e"/></svg>');
+    const faceNorte = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="45"><rect width="80" height="45" fill="#1d4ed8"/></svg>');
+    await page.route('**/api/supports', async (route) => {
+      const withFaceMedia = { ...fixture, data: fixture.data.map((item, index) => index === 0 ? {
+        ...item,
+        media: [
+          { id: 1, url: image, media_type: 'image', active: true, metadata: { role: 'cover' } },
+          { id: 2, url: faceSur, media_type: 'image', active: true, metadata: { role: 'gallery', face_key: 'face-sur' } },
+          { id: 3, url: faceNorte, media_type: 'image', active: true, metadata: { role: 'gallery', face_key: 'face-norte' } },
+        ],
+      } : item) };
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(withFaceMedia) });
+    });
+    await page.reload();
+    const card = page.getByRole('article').first();
+    const imageElement = card.locator('img').first();
+    await expect(imageElement).toHaveAttribute('src', image);
+    await card.getByRole('checkbox', { name: /Cara Sur/ }).check();
+    await expect(imageElement).toHaveAttribute('src', faceSur);
+    await card.getByRole('checkbox', { name: /Cara Norte/ }).check();
+    await expect(imageElement).toHaveAttribute('src', faceNorte);
+  });
+
+
+  test('los avisos de estado y destacado comparten la misma línea superior de la imagen', async ({ page }) => {
+    await page.route('**/api/supports', async (route) => {
+      const featuredFixture = { ...fixture, data: fixture.data.map((item, index) => index === 0 ? { ...item, isFeatured: true } : item) };
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(featuredFixture) });
+    });
+    await page.reload();
+    const card = page.getByRole('article').first();
+    const status = card.locator('div.absolute.left-3.top-3');
+    const featured = card.locator('span.absolute.right-3.top-3');
+    await expect(status).toBeVisible();
+    await expect(featured).toHaveText('Destacado');
+    const [statusBox, featuredBox] = await Promise.all([status.boundingBox(), featured.boundingBox()]);
+    expect(statusBox).not.toBeNull();
+    expect(featuredBox).not.toBeNull();
+    expect(Math.abs((statusBox?.y ?? 0) - (featuredBox?.y ?? 0))).toBeLessThan(1);
+  });
+
+  test('el indicador del soporte seleccionado usa el icono de bolsa y no agrega texto sobre el mapa', async ({ page }, testInfo) => {
+    await page.getByRole('button', { name: 'Seleccionar', exact: true }).first().click();
+    await openMobileViewSelector(page);
+    await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
+    const marker = page.locator('.leaflet-marker-icon').first();
+    await expect(marker).toBeVisible();
+    const html = await marker.evaluate((element) => element.innerHTML);
+    expect(html).toContain('M6 7h12l1 14H5L6 7Z');
+    expect(html).toContain('En tu Media Kit');
+    expect(html).not.toContain('Seleccionado</span>');
+    if (testInfo.project.name === 'chromium-mobile') await expect(page.locator('div.fixed.inset-x-0.bottom-0')).toHaveCount(0);
   });
 
   test('limpiar filtros aparece con filtros activos y restaura el inventario', async ({ page }) => {
-    const mobileFilters = page.getByRole('button', { name: /Filtros/ });
+    const mobileFilters = page.locator('[data-inventory-toolbar] button[aria-controls="mobile-inventory-filters"]');
     if (await mobileFilters.isVisible()) await mobileFilters.click();
     const plaza = page.getByRole('combobox', { name: /plaza/i });
     const clear = page.getByRole('button', { name: 'Limpiar todos los filtros' });
@@ -369,6 +427,7 @@ test.describe('Inventario · regresión visual', () => {
       await page.reload();
       await expect(page.getByRole('article')).toHaveCount(3);
     }
+    await openMobileViewSelector(page);
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
     const markers = page.locator('.leaflet-marker-icon');
     await expect(markers).toHaveCount(2);

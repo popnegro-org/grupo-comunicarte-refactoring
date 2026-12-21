@@ -83,7 +83,7 @@ export function Navbar() {
               type="button"
               onClick={() => setMediakitOpen(true)}
               className="relative flex h-11 items-center gap-2 rounded-lg border border-zinc-200 px-3 text-sm font-semibold text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
-              aria-label={selectedCount > 0 ? `Abrir Media Kit, ${selectedCount} soportes seleccionados` : 'Abrir Media Kit'}
+              aria-label={selectedCount > 0 ? `Abrir Media Kit, ${selectedCount} ${selectedCount === 1 ? 'soporte seleccionado' : 'soportes seleccionados'}` : 'Abrir Media Kit'}
             >
               <Layers className="h-4 w-4" aria-hidden="true" />
               <span>Media Kit</span>
@@ -115,7 +115,7 @@ export function Navbar() {
               type="button"
               onClick={() => setMediakitOpen(true)}
               className="relative flex h-11 items-center justify-center gap-2 rounded-lg border border-zinc-200 px-3 text-xs font-semibold text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
-              aria-label={selectedCount > 0 ? `Abrir Media Kit, ${selectedCount} soportes seleccionados` : 'Abrir Media Kit'}
+              aria-label={selectedCount > 0 ? `Abrir Media Kit, ${selectedCount} ${selectedCount === 1 ? 'soporte seleccionado' : 'soportes seleccionados'}` : 'Abrir Media Kit'}
             >
               <Layers className="h-4 w-4" aria-hidden="true" />
               <span aria-live="polite">Media Kit ({selectedCount})</span>

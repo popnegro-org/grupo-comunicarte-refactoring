@@ -25,9 +25,11 @@ function thumbnailUrl(url: string, kind: string) {
   return `${url}${url.includes('?') ? '&' : '?'}variant=thumbnail`;
 }
 
-export function mediaSlides(item: InventoryItem) {
+export interface SupportMediaSlide { url: string; kind: string; faceKey?: string }
+
+export function mediaSlides(item: InventoryItem): SupportMediaSlide[] {
   const media = (item.media || []).filter((entry) => entry.active !== false && entry.url).slice(0, 3);
-  if (media.length) return media.map((entry) => ({ url: thumbnailUrl(entry.url, entry.media_type), kind: entry.media_type }));
+  if (media.length) return media.map((entry) => ({ url: thumbnailUrl(entry.url, entry.media_type), kind: entry.media_type, ...(typeof entry.metadata?.face_key === 'string' ? { faceKey: entry.metadata.face_key } : {}) }));
   const coverVideo = item.technical?.metadata?.cover_media_type === 'video';
   return (item.imageUrls || []).filter(Boolean).slice(0, 3).map((url, index) => ({
     url: thumbnailUrl(url, 'image'),

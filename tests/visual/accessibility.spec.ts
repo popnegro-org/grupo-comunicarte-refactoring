@@ -1,6 +1,15 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+async function openMobileViewSelector(page: import('@playwright/test').Page) {
+  const filters = page.locator('[data-inventory-toolbar] button[aria-controls="mobile-inventory-filters"]');
+  if (await filters.isVisible()) {
+    const viewGroup = page.getByRole('group', { name: 'Modo de visualización del inventario' });
+    if (!(await viewGroup.isVisible())) await filters.click();
+  }
+}
+
+
 async function mockPublicSupports(page: import('@playwright/test').Page) {
   await page.route('**/api/supports', async route => {
     await route.fulfill({
@@ -56,6 +65,7 @@ test.describe('Accesibilidad · navegación y formularios', () => {
   test('el selector Mapa/Catálogo comunica el estado y responde a Enter', async ({ page }) => {
     await page.goto('/inventario');
     await waitForPageTransition(page);
+    await openMobileViewSelector(page);
 
     const group = page.getByRole('group', { name: 'Modo de visualización del inventario' });
     const mapButton = group.getByRole('button', { name: 'Mapa' });
@@ -105,6 +115,7 @@ test.describe('Accesibilidad · navegación y formularios', () => {
       await waitForPageTransition(page);
 
       if (path === '/inventario') {
+        await openMobileViewSelector(page);
         await expect(page.getByRole('group', { name: 'Modo de visualización del inventario' })).toBeVisible();
       } else if (path === '/contacto') {
         await expect(page.getByRole('heading', { name: 'Contanos qué necesitás' })).toBeVisible();

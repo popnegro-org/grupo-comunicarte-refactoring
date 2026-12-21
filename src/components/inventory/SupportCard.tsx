@@ -24,13 +24,13 @@ interface SupportCardProps {
 
 const cardBase = 'overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
 
-function FaceSelection({ item, onToggle, isSelected }: { item: InventoryItem; onToggle: (item: InventoryItem, faceKey: string) => void; isSelected: (supportId: string, faceKey: string) => boolean }) {
+function FaceSelection({ item, onToggle, isSelected, onPreview }: { item: InventoryItem; onToggle: (item: InventoryItem, faceKey: string) => void; isSelected: (supportId: string, faceKey: string) => boolean; onPreview: (faceKey: string) => void }) {
   if ((item.faces || []).length < 2) return null;
   return <fieldset className="mt-4 min-w-0 rounded-xl border border-slate-200 p-3">
     <legend className="px-1 text-[11px] font-bold text-slate-700">Elegí las caras para tu Media Kit</legend>
     <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
       {(item.faces || []).map(face => <label key={face.face_key} className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 text-xs font-semibold ${face.availability === 'disponible' ? 'border-slate-200 bg-white text-slate-800' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
-        <input type="checkbox" checked={isSelected(item.canonical_id, face.face_key)} disabled={face.availability !== 'disponible'} onChange={() => onToggle(item, face.face_key)} className="h-4 w-4 shrink-0 accent-[#009966]" />
+        <input type="checkbox" checked={isSelected(item.canonical_id, face.face_key)} disabled={face.availability !== 'disponible'} onChange={() => { onToggle(item, face.face_key); onPreview(face.face_key); }} className="h-4 w-4 shrink-0 accent-[#009966]" />
         <span className="min-w-0 flex-1 break-words">{face.label}</span><span className="shrink-0 text-[10px]">{face.availability === 'disponible' ? 'Disponible' : 'Reservada'}</span>
       </label>)}
     </div>
@@ -71,6 +71,10 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   const slides = mediaSlides(item);
   const [slide, setSlide] = useState(0);
   const index = slides.length ? Math.min(slide, slides.length - 1) : 0;
+  const previewFace = (faceKey: string) => {
+    const matchingSlide = slides.findIndex((entry) => entry.faceKey === faceKey);
+    if (matchingSlide >= 0) setSlide(matchingSlide);
+  };
   const period = reservationPeriod(item);
   const locationUrl = `/inventario?plaza=${item.ciudad}&tipo=${item.tipo_soporte}&vista=mapa&soporte=${encodeURIComponent(item.canonical_id)}`;
   const detailUrl = locationUrl;
@@ -95,7 +99,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
       />
       <div className="absolute left-3 top-3"><StatusBadge item={item} /></div>
       {item.isFeatured && (
-        <span className={`absolute right-3 ${variant === 'selectable' ? 'top-12' : 'top-3'} rounded-full bg-amber-300 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-950 shadow-sm`}>
+        <span className="absolute right-3 top-3 rounded-full bg-amber-300 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-950 shadow-sm">
           Destacado
         </span>
       )}
@@ -136,7 +140,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           {titleBlock}
           <div className="mt-5"><FactStrip item={item} /></div>
           {!canSelectMap && <FaceAvailability item={item} />}
-          {canSelectMap && <FaceSelection item={item} onToggle={toggleFaceSelect} isSelected={isFaceSelected} />}
+          {canSelectMap && <FaceSelection item={item} onToggle={toggleFaceSelect} isSelected={isFaceSelected} onPreview={previewFace} />}
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
           <div className="mt-5 flex min-w-0 flex-wrap gap-2">
             {canSelectMap ? (
@@ -206,7 +210,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         {titleBlock}
         <div className="mt-5"><FactStrip item={item} /></div>
           {!canSelect && <FaceAvailability item={item} />}
-          {canSelect && <FaceSelection item={item} onToggle={toggleFaceSelect} isSelected={isFaceSelected} />}
+          {canSelect && <FaceSelection item={item} onToggle={toggleFaceSelect} isSelected={isFaceSelected} onPreview={previewFace} />}
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
         <div className="mt-5 flex min-w-0 flex-wrap gap-2">
           {canSelect ? (

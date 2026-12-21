@@ -1,6 +1,8 @@
 import { test, expect } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 
+
+
 const supportFixture = {
   status: 'success',
   data: [{
@@ -134,7 +136,7 @@ test.describe('Accesibilidad WCAG · rutas críticas', () => {
   test('los cambios de filtros no desplazan el foco fuera del control activo', async ({ page }) => {
     await page.goto('/inventario');
     const isMobile = (page.viewportSize()?.width ?? 1024) < 768;
-    const mobileFilters = page.getByRole('button', { name: /Filtros/ });
+    const mobileFilters = page.locator('[data-inventory-toolbar] button[aria-controls="mobile-inventory-filters"]');
     const plazaFilter = isMobile
       ? page.locator('#mobile-inventory-filters').getByRole('combobox').first()
       : page.getByLabel('Filtrar por plaza');
@@ -149,7 +151,10 @@ test.describe('Accesibilidad WCAG · rutas críticas', () => {
   });
 
   test('Mapa y Catálogo son botones accesibles y operables con teclado', async ({ page }) => {
+    await page.route('**/api/supports', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: [] }) }));
     await page.goto('/inventario');
+    const filters = page.locator('[data-inventory-toolbar] button[aria-controls="mobile-inventory-filters"]');
+    if ((page.viewportSize()?.width ?? 1024) < 768) await filters.click();
     const group = page.getByRole('group', { name: 'Modo de visualización del inventario' });
     const catalog = group.getByRole('button', { name: 'Catálogo' });
     const map = group.getByRole('button', { name: 'Mapa' });

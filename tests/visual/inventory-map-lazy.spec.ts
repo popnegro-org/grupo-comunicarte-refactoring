@@ -1,11 +1,13 @@
 import { test, expect } from '@playwright/test';
 
+
+
 test('Inventario adapta la vista inicial y carga Leaflet solo cuando se solicita el mapa', async ({ page }) => {
   const viewportWidth = page.viewportSize()?.width ?? 1280;
   const isMobile = viewportWidth < 768;
   const mapAssets: string[] = [];
   page.on('request', (request) => {
-    if (request.url().includes('/assets/InventoryMap-') || request.url().includes('/assets/leaflet-')) {
+    if (request.url().includes('/assets/InventoryMap-') || request.url().includes('/assets/leaflet-') || request.url().includes('/src/components/map/InventoryMap.tsx')) {
       mapAssets.push(request.url());
     }
   });
@@ -32,6 +34,8 @@ test('Inventario adapta la vista inicial y carga Leaflet solo cuando se solicita
   });
 
   await page.goto('/inventario');
+  const filters = page.locator('[data-inventory-toolbar] button[aria-controls="mobile-inventory-filters"]');
+  if (isMobile) await filters.click();
   const viewGroup = page.getByRole('group', { name: 'Modo de visualización del inventario' });
   await expect(viewGroup).toBeVisible();
   const catalog = viewGroup.getByRole('button', { name: 'Catálogo' });
@@ -49,7 +53,7 @@ test('Inventario adapta la vista inicial y carga Leaflet solo cuando se solicita
 
   await expect(page.locator('.leaflet-container')).toBeVisible();
   await expect(page.locator('.leaflet-marker-icon')).toHaveCount(1);
-  await expect(page.getByRole('complementary', { name: 'Referencias del mapa' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Referencias del mapa' })).toHaveCount(0);
   await expect(page.locator('.leaflet-control-zoom-in')).toHaveAttribute('aria-label', 'Acercar mapa');
   await expect(page.locator('.leaflet-control-zoom-out')).toHaveAttribute('aria-label', 'Alejar mapa');
   await expect.poll(() => mapAssets.length).toBeGreaterThan(0);

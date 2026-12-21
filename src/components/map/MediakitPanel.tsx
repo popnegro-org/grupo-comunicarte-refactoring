@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ArrowRight, Check } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { InventoryItem, isMobileRoute } from '../../types';
 import { useSelection } from '../../context/SelectionContext';
 
@@ -130,21 +129,15 @@ export function MediakitPanel({ selectedItems, onClose }: MediakitPanelProps) {
               {selectedItems.length ? 'Solicitar propuesta' : 'Explorar inventario'}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <Link
-                to="/media-kit"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-gray-200 px-5 text-sm font-semibold text-gray-900 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-              >
-                Revisar en página
-              </Link>
+            {selectedItems.length > 0 && (
               <button
                 type="button"
                 onClick={onClose}
-                className="h-11 rounded-xl border border-gray-200 px-5 text-sm font-semibold text-gray-900 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+                className="h-11 rounded-xl border border-gray-200 px-5 text-sm font-semibold text-gray-900 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2"
               >
                 Seguir seleccionando
               </button>
-            </div>
+            )}
           </div>
         </div>
       </aside>

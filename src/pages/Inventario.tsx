@@ -7,8 +7,8 @@ import { toInventoryPresentationItem } from '../lib/inventoryPresentationAdapter
 import { SupportCardGrid } from '../components/inventory/SupportCardGrid';
 import { useSelection } from '../context/SelectionContext';
 import { Button } from '../components/ui/Button';
-import { Link, useSearchParams, useLocation } from 'react-router-dom';
-import { Loader2, AlertCircle, RefreshCw, Layers } from 'lucide-react';
+import { useSearchParams, useLocation } from 'react-router-dom';
+import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 
 type DisponibilidadFilter = Disponibilidad | 'todos';
 
@@ -70,7 +70,7 @@ export default function Inventario() {
   const [searchText, setSearchText] = useState(queryParam);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
-  const { selectedCount, showToast } = useSelection();
+  const { showToast } = useSelection();
 
   const handleResetFilters = useCallback(() => {
     setSelectedPlaza('todos');
@@ -221,22 +221,7 @@ export default function Inventario() {
           )}
         </div>
       </div>
-      {selectedCount > 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-6">
-          <div className="pointer-events-auto mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-2xl border border-gray-800 bg-gray-950 px-4 py-3 text-white shadow-[0_16px_48px_rgba(0,0,0,0.24)] sm:px-5">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10"><Layers className="h-4 w-4" aria-hidden="true" /></span>
-              <div className="min-w-0">
-                <p className="text-sm font-bold" aria-live="polite">{selectedCount} {selectedCount === 1 ? 'soporte en tu Media Kit' : 'soportes en tu Media Kit'}</p>
-                <p className="hidden truncate text-xs text-gray-300 sm:block">Tu selección se conserva mientras explorás el inventario.</p>
-              </div>
-            </div>
-            <Link to="/media-kit" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-white px-4 text-xs font-bold text-gray-950 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 sm:text-sm">
-              Ver Media Kit →
-            </Link>
-          </div>
-        </div>
-      )}
+
     </div>
   );
 }

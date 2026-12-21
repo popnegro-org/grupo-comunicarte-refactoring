@@ -56,7 +56,7 @@ export function InventoryToolbar({
         <Input
           value={searchText}
           onChange={(event) => setSearchText(event.target.value)}
-          placeholder="Buscar soporte o ubicación..."
+          placeholder="Buscar"
           aria-label="Buscar soportes"
           className="h-11 rounded-xl bg-gray-50 pl-9 text-sm transition-colors focus:bg-white"
         />
@@ -116,11 +116,15 @@ export function InventoryToolbar({
           {activeFilterCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] text-white">{activeFilterCount}</span>}
           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileFiltersOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
-        {mobileFiltersOpen && <div id="mobile-inventory-filters" className="absolute right-0 top-12 z-50 grid w-[min(88vw,340px)] gap-2 rounded-xl border border-gray-200 bg-white p-3 shadow-xl">
+        {mobileFiltersOpen && <div id="mobile-inventory-filters" className="absolute right-0 top-12 z-50 grid max-h-[min(78dvh,520px)] w-[min(88vw,340px)] gap-2 overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white p-3 shadow-xl">
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Plaza<select value={selectedPlaza} onChange={event => setSelectedPlaza(event.target.value as Plaza | 'todos')} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm focus-visible:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20"><option value="todos">Todas las plazas</option><option value="mendoza">Mendoza</option><option value="buenos-aires">Buenos Aires</option></select></label>
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Tipo de soporte<select value={selectedTipo} onChange={event => setSelectedTipo(event.target.value as InventoryTypeFilter)} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm focus-visible:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20"><option value="todos">Todos los tipos</option><option value="tradicional">Tradicionales</option><option value="pantallas_led">Pantallas LED</option><option value="led_movil">LED móvil</option></select></label>
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Disponibilidad<select value={selectedDisponibilidad} onChange={event => setSelectedDisponibilidad(event.target.value as DisponibilidadFilter)} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm focus-visible:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20"><option value="todos">Toda disponibilidad</option><option value="disponible">Disponibles</option><option value="reservado">Reservados</option></select></label>
-          <button type="button" onClick={() => setMobileFiltersOpen(false)} className="h-11 rounded-lg bg-slate-900 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2">Aplicar filtros</button>
+          <div className="border-t border-gray-100 pt-3">
+            <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400">Vista</p>
+            <ViewModeToggle viewMode={viewMode} onViewModeChange={onViewModeChange} className="w-full justify-center" />
+          </div>
+          <button type="button" onClick={() => setMobileFiltersOpen(false)} className="h-11 rounded-lg bg-slate-900 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2">Listo</button>
         </div>}
       </div>
       {hasActiveFilters && (
@@ -130,7 +134,7 @@ export function InventoryToolbar({
         </button>
       )}
 
-      <div className="ml-auto flex w-full shrink-0 items-center justify-between gap-2 border-t border-gray-100 pt-2 md:w-auto md:justify-end md:border-0 md:pt-0">
+      <div className="ml-auto hidden shrink-0 items-center justify-end gap-2 md:flex">
         {nearMeActive && (
           <span className="flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-gray-500">
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
