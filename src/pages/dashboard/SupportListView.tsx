@@ -263,7 +263,7 @@ export function SupportListView(props: Props) {
                         <td className="px-3 py-2.5">
                           <p className="font-semibold text-gray-800 capitalize">{item.ciudad?.replace('-', ' ')}</p>
                           <p className="text-[11px] text-gray-500">{item.tipo_soporte}</p>
-                          {item.faces && item.faces.length > 0 && (
+                          {item.faces && (item.faces.length > 1 || item.faces.some((face) => face.availability === 'reservado')) && (
                             <div className="mt-1 flex flex-wrap gap-1">
                               {item.faces.map((face) => (
                                 <span key={face.face_key} className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${face.availability === 'reservado' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
@@ -329,7 +329,7 @@ export function SupportListView(props: Props) {
                     <span className="text-gray-500 capitalize">{item.ciudad?.replace('-', ' ')}</span>
                     <span className="font-semibold text-gray-900">{formatSupportCurrency(total, item.pricing?.currency || 'ARS')}</span>
                   </div>
-                  {item.faces && item.faces.length > 0 && (
+                  {item.faces && (item.faces.length > 1 || item.faces.some((face) => face.availability === 'reservado')) && (
                     <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Disponibilidad por cara">
                       {item.faces.map((face) => (
                         <span key={face.face_key} className={`rounded-full px-2 py-1 text-[10px] font-bold ${face.availability === 'reservado' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>

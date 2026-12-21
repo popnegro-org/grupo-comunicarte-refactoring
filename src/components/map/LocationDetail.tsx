@@ -105,7 +105,7 @@ export function LocationDetail({ item }: LocationDetailProps) {
               </section>
             )}
 
-            {item.faces && item.faces.length > 0 && (
+            {item.faces && (item.faces.length > 1 || item.faces.some((face) => face.availability === 'reservado')) && (
               <section aria-label="Disponibilidad por cara" className="mb-4 rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-700">Disponibilidad por cara</h3>

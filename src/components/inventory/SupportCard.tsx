@@ -27,6 +27,16 @@ const cardBase = 'overflow-hidden rounded-2xl border bg-white transition-all dur
 function FaceAvailability({ item }: { item: InventoryItem }) {
   const faces = item.faces || [];
   if (faces.length === 0) return null;
+  if (faces.length === 1 && faces[0].availability !== 'reservado') return null;
+  if (faces.length === 1) {
+    return (
+      <div className="mt-3">
+        <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-900">
+          {faces[0].label}: Reservada{faces[0].reserved_from ? ` · ${faces[0].reserved_from.slice(8, 10)}/${faces[0].reserved_from.slice(5, 7)}` : ''}
+        </span>
+      </div>
+    );
+  }
   const reserved = faces.filter((face) => face.availability === 'reservado').length;
   return (
     <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5" aria-label="Disponibilidad por cara">
