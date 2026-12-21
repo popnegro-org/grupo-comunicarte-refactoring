@@ -135,8 +135,8 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         <div className="p-4 sm:p-5">
           {titleBlock}
           <div className="mt-5"><FactStrip item={item} /></div>
-          <FaceAvailability item={item} />
-          {canSelectMap && <FaceSelection item={item} onToggle={toggleFaceSelect} isSelected={isFaceSelected} /> }
+          {!canSelectMap && <FaceAvailability item={item} />}
+          {canSelectMap && <FaceSelection item={item} onToggle={toggleFaceSelect} isSelected={isFaceSelected} />}
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
           <div className="mt-5 flex min-w-0 flex-wrap gap-2">
             {canSelectMap ? (
@@ -205,7 +205,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
       <div className="p-4 sm:p-5">
         {titleBlock}
         <div className="mt-5"><FactStrip item={item} /></div>
-          <FaceAvailability item={item} />
+          {!canSelect && <FaceAvailability item={item} />}
           {canSelect && <FaceSelection item={item} onToggle={toggleFaceSelect} isSelected={isFaceSelected} />}
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
         <div className="mt-5 flex min-w-0 flex-wrap gap-2">

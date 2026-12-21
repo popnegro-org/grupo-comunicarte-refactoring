@@ -44,8 +44,8 @@ test.describe('Inventario · regresión visual', () => {
     const grid = page.getByTestId('support-card-grid').locator('div.grid').first();
     await expect.poll(() => grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length)).toBe(1);
     const card = page.getByRole('article').first();
-    await expect(card.getByText('Cara Sur')).toBeVisible();
-    await expect(card.getByText('Cara Norte')).toBeVisible();
+    await expect(card.getByRole('checkbox', { name: /Cara Sur/ })).toBeVisible();
+    await expect(card.getByRole('checkbox', { name: /Cara Norte/ })).toBeVisible();
     await card.getByRole('checkbox', { name: /Cara Sur/ }).check();
     const selected = card.locator('button[aria-pressed="true"]');
     await expect(selected).toBeVisible();
@@ -75,7 +75,7 @@ test.describe('Inventario · regresión visual', () => {
       await page.reload();
       await expect(page.getByRole('article')).toHaveCount(3);
     }
-    await expect(page.locator('article').first().getByText('Disponible', { exact: true })).toBeVisible();
+    await expect(page.locator('article').first().getByText('Disponible', { exact: true }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Consultar disponibilidad' })).toBeVisible();
     if (process.env.VISUAL_BASELINE_MODE !== 'true') {
       await expect(page.getByText('12 × 5 m')).toBeVisible();
