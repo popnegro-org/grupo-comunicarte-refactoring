@@ -23,6 +23,9 @@ test.describe('Dashboard · estructura responsive', () => {
             totalRequests: 3,
             pendingRequests: 1,
             plazaCount: 1,
+            totalFaces: 9,
+            availableFaces: 7,
+            reservedFaces: 2,
           },
         }),
       });
@@ -52,6 +55,9 @@ test.describe('Dashboard · estructura responsive', () => {
     await expect(page.getByText('Tradicionales', { exact: true })).toBeVisible();
     await expect(page.getByText('Pantallas LED', { exact: true })).toBeVisible();
     await expect(page.getByText('LED móvil', { exact: true })).toBeVisible();
+    await expect(page.getByText('Caras disponibles', { exact: true })).toBeVisible();
+    await expect(page.getByText('Caras reservadas', { exact: true })).toBeVisible();
+    await expect(page.getByText('9 caras configuradas', { exact: true })).toBeVisible();
 
     const viewportWidth = page.viewportSize()?.width ?? 0;
     const sidebar = page.locator('aside');
