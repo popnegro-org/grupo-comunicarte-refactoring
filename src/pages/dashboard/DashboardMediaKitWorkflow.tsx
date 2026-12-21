@@ -54,6 +54,7 @@ type LeadRequest = {
   status: WorkflowStatus;
   supportIds: string[];
   supportNames: string[];
+  selectedSupports?: Array<{ canonical_id: string; name: string; selected_face_labels: string[] }>;
   requestScope?: string | null;
   tenantIds?: string[];
   pendingOwnershipCount?: number;
@@ -177,6 +178,7 @@ export default function DashboardMediaKitWorkflow() {
           status: toWorkflowStatus(x.status),
           supportIds: x.supportIds || [],
           supportNames: x.supportNames || x.supportIds || [],
+          selectedSupports: Array.isArray(x.selectedSupports) ? x.selectedSupports : [],
           requestScope: x.requestScope ?? null,
           tenantIds: Array.isArray(x.tenantIds) ? x.tenantIds : [],
           pendingOwnershipCount: Number(x.pendingOwnershipCount || 0),
@@ -461,6 +463,7 @@ export default function DashboardMediaKitWorkflow() {
     image_url: s.image_url,
     imageUrls: s.imageUrls,
     media: s.media,
+    selected_face_labels: selected?.selectedSupports?.find((line) => line.canonical_id === s.canonical_id)?.selected_face_labels || [],
   } as ExportSupport));
 
   const prepareDelivery = async () => {
@@ -679,6 +682,9 @@ export default function DashboardMediaKitWorkflow() {
                     <div><p className="text-slate-500">Ingreso</p><p className="mt-0.5 font-medium text-slate-800">{formatRequestDate(selected.createdAt)}</p></div>
                     <div><p className="text-slate-500">Soportes solicitados</p><p className="mt-0.5 font-medium text-slate-800">{selected.supportIds.length}</p></div>
                   </div>
+                  {selected.selectedSupports && selected.selectedSupports.length > 0 && <ul className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                    {selected.selectedSupports.map((support) => <li key={support.canonical_id} className="text-xs"><p className="font-semibold text-slate-800">{support.name}</p><p className="mt-0.5 text-slate-500">{support.selected_face_labels?.length ? `Caras solicitadas: ${support.selected_face_labels.join(' · ')}` : 'Sin selección por cara'}</p></li>)}
+                  </ul>}
                   <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-900">{selected.kind === 'contact' ? 'Consulta general sin selección de soportes. El seguimiento se realiza desde este registro y los datos de contacto.' : 'Esta solicitud funciona como registro de seguimiento. No hay un negocio/pipeline de CRM vinculado en los datos disponibles; no se inventa una etapa ni un importe de oportunidad.'}</p>
                 </section>
 

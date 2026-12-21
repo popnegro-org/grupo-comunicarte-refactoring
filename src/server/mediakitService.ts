@@ -5,6 +5,7 @@ import { getSupportCatalog } from './supportModel.ts';
 import { eq, desc, inArray } from 'drizzle-orm';
 import { areLockedSupportsCommerciallyEligible, deriveRequestScope } from './tenantAccess.ts';
 import { normalizeIdempotencyKey, requestIdFromIdempotencyKey } from './requestIdempotency.ts';
+import { resolveSelectedFaceKeys, selectedFaceLabels } from './mediakitFaceSelection.ts';
 
 export interface LeadPayload {
   name: string;
@@ -17,6 +18,7 @@ export interface LeadPayload {
 export interface MediakitRequestBody {
   lead: LeadPayload;
   selectedIds: string[];
+  selectedFaces?: Record<string, string[]>;
   idempotencyKey?: string;
 }
 
@@ -43,6 +45,8 @@ export interface MediakitRecord {
   };
   selectedIds: string[];
   selectedSupports: {
+    selected_face_keys: string[];
+    selected_face_labels: string[];
     canonical_id: string;
     name: string;
     ciudad: string;
@@ -70,7 +74,11 @@ export async function handleMediakitRequest(body: any): Promise<{
     }
 
     const { lead, selectedIds } = body as MediakitRequestBody;
+    const requestedFaces = body.selectedFaces && typeof body.selectedFaces === 'object' && !Array.isArray(body.selectedFaces) ? body.selectedFaces as Record<string, unknown> : {};
     const uniqueSelectedIds = Array.from(new Set((selectedIds || []).filter((id): id is string => typeof id === 'string' && id.trim().length > 0)));
+    if (Object.keys(requestedFaces).some((supportId) => !uniqueSelectedIds.includes(supportId))) {
+      return { statusCode: 400, response: { status: 'error', message: 'La selección de caras incluye soportes que no forman parte del Media Kit.' } };
+    }
 
     if (!lead || typeof lead !== 'object') {
       return { statusCode: 400, response: { status: 'error', message: 'Los datos de contacto (lead) son obligatorios.' } };
@@ -111,6 +119,15 @@ export async function handleMediakitRequest(body: any): Promise<{
       return { statusCode: validation.statusCode || 400, response: { status: 'error', message: validation.message || 'Error de validación de soportes.' } };
     }
 
+    const selectedFaceKeysBySupport = new Map<string, string[]>();
+    for (const support of validation.matchedSupports || []) {
+      const resolvedFaces = resolveSelectedFaceKeys(support.faces || [], requestedFaces[support.canonical_id]);
+      if (!resolvedFaces.valid) {
+        return { statusCode: 409, response: { status: 'error', message: `${resolvedFaces.message} (${support.name})` } };
+      }
+      selectedFaceKeysBySupport.set(support.canonical_id, resolvedFaces.keys);
+    }
+
     if (!requestId) {
       for (let attempts = 0; attempts < 8 && !requestId; attempts += 1) {
         const candidate = `REQ-${year}-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -135,6 +152,22 @@ export async function handleMediakitRequest(body: any): Promise<{
       if (!areLockedSupportsCommerciallyEligible(lockedSupports.rows, orderedIds.length)) {
         throw new Error('La selección contiene soportes pendientes de ownership, inexistentes o que ya no están disponibles.');
       }
+      const faceRows = await client.query(
+        `SELECT support_canonical_id, face_key, active, metadata
+           FROM support_faces
+          WHERE support_canonical_id = ANY($1::text[]) AND active = TRUE
+          ORDER BY support_canonical_id, sort_order
+          FOR UPDATE`,
+        [orderedIds],
+      );
+      const faceRowsBySupport = new Map<string, any[]>();
+      for (const face of faceRows.rows) { const current = faceRowsBySupport.get(face.support_canonical_id) || []; current.push(face); faceRowsBySupport.set(face.support_canonical_id, current); }
+      for (const [supportId, keys] of selectedFaceKeysBySupport) {
+        const rows = faceRowsBySupport.get(supportId) || [];
+        if (keys.some(key => { const face = rows.find(row => row.face_key === key); return !face || face.metadata?.availability === 'reservado'; })) {
+          throw new Error(`Una de las caras seleccionadas de '${supportId}' ya no está disponible.`);
+        }
+      }
       const tenantIds = [...new Set(lockedSupports.rows.map((support) => String(support.tenant_id)))];
       const requestScope = deriveRequestScope(tenantIds, false);
       if (!requestScope) throw new Error('No se pudo determinar el alcance comercial de la solicitud.');
@@ -152,8 +185,8 @@ export async function handleMediakitRequest(body: any): Promise<{
       }
       for (const support of lockedSupports.rows) {
         await client.query(
-          'INSERT INTO mediakit_request_items (request_id, support_id, tenant_id) VALUES ($1, $2, $3)',
-          [requestId, support.canonical_id, support.tenant_id],
+          'INSERT INTO mediakit_request_items (request_id, support_id, tenant_id, selected_face_keys) VALUES ($1, $2, $3, $4::jsonb)',
+          [requestId, support.canonical_id, support.tenant_id, JSON.stringify(selectedFaceKeysBySupport.get(support.canonical_id) || [])],
         );
       }
       await client.query('COMMIT');
@@ -210,8 +243,12 @@ export async function getAllMediakitRequestsFromDB(): Promise<MediakitRecord[]> 
     const selectedIds = requestItems.map((item) => item.supportId);
     const selectedSupports = selectedIds.flatMap((supportId) => {
       const support = supportsById.get(supportId);
+      const requestItem = requestItems.find((item) => item.supportId === supportId);
+      const selectedFaceKeys = requestItem?.selectedFaceKeys || [];
       return support ? [{
         canonical_id: support.canonical_id,
+        selected_face_keys: selectedFaceKeys,
+        selected_face_labels: selectedFaceLabels(support, selectedFaceKeys),
         name: support.name,
         ciudad: support.ciudad,
         tipo_soporte: support.tipo_soporte,

@@ -39,7 +39,7 @@ function getKeyAttributes(item: InventoryItem): string[] {
 export function LocationDetail({ item }: LocationDetailProps) {
   const [view, setView] = useState<'detail' | 'contact'>('detail');
   const [mediaIndex, setMediaIndex] = useState(0);
-  const { isSelected, toggleSelect } = useSelection();
+  const { isSelected, toggleSelect, isFaceSelected, toggleFaceSelect } = useSelection();
   const slides = mediaSlides(item);
   const activeMediaIndex = slides.length ? Math.min(mediaIndex, slides.length - 1) : 0;
   const disponibilidad = getDisponibilidad(item);
@@ -65,7 +65,7 @@ export function LocationDetail({ item }: LocationDetailProps) {
           </motion.div>
         ) : (
           <motion.div key="detail" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }}>
-            {slides.length > 0 && <div className="mb-4 aspect-[16/9] w-full overflow-hidden rounded-xl border border-gray-200 bg-slate-100"><SupportMedia slides={slides} index={activeMediaIndex} onPrevious={() => setMediaIndex((activeMediaIndex - 1 + slides.length) % slides.length)} onNext={() => setMediaIndex((activeMediaIndex + 1) % slides.length)} onSelect={setMediaIndex} alt={'Soporte publicitario ' + item.name} priority /></div>}
+            <div className="mb-4 aspect-[16/9] w-full overflow-hidden rounded-xl border border-gray-200 bg-slate-100"><SupportMedia slides={slides} index={activeMediaIndex} onPrevious={() => setMediaIndex((activeMediaIndex - 1 + slides.length) % slides.length)} onNext={() => setMediaIndex((activeMediaIndex + 1) % slides.length)} onSelect={setMediaIndex} alt={'Soporte publicitario ' + item.name} priority /></div>
             <div className="mb-4 flex min-w-0 items-start gap-3">
               <div className={cn(
                 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border',
@@ -133,6 +133,18 @@ export function LocationDetail({ item }: LocationDetailProps) {
               </div>
             )}
 
+            {isAvailable && (item.faces || []).length > 1 && (
+              <fieldset className="mb-3 rounded-xl border border-gray-200 p-3">
+                <legend className="px-1 text-xs font-semibold text-gray-700">Elegí las caras para tu Media Kit</legend>
+                <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {item.faces!.map(face => <label key={face.face_key} className={cn('flex min-h-11 items-center gap-2 rounded-lg border px-3 text-xs font-medium', face.availability === 'disponible' ? 'border-gray-200 bg-white text-gray-800' : 'border-amber-200 bg-amber-50 text-amber-900')}>
+                    <input type="checkbox" checked={isFaceSelected(item.canonical_id, face.face_key)} disabled={face.availability !== 'disponible'} onChange={() => toggleFaceSelect(item, face.face_key)} className="h-4 w-4 accent-[#009966]" />
+                    <span className="min-w-0 flex-1">{face.label}</span><span>{face.availability === 'disponible' ? 'Disponible' : 'Reservada'}</span>
+                  </label>)}
+                </div>
+              </fieldset>
+            )}
+
             {isAvailable && (
               <button
                 type="button"
@@ -146,7 +158,7 @@ export function LocationDetail({ item }: LocationDetailProps) {
                 )}
               >
                 {selected ? <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
-                <span className={selected ? 'group-hover:hidden' : ''}>{selected ? '✓ En el Media Kit' : '+ Añadir al Media Kit'}</span><span className={selected ? 'hidden group-hover:inline' : 'hidden'}>Quitar</span>
+                <span className={selected ? 'group-hover:hidden' : ''}>{selected ? 'En el Media Kit' : 'Añadir al Media Kit'}</span><span className={selected ? 'hidden group-hover:inline' : 'hidden'}>Quitar</span>
               </button>
             )}
           </motion.div>

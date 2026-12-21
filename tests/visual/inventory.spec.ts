@@ -8,7 +8,7 @@ const image = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
 const fixture = {
   status: 'success',
   data: [
-    { canonical_id: 'qa-tradicional-01', name: 'Pórtico Acceso Norte', ciudad: 'mendoza', tipo_soporte: 'tradicional', family: 'traditional', address: 'Acceso Norte · Mendoza', lat: -32.86, lng: -68.83, description: 'Soporte tradicional de prueba visual.', characteristics: 'Formato premium', disponibilidad: 'disponible', imageUrls: [image], technical: { measures: '12 × 5 m', caras: 2, monthly_impacts: 125000 } },
+    { canonical_id: 'qa-tradicional-01', name: 'Pórtico Acceso Norte', ciudad: 'mendoza', tipo_soporte: 'tradicional', family: 'traditional', address: 'Acceso Norte · Mendoza', lat: -32.86, lng: -68.83, description: 'Soporte tradicional de prueba visual.', characteristics: 'Formato premium', disponibilidad: 'disponible', imageUrls: [image], faces: [{ face_key: 'face-sur', label: 'Cara Sur', availability: 'disponible' }, { face_key: 'face-norte', label: 'Cara Norte', availability: 'disponible' }], technical: { measures: '12 × 5 m', caras: 2, monthly_impacts: 125000 } },
     { canonical_id: 'qa-led-01', name: 'Pantalla LED Centro', ciudad: 'mendoza', tipo_soporte: 'led', family: 'led', address: 'Centro · Mendoza', lat: -32.89, lng: -68.84, description: 'Pantalla LED de prueba visual.', characteristics: 'Alta resolución', disponibilidad: 'disponible', imageUrls: [image], technical: { measures: '8 × 4 m', resolution: 'P6', monthly_impacts: 240000 } },
     { canonical_id: 'qa-led-movil-01', name: 'Circuito LED Móvil', ciudad: 'mendoza', tipo_soporte: 'led_movil', family: 'led_mobile', description: 'Circuito móvil de prueba visual.', characteristics: 'Ruta urbana', disponibilidad: 'reservado', imageUrls: [image], duration: '8 h', schedule: 'Lun–Vie', waypoints: [{ name: 'Centro', lat: -32.89, lng: -68.84 }], routePath: [[-32.89, -68.84]], technical: { spot_duration_seconds: 15, monthly_impacts: 180000 } },
   ],
@@ -24,6 +24,40 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.getByText('Impactos / mes').first()).toBeVisible();
     // UI readiness is established by the assertions above. Avoid networkidle: analytics,
     // map tiles, and deployment-level requests can keep the browser network active indefinitely.
+  });
+
+
+  test('mantiene el espacio visual del soporte cuando el backend no entrega imágenes', async ({ page }) => {
+    await page.route('**/api/supports', async (route) => {
+      const noMediaFixture = { ...fixture, data: fixture.data.map((item, index) => index === 0 ? { ...item, imageUrls: [], media: [] } : item) };
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(noMediaFixture) });
+    });
+    await page.reload();
+    const card = page.getByRole('article').first();
+    await expect(card.getByRole('img', { name: 'Imagen no disponible' })).toBeVisible();
+    await expect(card.locator('[class*="aspect-[16/9]"]')).toBeVisible();
+  });
+
+  test('a 800 px la tarjeta no recorta información y permite seleccionar caras independientes', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.reload();
+    const grid = page.getByTestId('support-card-grid').locator('div.grid').first();
+    await expect.poll(() => grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length)).toBe(1);
+    const card = page.getByRole('article').first();
+    await expect(card.getByText('Cara Sur')).toBeVisible();
+    await expect(card.getByText('Cara Norte')).toBeVisible();
+    await card.getByRole('checkbox', { name: /Cara Sur/ }).check();
+    const selected = card.locator('button[aria-pressed="true"]');
+    await expect(selected).toBeVisible();
+    await expect(selected.locator('svg')).toHaveCount(1);
+    const overflow = await card.evaluate(element => ({
+      client: element.clientWidth,
+      scroll: element.scrollWidth,
+      content: element.getBoundingClientRect().right,
+      viewport: window.innerWidth,
+    }));
+    expect(overflow.scroll).toBeLessThanOrEqual(overflow.client + 1);
+    expect(overflow.content).toBeLessThanOrEqual(overflow.viewport + 1);
   });
 
   test('cumple criterios automatizables WCAG 2.1 AA en el catálogo público', async ({ page }) => {
@@ -205,6 +239,7 @@ test.describe('Inventario · regresión visual', () => {
     await page.mouse.move(0, 0);
     await expect(selectedButton).toContainText('Quitar selección');
     await expect(selectedButton.locator('svg')).toHaveCount(1);
+    await expect(selectedButton).not.toContainText('✓');
     await expect(page.locator('article').first().getByRole('button', { name: 'Pórtico Acceso Norte', exact: true })).toBeVisible();
     await expect(page.locator('article').first().getByRole('button', { name: /Ver soporte/ })).toBeVisible();
     if (testInfo.project.name === 'chromium-mobile') {

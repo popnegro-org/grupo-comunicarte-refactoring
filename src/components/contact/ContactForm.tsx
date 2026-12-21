@@ -9,7 +9,7 @@ import { apiFetch } from '../../lib/api';
 
 export function ContactForm({ isMediaKit = false }: { isMediaKit?: boolean }) {
   const [searchParams] = useSearchParams();
-  const { selectedIds, selectedCount, restoreSelection, clearSelection } = useSelection();
+  const { selectedIds, selectedCount, selectedFaceKeys, restoreSelection, clearSelection } = useSelection();
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
@@ -69,7 +69,8 @@ export function ContactForm({ isMediaKit = false }: { isMediaKit?: boolean }) {
     let requestOptions: RequestInit;
     let endpoint: string;
     if (isMediaKit) {
-      const payloadFingerprint = JSON.stringify({ ...lead, selectedSupportIds });
+      const selectedFaces = Object.fromEntries(selectedSupportIds.flatMap(id => selectedFaceKeys[id]?.length ? [[id, selectedFaceKeys[id]]] : []));
+      const payloadFingerprint = JSON.stringify({ ...lead, selectedSupportIds, selectedFaces });
       if (!idempotencyRef.current || idempotencyRef.current.fingerprint !== payloadFingerprint) {
         idempotencyRef.current = { fingerprint: payloadFingerprint, key: crypto.randomUUID() };
       }
@@ -77,7 +78,7 @@ export function ContactForm({ isMediaKit = false }: { isMediaKit?: boolean }) {
       requestOptions = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lead, selectedIds: selectedSupportIds, idempotencyKey: idempotencyRef.current.key }),
+        body: JSON.stringify({ lead, selectedIds: selectedSupportIds, selectedFaces, idempotencyKey: idempotencyRef.current.key }),
       };
     } else {
       endpoint = '/api/contact';

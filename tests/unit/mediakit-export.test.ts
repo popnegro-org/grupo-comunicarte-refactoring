@@ -52,6 +52,19 @@ test('PPTX export is a valid 16:9 six-slide presentation using the canonical con
   assert.ok(source.includes('roundRect')); // rounded native PPTX geometry
 });
 
+test('PDF and PPTX preserve the selected face labels for each support', async () => {
+  const selected = [{ ...supports[0], selected_face_labels: ['Cara Sur', 'Cara Norte'] }];
+  const pdf = await createMediaKitPdf(lead, selected, 'QA-FACES');
+  const pdfSource = Buffer.from(await pdf.arrayBuffer()).toString('latin1');
+  assert.match(pdfSource, /Caras: Cara Sur/);
+  assert.match(pdfSource, /Cara Norte/);
+
+  const ppt = await createMediaKitPpt(lead, selected, 'QA-FACES');
+  const slides = extractZipTextEntries(Buffer.from(await ppt.arrayBuffer()), 'ppt/slides/slide').join('\n');
+  assert.match(slides, /Caras: Cara Sur/);
+  assert.match(slides, /Cara Norte/);
+});
+
 test('exports a quote-required fallback when no global investment amount was agreed', async () => {
   const leadWithoutAmount = { ...lead, proposalAmount: '' };
   const pdf = await createMediaKitPdf(leadWithoutAmount, supports, 'QA-002');

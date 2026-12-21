@@ -168,6 +168,7 @@ export const mediakitRequestItems = pgTable('mediakit_request_items', {
   tenantId: text('tenant_id').references(() => tenants.id, { onDelete: 'restrict' }),
   requestId: text('request_id').notNull(),
   supportId: text('support_id').notNull(),
+  selectedFaceKeys: jsonb('selected_face_keys').$type<string[]>().notNull().default([]),
   createdAt: timestamp('created_at').defaultNow(),
 }, (table) => ({
   supportTenantOwnershipFk: foreignKey({

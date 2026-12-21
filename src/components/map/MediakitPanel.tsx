@@ -11,7 +11,7 @@ interface MediakitPanelProps {
 }
 
 export function MediakitPanel({ selectedItems, onClose }: MediakitPanelProps) {
-  const { removeSelected } = useSelection();
+  const { removeSelected, selectedFaceKeys } = useSelection();
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -105,9 +105,8 @@ export function MediakitPanel({ selectedItems, onClose }: MediakitPanelProps) {
                 <Check className="h-4 w-4 text-emerald-600 shrink-0" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-gray-900 truncate">{item.name}</p>
-                  <p className="text-xs text-gray-500 truncate">
-                    {isMobileRoute(item) ? 'Soporte móvil' : item.tipo_soporte}
-                  </p>
+                  <p className="text-xs text-gray-500">{isMobileRoute(item) ? 'Soporte móvil' : item.tipo_soporte}</p>
+                  {(selectedFaceKeys[item.canonical_id] || []).length > 0 && <p className="mt-1 text-[11px] font-medium text-emerald-800">{(item.faces || []).filter(face => selectedFaceKeys[item.canonical_id]?.includes(face.face_key)).map(face => face.label).join(' · ')}</p>}
                 </div>
                 <button
                   type="button"
