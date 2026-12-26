@@ -50,7 +50,7 @@ export function MapFilterPanel({ selectedPlaza, setSelectedPlaza, selectedTipo, 
       </div>
 
       <div className="mt-auto hidden border-t border-gray-100 pt-4 md:block">
-        <div className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400">Vista</div>
+        <div className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-600">Vista</div>
         <ViewModeToggle viewMode={viewMode} onViewModeChange={onViewModeChange} className="w-full justify-center" />
       </div>
 
