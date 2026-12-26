@@ -1,5 +1,41 @@
 {
   "version": 1,
   "description": "Manifest canónico de multimedia por soporte. Los canonical_id deben coincidir exactamente con los registros del inventario.",
-  "supports": {}
+  "supports": {
+    "mza-trad-02": {
+      "source": {
+        "document": "docs/inventario/source/soportes-mendoza.pdf",
+        "position": "02",
+        "name": "Top Site Panamericana frente a Wallmart, antes de Rotonda"
+      },
+      "confirmation": {
+        "type": "owner-confirmation",
+        "date": "2026-12-21"
+      },
+      "media": [
+        {
+          "file": "GC-MZA-002/cover.webp",
+          "role": "cover",
+          "storage_key": "soporte/mza-trad-02/cover/20261221-cover.webp",
+          "alt": "Top Site Panamericana frente a Wallmart, antes de Rotonda"
+        },
+        {
+          "file": "GC-MZA-002/cara-sur.jpg",
+          "role": "face",
+          "face_key": "face-sur",
+          "label": "Cara Sur",
+          "storage_key": "soporte/mza-trad-02/gallery/20261221-cara-sur.jpg",
+          "alt": "Top Site Panamericana — Cara Sur"
+        },
+        {
+          "file": "GC-MZA-002/cara-norte.jpg",
+          "role": "face",
+          "face_key": "face-norte",
+          "label": "Cara Norte",
+          "storage_key": "soporte/mza-trad-02/gallery/20261221-cara-norte.jpg",
+          "alt": "Top Site Panamericana — Cara Norte"
+        }
+      ]
+    }
+  }
 }

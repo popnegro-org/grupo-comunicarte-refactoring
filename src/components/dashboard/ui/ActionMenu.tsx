@@ -79,7 +79,7 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label={triggerLabel}
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-transparent p-2 text-gray-500 transition-colors hover:border-gray-200 hover:bg-gray-50 hover:text-gray-950 focus:outline-none focus:ring-2 focus:ring-gray-300 sm:min-h-[34px] sm:min-w-[34px] sm:p-1.5"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-transparent p-2 text-gray-500 transition-colors hover:border-gray-200 hover:bg-gray-50 hover:text-gray-950 focus:outline-none focus:ring-2 focus:ring-[#009966] sm:min-h-[34px] sm:min-w-[34px] sm:p-1.5"
       >
         <MoreHorizontal className="h-4 w-4" />
       </button>
@@ -97,7 +97,7 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({
 
             let itemColorClasses = 'text-gray-700 hover:bg-gray-50 hover:text-gray-950';
             if (isDanger) {
-              itemColorClasses = 'text-red-600 hover:bg-red-50 hover:text-red-700';
+              itemColorClasses = 'text-gray-700 hover:bg-gray-50 hover:text-gray-950';
             } else if (isWarning) {
               itemColorClasses = 'text-amber-700 hover:bg-amber-50 hover:text-amber-800';
             }

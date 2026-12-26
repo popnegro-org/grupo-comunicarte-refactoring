@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, Copy, Eye, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { ActionMenuItem } from '../../components/dashboard/ui/ActionMenu';
@@ -23,12 +23,12 @@ export default function DashboardSupportList() {
   const [supportToArchive, setSupportToArchive] = useState<Support | null>(null);
   const [isArchiving, setIsArchiving] = useState(false);
 
-  const notify = (text: string) => {
+  const notify = useCallback((text: string) => {
     setMessage(text);
     window.setTimeout(() => setMessage(''), 3000);
-  };
+  }, []);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const res = await apiFetch('/api/admin/supports', {
@@ -45,11 +45,11 @@ export default function DashboardSupportList() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [notify]);
 
   useEffect(() => {
     load();
-  }, [navigate]);
+  }, [load]);
 
   const handleConfirmArchive = async () => {
     if (!supportToArchive) return;

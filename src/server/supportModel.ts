@@ -1,15 +1,20 @@
 import crypto from 'crypto';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { db } from '../db/index.ts';
 import {
   supportFaces,
   supportLocations,
+  tenants,
   supportMedia,
   supportPricing,
   supports,
   supportRoutes,
   supportTechnical,
 } from '../db/schema.ts';
+import { isSupportEligibleForPublicCatalog, resolveSupportTenantAssignment } from './tenantAccess.ts';
+import { withSupportFaceCount } from '../lib/supportTechnicalFacts.ts';
+import { getDocumentedSupportFaces } from '../lib/documentedSupportFaces.ts';
+import { normalizeSupportMediaUrl } from './publicMediaPath.ts';
 import {
   Disponibilidad,
   InventoryItem,
@@ -38,6 +43,7 @@ type SupportPricingRow = typeof supportPricing.$inferSelect;
 type SupportRouteRow = typeof supportRoutes.$inferSelect;
 type SupportMediaRow = typeof supportMedia.$inferSelect;
 type SupportFaceRow = typeof supportFaces.$inferSelect;
+type SupportExecutor = Pick<typeof db, 'insert' | 'update' | 'delete' | 'select'>;
 
 export interface SupportMediaInput {
   media_type: SupportMediaType;
@@ -66,6 +72,9 @@ export interface SupportFaceInput {
 }
 
 export interface SupportWritePayload {
+  tenant_id?: string | null;
+  tenant_ownership_evidence?: string | null;
+  tenant_ownership_assigned_by?: string;
   name?: string;
   ciudad?: Plaza;
   family?: SupportFamily;
@@ -219,6 +228,10 @@ export function validateSupportPayload(payload: SupportWritePayload) {
     availableFrom: payload.availableFrom === undefined ? undefined : payload.availableFrom === null ? null : normalizeText(payload.availableFrom),
     isFeatured: payload.isFeatured ?? false,
     active: payload.active ?? true,
+    tenant_id: typeof payload.tenant_id === 'string' && payload.tenant_id.trim() ? payload.tenant_id.trim() : null,
+    tenant_ownership_evidence: typeof payload.tenant_ownership_evidence === 'string' && payload.tenant_ownership_evidence.trim()
+      ? payload.tenant_ownership_evidence.trim()
+      : null,
   };
 }
 
@@ -236,27 +249,35 @@ function mapPricingRow(row: SupportPricingRow | null | undefined): SupportPricin
   };
 }
 
-function mapMediaRows(rows: SupportMediaRow[]): SupportMediaItem[] {
+function mapMediaRows(rows: SupportMediaRow[], includePrivateStorageKey = false): SupportMediaItem[] {
   return rows
     .slice()
     .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || a.id - b.id)
-    .map((row) => ({
-      id: row.id,
-      media_type: row.mediaType as SupportMediaType,
-      url: row.url,
-      title: row.title || undefined,
-      alt: row.alt || undefined,
-      mime_type: row.mimeType || undefined,
-      sort_order: row.sortOrder,
-      metadata: (row.metadata as Record<string, unknown>) || undefined,
-      active: row.active ?? true,
-    }));
+    .map((row) => {
+      const metadata = (row.metadata as Record<string, unknown> | null) || undefined;
+      const publicMetadata = metadata && !includePrivateStorageKey
+        ? Object.fromEntries(Object.entries(metadata).filter(([key]) => key !== 'storage_key'))
+        : metadata;
+      return {
+        id: row.id,
+        media_type: row.mediaType as SupportMediaType,
+        url: normalizeSupportMediaUrl(row.url, row.id, typeof metadata?.storage_key === 'string'),
+        title: row.title || undefined,
+        alt: row.alt || undefined,
+        mime_type: row.mimeType || undefined,
+        sort_order: row.sortOrder,
+        metadata: publicMetadata,
+        active: row.active ?? true,
+      };
+    });
 }
 
 function mapTechnicalRow(row: SupportTechnicalRow | null | undefined): SupportTechnicalData | null {
   if (!row) return null;
   return {
     summary: row.summary || undefined,
+    caras: Number((row.metadata as any)?.caras) || null,
+    metadata: (row.metadata as Record<string, unknown>) || undefined,
     measures: row.measures || undefined,
     monthly_impacts: row.monthlyImpacts === null || row.monthlyImpacts === undefined ? null : Number(row.monthlyImpacts),
     resolution: row.resolution || undefined,
@@ -346,6 +367,64 @@ function rowToInventoryItem(
   const pricing = related.pricing.get(row.canonicalId);
   const route = related.routes.get(row.canonicalId);
   const media = mapMediaRows(related.media.get(row.canonicalId) || []);
+  const storedFaces = (related.faces.get(row.canonicalId) || [])
+    .filter((face) => face.active !== false)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+  const documentedFaces = getDocumentedSupportFaces(row.canonicalId);
+  const legacyDefaultRows = storedFaces.filter((face) => face.faceKey === 'front' && face.label === 'Cara principal');
+  const documentedKeys = new Set((documentedFaces || []).map((face) => face.face_key));
+  const hasFaceLevelAvailability = storedFaces.some((face) => {
+    const metadata = (face.metadata || {}) as Record<string, unknown>;
+    return metadata.availability === 'disponible' || metadata.availability === 'reservado';
+  });
+  const fallbackAvailability = !hasFaceLevelAvailability && row.disponibilidad === 'reservado' ? 'reservado' as const : 'disponible' as const;
+  const legacyPeriod = typeof row.availableFrom === 'string' ? row.availableFrom.split('|') : [];
+  const fallbackReservedFrom = fallbackAvailability === 'reservado' ? legacyPeriod[0] || null : null;
+  const fallbackReservedUntil = fallbackAvailability === 'reservado' ? legacyPeriod[1] || null : null;
+  const canUseDocumentedOrientations = Boolean(documentedFaces)
+    && storedFaces.every((face) => documentedKeys.has(face.faceKey) || (face.faceKey === 'front' && face.label === 'Cara principal'));
+  const faces = canUseDocumentedOrientations && documentedFaces
+    ? documentedFaces.map((documentedFace) => {
+        const stored = storedFaces.find((face) => face.faceKey === documentedFace.face_key);
+        const metadata = (stored?.metadata || {}) as Record<string, unknown>;
+        return {
+          ...documentedFace,
+          availability: metadata.availability === 'reservado' ? 'reservado' as const : metadata.availability === 'disponible' ? 'disponible' as const : fallbackAvailability,
+          reserved_from: typeof metadata.reserved_from === 'string' ? metadata.reserved_from : fallbackReservedFrom,
+          reserved_until: typeof metadata.reserved_until === 'string' ? metadata.reserved_until : fallbackReservedUntil,
+        };
+      })
+    : storedFaces.map((face) => {
+        const metadata = (face.metadata || {}) as Record<string, unknown>;
+        return {
+          face_key: face.faceKey,
+          label: face.label,
+          side: face.side,
+          availability: metadata.availability === 'reservado' ? 'reservado' as const : metadata.availability === 'disponible' ? 'disponible' as const : fallbackAvailability,
+          reserved_from: typeof metadata.reserved_from === 'string' ? metadata.reserved_from : fallbackReservedFrom,
+          reserved_until: typeof metadata.reserved_until === 'string' ? metadata.reserved_until : fallbackReservedUntil,
+        };
+      });
+  const declaredFaceCount = Math.max(
+    faces.length,
+    storedFaces.length - legacyDefaultRows.length,
+    Math.min(12, Number(technical?.metadata && (technical.metadata as any).caras) || 1),
+  );
+  for (let index = faces.length; index < declaredFaceCount; index += 1) {
+    const suffix = String.fromCharCode(65 + index);
+    faces.push({
+      face_key: index === 0 ? 'front' : 'face-' + suffix,
+      label: declaredFaceCount === 1 ? 'Cara principal' : 'Cara ' + suffix,
+      side: index === 0 ? 'front' : 'side-' + suffix,
+      availability: fallbackAvailability,
+      reserved_from: fallbackReservedFrom,
+      reserved_until: fallbackReservedUntil,
+    });
+  }
+  const technicalData = withSupportFaceCount(
+    mapTechnicalRow(technical),
+    faces.map(() => ({ active: true })),
+  );
   const family = (row.family as SupportFamily) || resolveFamily({ tipo_soporte: row.tipoSoporte as TipoSoporte });
   const isMobile = family === 'led_mobile' || row.tipoSoporte === 'led_movil';
   const imageUrls = media.filter((entry) => entry.media_type === 'image' && entry.active !== false).map((entry) => entry.url);
@@ -353,6 +432,8 @@ function rowToInventoryItem(
 
   const base = {
     canonical_id: row.canonicalId,
+    tenant_id: row.tenantId ?? null,
+    tenant_ownership_evidence: row.tenantOwnershipEvidence ?? null,
     name: row.name,
     ciudad: row.ciudad as Plaza,
     tipo_soporte: familyToTipoSoporte(family),
@@ -367,7 +448,8 @@ function rowToInventoryItem(
     isFeatured: row.isFeatured ?? false,
     pricing: mapPricingRow(pricing) ?? undefined,
     media,
-    technical: mapTechnicalRow(technical) ?? undefined,
+    faces,
+    technical: technicalData ?? undefined,
   };
 
   if (isMobile) {
@@ -378,6 +460,7 @@ function rowToInventoryItem(
       duration: routeData?.duration || row.duration || '',
       waypoints: routeData?.waypoints || ((row.waypoints as any[]) || []),
       routePath: routeData?.routePath || ((row.routePath as [number, number][]) || []),
+      ...(routeData ? { route: routeData } : {}),
     } as MobileRoute;
   }
 
@@ -393,23 +476,27 @@ function rowToInventoryItem(
   } as LocationRecord;
 }
 
-export async function getSupportCatalog(options?: { includeInactive?: boolean }): Promise<InventoryItem[]> {
-  const rows = await db.select().from(supports);
+export async function getSupportCatalog(options?: { includeInactive?: boolean; includeUnassigned?: boolean }): Promise<InventoryItem[]> {
+  const rows = options?.includeUnassigned
+    ? await db.select().from(supports)
+    : await db.select().from(supports).where(isNotNull(supports.tenantId));
   const filtered = rows.filter((row) => {
     const isComplete = Boolean(row.canonicalId && row.name && row.ciudad && row.tipoSoporte);
     const isActive = options?.includeInactive ? true : row.active !== false;
-    return isComplete && isActive;
+    const hasTenant = options?.includeUnassigned ? true : isSupportEligibleForPublicCatalog(row.tenantId, row.active !== false);
+    return isComplete && isActive && hasTenant;
   });
   const canonicalIds = filtered.map((row) => row.canonicalId);
   const related = await loadRelatedRecords(canonicalIds);
   return filtered.map((row) => rowToInventoryItem(row, related));
 }
 
-export async function getSupportDetail(canonicalId: string, options?: { includeInactive?: boolean }): Promise<InventoryItem | null> {
+export async function getSupportDetail(canonicalId: string, options?: { includeInactive?: boolean; includeUnassigned?: boolean }): Promise<InventoryItem | null> {
   const rows = await db.select().from(supports).where(eq(supports.canonicalId, canonicalId));
   if (rows.length === 0) return null;
   const row = rows[0];
   if (!(row.canonicalId && row.name && row.ciudad && row.tipoSoporte)) return null;
+  if (!options?.includeUnassigned && !isSupportEligibleForPublicCatalog(row.tenantId, row.active !== false)) return null;
   if (!options?.includeInactive && row.active === false) return null;
   const related = await loadRelatedRecords([canonicalId]);
   return rowToInventoryItem(row, related);
@@ -436,6 +523,10 @@ function buildSupportCoreValues(canonicalId: string, payload: SupportWritePayloa
   const normalized = validateSupportPayload(payload);
   return {
     canonicalId,
+    tenantId: normalized.tenant_id,
+    tenantOwnershipEvidence: normalized.tenant_ownership_evidence,
+    tenantOwnershipAssignedBy: (payload as any).tenant_ownership_assigned_by || null,
+    tenantOwnershipAssignedAt: normalized.tenant_id ? new Date() : null,
     name: normalized.name,
     ciudad: normalized.ciudad,
     tipoSoporte: normalized.tipo_soporte,
@@ -458,8 +549,8 @@ function buildSupportCoreValues(canonicalId: string, payload: SupportWritePayloa
   };
 }
 
-async function syncSupportLocation(canonicalId: string, payload: SupportWritePayload, core: ReturnType<typeof buildSupportCoreValues>) {
-  await db
+async function syncSupportLocation(executor: SupportExecutor, canonicalId: string, payload: SupportWritePayload, core: ReturnType<typeof buildSupportCoreValues>) {
+  await executor
     .insert(supportLocations)
     .values({
       supportCanonicalId: canonicalId,
@@ -497,9 +588,9 @@ async function syncSupportLocation(canonicalId: string, payload: SupportWritePay
     });
 }
 
-async function syncSupportTechnical(canonicalId: string, payload: SupportWritePayload) {
+async function syncSupportTechnical(executor: SupportExecutor, canonicalId: string, payload: SupportWritePayload) {
   const technical = payload.technical || {};
-  await db
+  await executor
     .insert(supportTechnical)
     .values({
       supportCanonicalId: canonicalId,
@@ -516,6 +607,7 @@ async function syncSupportTechnical(canonicalId: string, payload: SupportWritePa
       routeDurationHours: technical.route_duration_hours === undefined || technical.route_duration_hours === null ? null : String(technical.route_duration_hours),
       operationDays: technical.operation_days || null,
       videoMode: technical.video_mode || null,
+      metadata: { ...(technical.metadata || {}), ...(technical.caras !== undefined ? { caras: Number(technical.caras) } : {}) },
       updatedAt: new Date(),
     })
     .onConflictDoUpdate({
@@ -534,14 +626,15 @@ async function syncSupportTechnical(canonicalId: string, payload: SupportWritePa
         routeDurationHours: technical.route_duration_hours === undefined || technical.route_duration_hours === null ? null : String(technical.route_duration_hours),
         operationDays: technical.operation_days || null,
         videoMode: technical.video_mode || null,
+        metadata: { ...(technical.metadata || {}), ...(technical.caras !== undefined ? { caras: Number(technical.caras) } : {}) },
         updatedAt: new Date(),
       },
     });
 }
 
-async function syncSupportPricing(canonicalId: string, payload: SupportWritePayload) {
+async function syncSupportPricing(executor: SupportExecutor, canonicalId: string, payload: SupportWritePayload) {
   const pricing = payload.pricing || {};
-  await db
+  await executor
     .insert(supportPricing)
     .values({
       supportCanonicalId: canonicalId,
@@ -571,9 +664,9 @@ async function syncSupportPricing(canonicalId: string, payload: SupportWritePayl
     });
 }
 
-async function syncSupportRoute(canonicalId: string, payload: SupportWritePayload, core: ReturnType<typeof buildSupportCoreValues>) {
+async function syncSupportRoute(executor: SupportExecutor, canonicalId: string, payload: SupportWritePayload, core: ReturnType<typeof buildSupportCoreValues>) {
   const route = payload.route || {};
-  await db
+  await executor
     .insert(supportRoutes)
     .values({
       supportCanonicalId: canonicalId,
@@ -615,7 +708,18 @@ async function syncSupportRoute(canonicalId: string, payload: SupportWritePayloa
     });
 }
 
-async function syncSupportFaces(canonicalId: string, payload: SupportWritePayload, family: SupportFamily) {
+async function syncSupportFaces(executor: SupportExecutor, canonicalId: string, payload: SupportWritePayload, family: SupportFamily) {
+  const existingRows = await executor.select().from(supportFaces).where(eq(supportFaces.supportCanonicalId, canonicalId));
+  const preservedReservations = new Map(existingRows.map((row) => [row.faceKey, row.metadata || null]));
+  const declaredFaceCount = Math.max(1, Math.min(12, Number(payload.technical?.caras) || 1));
+  const traditionalFaces: SupportFaceInput[] = Array.from({ length: declaredFaceCount }, (_, index) => ({
+    face_key: index === 0 ? 'front' : `face-${String.fromCharCode(65 + index)}`,
+    label: declaredFaceCount === 1 ? 'Cara principal' : `Cara ${String.fromCharCode(65 + index)}`,
+    side: index === 0 ? 'front' : `side-${String.fromCharCode(65 + index)}`,
+    width_meters: null, height_meters: null, width_pixels: null, height_pixels: null,
+    substrate: payload.characteristics || 'Frontlight', sort_order: index + 1,
+  }));
+  const documentedFaces = getDocumentedSupportFaces(canonicalId);
   const faces = payload.faces && payload.faces.length > 0
     ? payload.faces
     : family === 'led_mobile'
@@ -654,23 +758,11 @@ async function syncSupportFaces(canonicalId: string, payload: SupportWritePayloa
             sort_order: 3,
           },
         ]
-      : [
-          {
-            face_key: 'front',
-            label: 'Cara principal',
-            side: 'front',
-            width_meters: null,
-            height_meters: null,
-            width_pixels: null,
-            height_pixels: null,
-            substrate: payload.characteristics || 'Frontlight',
-            sort_order: 1,
-          },
-        ];
+      : documentedFaces || traditionalFaces;
 
-  await db.delete(supportFaces).where(eq(supportFaces.supportCanonicalId, canonicalId));
+  await executor.delete(supportFaces).where(eq(supportFaces.supportCanonicalId, canonicalId));
   for (const face of faces) {
-    await db.insert(supportFaces).values({
+    await executor.insert(supportFaces).values({
       supportCanonicalId: canonicalId,
       faceKey: face.face_key,
       label: face.label,
@@ -683,35 +775,28 @@ async function syncSupportFaces(canonicalId: string, payload: SupportWritePayloa
       notes: face.notes || null,
       active: face.active ?? true,
       sortOrder: face.sort_order ?? 0,
-      metadata: face.metadata || null,
+      metadata: {
+        ...((preservedReservations.get(face.face_key) || {}) as Record<string, unknown>),
+        ...((face.metadata || {}) as Record<string, unknown>),
+      },
       updatedAt: new Date(),
     });
   }
 }
 
-async function syncSupportMedia(canonicalId: string, payload: SupportWritePayload) {
+async function syncSupportMedia(executor: SupportExecutor, canonicalId: string, payload: SupportWritePayload, cleanupStorageKeys: string[]) {
   if (!payload.media) return;
-  const existing = await db.select().from(supportMedia).where(eq(supportMedia.supportCanonicalId, canonicalId));
+  const existing = await executor.select().from(supportMedia).where(eq(supportMedia.supportCanonicalId, canonicalId));
 
   const incomingUrls = new Set(payload.media.map(m => m.url));
 
   // 1. Delete rows from database that are no longer present in incomingUrls
   for (const row of existing) {
     if (!incomingUrls.has(row.url)) {
-      await db.delete(supportMedia).where(eq(supportMedia.id, row.id));
+      await executor.delete(supportMedia).where(eq(supportMedia.id, row.id));
 
       const storageKey = (row.metadata as any)?.storage_key;
-      if (storageKey) {
-        try {
-          const isR2Configured = process.env.R2_ACCOUNT_ID && process.env.R2_BUCKET_NAME && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY && process.env.R2_PUBLIC_URL;
-          if (isR2Configured) {
-            const { getStorageAdapter } = await import('./r2StorageAdapter.ts');
-            await getStorageAdapter().delete(storageKey);
-          }
-        } catch (cleanupError) {
-          console.error('R2 deletion of orphaned media failed:', cleanupError);
-        }
-      }
+      if (typeof storageKey === 'string' && storageKey.trim()) cleanupStorageKeys.push(storageKey);
     }
   }
 
@@ -727,7 +812,7 @@ async function syncSupportMedia(canonicalId: string, payload: SupportWritePayloa
         ...(existingRow.metadata || {}),
       };
 
-      await db
+      await executor
         .update(supportMedia)
         .set({
           mediaType: media.media_type,
@@ -741,7 +826,7 @@ async function syncSupportMedia(canonicalId: string, payload: SupportWritePayloa
         })
         .where(eq(supportMedia.id, existingRow.id));
     } else {
-      await db.insert(supportMedia).values({
+      await executor.insert(supportMedia).values({
         supportCanonicalId: canonicalId,
         mediaType: media.media_type,
         url: media.url,
@@ -758,41 +843,96 @@ async function syncSupportMedia(canonicalId: string, payload: SupportWritePayloa
 }
 
 export async function upsertSupportRecord(canonicalId: string, payload: SupportWritePayload) {
-  const core = buildSupportCoreValues(canonicalId, payload);
-  const existing = await db.select({ canonicalId: supports.canonicalId }).from(supports).where(eq(supports.canonicalId, canonicalId));
-  if (existing.length === 0) {
-    await db.insert(supports).values(core);
-  } else {
-    await db.update(supports).set({ ...core, updatedAt: new Date() }).where(eq(supports.canonicalId, canonicalId));
+  const cleanupStorageKeys: string[] = [];
+
+  await db.transaction(async (tx) => {
+    const existing = await tx.select({
+      canonicalId: supports.canonicalId,
+      tenantId: supports.tenantId,
+      tenantOwnershipEvidence: supports.tenantOwnershipEvidence,
+      tenantOwnershipAssignedBy: supports.tenantOwnershipAssignedBy,
+      tenantOwnershipAssignedAt: supports.tenantOwnershipAssignedAt,
+    }).from(supports).where(eq(supports.canonicalId, canonicalId)).for('update');
+    const assignment = resolveSupportTenantAssignment(existing[0]?.tenantId, payload.tenant_id);
+    if (!assignment.allowed) {
+      throw new Error('El ownership asignado no puede cambiarse desde CRUD; requiere una corrección documental auditada.');
+    }
+    const requestedTenantId = assignment.tenantId;
+    const requestedEvidence = typeof payload.tenant_ownership_evidence === 'string' ? payload.tenant_ownership_evidence.trim() : '';
+    const existingEvidence = existing[0]?.tenantOwnershipEvidence ?? null;
+    if (requestedTenantId && !existing[0]?.tenantId && !requestedEvidence) {
+      throw new Error('evidencia de ownership requerida: indicá el PDF y la posición que acreditan la asignación.');
+    }
+    if (existing[0]?.tenantId && requestedEvidence && existingEvidence && requestedEvidence !== existingEvidence) {
+      throw new Error('La evidencia de ownership asignada no puede modificarse desde CRUD; requiere una corrección auditada.');
+    }
+    if (existing[0]?.tenantId && !existingEvidence) {
+      throw new Error('El soporte tiene ownership sin evidencia registrada; requiere conciliación auditada antes de editarse.');
+    }
+    if (existing.length === 0 && !requestedTenantId) {
+      throw new Error('tenant_id requerido: seleccioná explícitamente la unidad de negocio del soporte.');
+    }
+    if (requestedTenantId) {
+      const tenant = await tx.select({ id: tenants.id }).from(tenants).where(eq(tenants.id, requestedTenantId));
+      if (tenant.length === 0) throw new Error('tenant_id inválido: el tenant indicado no existe.');
+    }
+    const effectiveEvidence = existing[0]?.tenantId ? existingEvidence : requestedTenantId ? requestedEvidence : existingEvidence;
+    const effectiveActor = existing[0]?.tenantId
+      ? existing[0].tenantOwnershipAssignedBy
+      : requestedTenantId
+        ? payload.tenant_ownership_assigned_by || 'shared-admin'
+        : null;
+    const effectiveAssignedAt = existing[0]?.tenantId
+      ? existing[0].tenantOwnershipAssignedAt
+      : requestedTenantId ? new Date() : null;
+    const core = buildSupportCoreValues(canonicalId, {
+      ...payload,
+      tenant_id: requestedTenantId,
+      tenant_ownership_evidence: effectiveEvidence,
+      tenant_ownership_assigned_by: effectiveActor || undefined,
+    });
+    core.tenantOwnershipAssignedAt = effectiveAssignedAt;
+    if (existing.length === 0) {
+      await tx.insert(supports).values(core);
+    } else {
+      await tx.update(supports).set({ ...core, updatedAt: new Date() }).where(eq(supports.canonicalId, canonicalId));
+    }
+
+    await syncSupportLocation(tx, canonicalId, payload, core);
+    if (payload.technical !== undefined) await syncSupportTechnical(tx, canonicalId, payload);
+    if (payload.pricing !== undefined) await syncSupportPricing(tx, canonicalId, payload);
+    if (payload.route !== undefined) await syncSupportRoute(tx, canonicalId, payload, core);
+    const faceRows = await tx.select({ id: supportFaces.id }).from(supportFaces).where(eq(supportFaces.supportCanonicalId, canonicalId));
+    if (payload.faces !== undefined || faceRows.length === 0 || (payload.technical?.caras !== undefined && Number(payload.technical.caras) !== faceRows.length)) {
+      await syncSupportFaces(tx, canonicalId, payload, core.family);
+    }
+    if (payload.media !== undefined) {
+      await syncSupportMedia(tx, canonicalId, payload, cleanupStorageKeys);
+    }
+  });
+
+  // R2 deletion is an external side effect: run it only after the SQL transaction commits.
+  if (cleanupStorageKeys.length > 0) {
+    const isR2Configured = Boolean(process.env.R2_ACCOUNT_ID && process.env.R2_BUCKET_NAME && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY);
+    if (isR2Configured) {
+      const { getStorageAdapter } = await import('./r2StorageAdapter.ts');
+      for (const storageKey of cleanupStorageKeys) {
+        try {
+          await getStorageAdapter().delete(storageKey);
+        } catch (cleanupError) {
+          console.error('R2 deletion of orphaned media failed:', cleanupError);
+        }
+      }
+    }
   }
 
-  await syncSupportLocation(canonicalId, payload, core);
-  if (payload.technical !== undefined) {
-    await syncSupportTechnical(canonicalId, payload);
-  }
-  if (payload.pricing !== undefined) {
-    await syncSupportPricing(canonicalId, payload);
-  }
-  if (payload.route !== undefined) {
-    await syncSupportRoute(canonicalId, payload, core);
-  }
-  const faceRows = await db.select({ id: supportFaces.id }).from(supportFaces).where(eq(supportFaces.supportCanonicalId, canonicalId));
-  if (payload.faces !== undefined || faceRows.length === 0) {
-    await syncSupportFaces(canonicalId, payload, core.family);
-  }
-  if (payload.media !== undefined) {
-    await syncSupportMedia(canonicalId, payload);
-  }
-
-  const item = await getSupportDetail(canonicalId, { includeInactive: true });
-  if (!item) {
-    throw new Error(`No se pudo reconstruir el soporte '${canonicalId}'.`);
-  }
+  const item = await getSupportDetail(canonicalId, { includeInactive: true, includeUnassigned: true });
+  if (!item) throw new Error(`No se pudo reconstruir el soporte '${canonicalId}'.`);
   return item;
 }
 
 export async function patchSupportRecord(canonicalId: string, payload: SupportWritePayload) {
-  const existing = await getSupportDetail(canonicalId, { includeInactive: true });
+  const existing = await getSupportDetail(canonicalId, { includeInactive: true, includeUnassigned: true });
   if (!existing) {
     throw new Error(`Soporte con ID '${canonicalId}' no encontrado.`);
   }
@@ -822,6 +962,9 @@ export async function patchSupportRecord(canonicalId: string, payload: SupportWr
       ? payload.isFeatured
       : coreSource.isFeatured,
     active: hasOwn(payload, 'active') ? payload.active : coreSource.active,
+    tenant_id: hasOwn(payload, 'tenant_id') ? payload.tenant_id : coreSource.tenant_id,
+    tenant_ownership_evidence: hasOwn(payload, 'tenant_ownership_evidence') ? payload.tenant_ownership_evidence : coreSource.tenant_ownership_evidence,
+    tenant_ownership_assigned_by: payload.tenant_ownership_assigned_by,
     technical: payload.technical,
     pricing: payload.pricing,
     ...(payload.route !== undefined ? { route: payload.route } : {}),
@@ -831,7 +974,7 @@ export async function patchSupportRecord(canonicalId: string, payload: SupportWr
 }
 
 export async function deleteSupportRecord(canonicalId: string) {
-  const existing = await getSupportDetail(canonicalId, { includeInactive: true });
+  const existing = await getSupportDetail(canonicalId, { includeInactive: true, includeUnassigned: true });
   if (!existing) {
     throw new Error(`Soporte con ID '${canonicalId}' no encontrado.`);
   }
@@ -922,7 +1065,7 @@ export async function updateSupportRouteRecord(canonicalId: string, route: Parti
 
 export async function listSupportMediaRecords(canonicalId: string) {
   const rows = await db.select().from(supportMedia).where(eq(supportMedia.supportCanonicalId, canonicalId));
-  return mapMediaRows(rows);
+  return mapMediaRows(rows, true);
 }
 
 export async function createSupportMediaRecord(canonicalId: string, media: SupportMediaInput) {

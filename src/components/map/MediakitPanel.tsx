@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ArrowRight, Check } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { InventoryItem, isMobileRoute } from '../../types';
 import { useSelection } from '../../context/SelectionContext';
 
@@ -11,7 +10,7 @@ interface MediakitPanelProps {
 }
 
 export function MediakitPanel({ selectedItems, onClose }: MediakitPanelProps) {
-  const { removeSelected } = useSelection();
+  const { removeSelected, selectedFaceKeys } = useSelection();
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -64,7 +63,7 @@ export function MediakitPanel({ selectedItems, onClose }: MediakitPanelProps) {
       <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden="true" />
       <aside
         ref={panelRef}
-        className="fixed bottom-0 right-0 left-0 md:top-4 md:bottom-auto md:left-auto md:right-4 w-full md:w-[420px] max-h-[90vh] bg-white rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
+        className="fixed bottom-0 left-0 right-0 max-h-[90dvh] w-full overflow-hidden rounded-t-3xl bg-surface pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] shadow-2xl md:bottom-auto md:left-auto md:right-4 md:top-4 md:max-h-[90dvh] md:w-[420px] md:rounded-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="mediakit-panel-title"
@@ -78,13 +77,13 @@ export function MediakitPanel({ selectedItems, onClose }: MediakitPanelProps) {
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-secondary p-2 hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2"
             aria-label="Cerrar Media Kit"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </header>
-        <div className="p-5 overflow-y-auto max-h-[calc(88vh-150px)]">
+        <div className="max-h-[calc(88dvh-150px)] overflow-y-auto p-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-gray-800" aria-live="polite">
             <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-gray-950 px-2 text-white">
               {selectedItems.length}
@@ -105,14 +104,13 @@ export function MediakitPanel({ selectedItems, onClose }: MediakitPanelProps) {
                 <Check className="h-4 w-4 text-emerald-600 shrink-0" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-gray-900 truncate">{item.name}</p>
-                  <p className="text-xs text-gray-500 truncate">
-                    {isMobileRoute(item) ? 'Soporte móvil' : item.tipo_soporte}
-                  </p>
+                  <p className="text-xs text-gray-500">{isMobileRoute(item) ? 'Soporte móvil' : item.tipo_soporte}</p>
+                  {(selectedFaceKeys[item.canonical_id] || []).length > 0 && <p className="mt-1 text-[11px] font-medium text-emerald-800">{(item.faces || []).filter(face => selectedFaceKeys[item.canonical_id]?.includes(face.face_key)).map(face => face.label).join(' · ')}</p>}
                 </div>
                 <button
                   type="button"
                   onClick={() => removeSelected(item.canonical_id)}
-                  className="min-h-11 px-2 text-xs font-semibold text-gray-500 hover:text-gray-950 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 rounded-lg"
+                  className="min-h-11 px-2 text-xs font-semibold text-gray-500 hover:text-gray-950 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 rounded-lg"
                   aria-label={`Quitar ${item.name}`}
                 >
                   Quitar
@@ -124,30 +122,22 @@ export function MediakitPanel({ selectedItems, onClose }: MediakitPanelProps) {
             Podés seguir agregando soportes desde el inventario. La selección se conserva en este navegador.
           </p>
           <div className="mt-6 grid gap-2">
-            <Link
-              to={selectedItems.length ? '/contacto?origen=mediakit' : '/inventario'}
-              onClick={onClose}
+            <a
+              href={selectedItems.length ? '/contacto?origen=mediakit' : '/inventario'}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-black px-5 text-sm font-bold text-white hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
             >
               {selectedItems.length ? 'Solicitar propuesta' : 'Explorar inventario'}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <Link
-                to="/mediakits"
-                onClick={onClose}
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-gray-200 px-5 text-sm font-semibold text-gray-900 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-              >
-                Revisar en página
-              </Link>
+            </a>
+            {selectedItems.length > 0 && (
               <button
                 type="button"
                 onClick={onClose}
-                className="h-11 rounded-xl border border-gray-200 px-5 text-sm font-semibold text-gray-900 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+                className="h-11 rounded-xl border border-gray-200 px-5 text-sm font-semibold text-gray-900 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2"
               >
                 Seguir seleccionando
               </button>
-            </div>
+            )}
           </div>
         </div>
       </aside>

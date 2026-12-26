@@ -57,6 +57,7 @@ export default function DashboardSupportPreview() {
           <p className="mt-1 max-w-2xl text-sm text-gray-500">Así se presenta este soporte al usuario en el inventario público.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button onClick={() => navigate(`/dashboard/soportes/${encodeURIComponent(canonicalId || '')}/reservation`)} className="rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Gestionar reservas por cara</button>
           <button onClick={() => navigate(`/dashboard/soportes/${encodeURIComponent(canonicalId || '')}/edit`)} className="rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Editar soporte</button>
           <button onClick={() => navigate(`/inventario?soporte=${encodeURIComponent(canonicalId || '')}`)} className="inline-flex items-center gap-2 rounded-lg bg-gray-950 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-gray-800"><ExternalLink className="h-4 w-4" />Ver en inventario</button>
         </div>

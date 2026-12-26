@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Coming Soon · contacto comercial', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/coming-soon');
     await expect(page.getByRole('heading', { name: 'Publicidad exterior en Mendoza y Buenos Aires' })).toBeVisible();
   });
 
@@ -118,12 +119,13 @@ test.describe('Coming Soon · contacto comercial', () => {
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.ok()).toBeTruthy();
     expect(await sitemap.text()).toContain('<loc>https://grupocomunicarte.com.ar/</loc>');
+    expect(await sitemap.text()).not.toContain('<loc>https://grupocomunicarte.com.ar/novedades</loc>');
   });
 
   test('mantiene el diseño sin desbordamiento horizontal en móvil y escritorio', async ({ page }) => {
     for (const viewport of [{ width: 375, height: 812 }, { width: 768, height: 1024 }, { width: 1368, height: 770 }]) {
       await page.setViewportSize(viewport);
-      await page.goto('/');
+      await page.goto('/coming-soon');
       await expect(page.locator('h1')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Enviar consulta' })).toBeVisible();
       const dimensions = await page.evaluate(() => ({
@@ -152,5 +154,63 @@ test.describe('Coming Soon · contacto comercial', () => {
     await expect(page.getByRole('link', { name: 'Cómo llegar' }))
       .toHaveAttribute('href', /google.com\/maps\/search/);
     await expect(page.getByText('9 de Julio 891, M5501 Godoy Cruz, Mendoza, Argentina')).toBeVisible();
+  });
+  test('el enlace Saltar al contenido lleva el foco al contenido principal', async ({ page }) => {
+    await page.goto('/coming-soon');
+    const skipLink = page.getByRole('link', { name: 'Saltar al contenido' });
+    await skipLink.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#main-content')).toBeFocused();
+  });
+
+
+  test('cumple los criterios automatizables WCAG 2.1 AA en la página comercial', async ({ page }) => {
+    const accessibility = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+
+    expect(accessibility.violations).toEqual([]);
+  });
+
+  test('captura la experiencia comercial en escritorio', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium-desktop', 'Snapshot exclusivo de escritorio.');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/coming-soon');
+    await expect(page.getByRole('heading', { name: 'Publicidad exterior en Mendoza y Buenos Aires' })).toBeVisible();
+    await expect(page).toHaveScreenshot('coming-soon-desktop.png', { fullPage: true });
+  });
+
+  test('captura la experiencia comercial en móvil', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium-mobile', 'Snapshot exclusivo de móvil.');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/coming-soon');
+    await expect(page.getByRole('heading', { name: 'Publicidad exterior en Mendoza y Buenos Aires' })).toBeVisible();
+    await expect(page).toHaveScreenshot('coming-soon-mobile.png', { fullPage: true });
+  });
+
+});
+
+
+test.describe('Novedades · contenido editorial de muestra', () => {
+  test('presenta los tres bloques mockup y sus rutas de consulta', async ({ page }) => {
+    await page.goto('/novedades');
+    await expect(page.locator('main').getByRole('heading', { name: 'Novedades', level: 1 })).toBeVisible();
+    await expect(page.getByText('Contenido de muestra')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cómo planificar una campaña de publicidad exterior' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pantallas LED: qué tener en cuenta al elegir un formato digital' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Del relevamiento a una propuesta: organizar tu selección de soportes' })).toBeVisible();
+    const planningArticle = page.locator('article').filter({
+      has: page.getByRole('heading', { name: 'Cómo planificar una campaña de publicidad exterior' }),
+    });
+    const formatsArticle = page.locator('article').filter({
+      has: page.getByRole('heading', { name: 'Pantallas LED: qué tener en cuenta al elegir un formato digital' }),
+    });
+    const mediaKitArticle = page.locator('article').filter({
+      has: page.getByRole('heading', { name: 'Del relevamiento a una propuesta: organizar tu selección de soportes' }),
+    });
+    await expect(planningArticle.getByRole('link', { name: 'Explorar inventario' })).toHaveAttribute('href', '/inventario');
+    await expect(formatsArticle.getByRole('link', { name: 'Conocer los formatos' })).toHaveAttribute('href', '/soportes');
+    await expect(mediaKitArticle.getByRole('link', { name: 'Crear un Media Kit' })).toHaveAttribute('href', '/media-kit');
+    await expect(page.getByText(/no representa noticias, anuncios ni publicaciones oficiales/i)).toBeVisible();
   });
 });
