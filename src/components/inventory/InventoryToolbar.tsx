@@ -122,7 +122,7 @@ export function InventoryToolbar({
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Disponibilidad<select value={selectedDisponibilidad} onChange={event => setSelectedDisponibilidad(event.target.value as DisponibilidadFilter)} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm focus-visible:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20"><option value="todos">Toda disponibilidad</option><option value="disponible">Disponibles</option><option value="reservado">Reservados</option></select></label>
           <div className="border-t border-gray-100 pt-3">
             <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400">Vista</p>
-            <ViewModeToggle viewMode={viewMode} onViewModeChange={onViewModeChange} className="w-full justify-center" />
+            <ViewModeToggle viewMode={viewMode} onViewModeChange={(mode) => { onViewModeChange(mode); setMobileFiltersOpen(false); }} className="w-full justify-center" />
           </div>
           <button type="button" onClick={() => setMobileFiltersOpen(false)} className="h-11 rounded-lg bg-slate-900 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2">Listo</button>
         </div>}
