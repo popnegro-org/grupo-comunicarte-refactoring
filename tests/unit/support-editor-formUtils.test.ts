@@ -349,3 +349,54 @@ test('public support DTO strips pricing and ownership while admin DTO preserves 
   assert.equal('pricing' in adminItem, false);
   assert.equal('storage_key' in adminItem.media[0].metadata, false);
 });
+
+
+test('mediaSlides infers video rendering from MIME type when legacy media_type is incorrect', async () => {
+  const { mediaSlides } = await import('../../src/components/inventory/SupportCardPrimitives');
+  const item = {
+    canonical_id: 'SC-VIDEO-MIME-01',
+    name: 'Soporte con video heredado',
+    ciudad: 'mendoza',
+    tipo_soporte: 'tradicional',
+    lat: -32.9,
+    lng: -68.8,
+    address: 'Dirección de prueba',
+    description: '',
+    characteristics: '',
+    mapa_url: '',
+    media: [{
+      id: 1,
+      media_type: 'image',
+      mime_type: 'video/mp4',
+      url: 'https://media.example.test/soporte.mp4',
+      active: true,
+    }],
+  } as import('../../src/types').InventoryItem;
+
+  assert.deepEqual(mediaSlides(item), [{
+    url: 'https://media.example.test/soporte.mp4',
+    kind: 'video',
+  }]);
+});
+
+test('mediaSlides preserves explicit video type and image MIME handling', async () => {
+  const { mediaSlides } = await import('../../src/components/inventory/SupportCardPrimitives');
+  const item = {
+    canonical_id: 'SC-MEDIA-MIME-02',
+    name: 'Soporte multimedia',
+    ciudad: 'mendoza',
+    tipo_soporte: 'tradicional',
+    lat: -32.9,
+    lng: -68.8,
+    address: 'Dirección de prueba',
+    description: '',
+    characteristics: '',
+    mapa_url: '',
+    media: [
+      { id: 1, media_type: 'video', url: 'https://media.example.test/cover.mp4', active: true },
+      { id: 2, media_type: 'image', mime_type: 'image/webp', url: 'https://media.example.test/gallery.webp', active: true },
+    ],
+  } as import('../../src/types').InventoryItem;
+
+  assert.deepEqual(mediaSlides(item).map(({ kind }) => kind), ['video', 'image']);
+});
