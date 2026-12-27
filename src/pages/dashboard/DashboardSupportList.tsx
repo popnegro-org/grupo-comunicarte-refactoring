@@ -8,6 +8,7 @@ import {
   type SupportListItem,
 } from '../../hooks/useSupportListFilters';
 import { SupportListView } from './SupportListView';
+import { MultimediaFolderImport } from '../../components/inventory/MultimediaFolderImport';
 
 type Support = SupportListItem;
 
@@ -153,7 +154,9 @@ export default function DashboardSupportList() {
   ];
 
   return (
-    <SupportListView
+    <div className="mx-auto w-full max-w-[1600px] px-4 py-4">
+      <MultimediaFolderImport supports={supports} onComplete={load} />
+      <SupportListView
       supports={supports}
       visible={filters.visible}
       loading={loading}
@@ -182,6 +185,7 @@ export default function DashboardSupportList() {
       setSupportToArchive={setSupportToArchive}
       isArchiving={isArchiving}
       handleConfirmArchive={handleConfirmArchive}
-    />
+      />
+    </div>
   );
 }
