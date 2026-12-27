@@ -145,7 +145,7 @@ export function SupportListView(props: Props) {
           </div>
         </header>
 
-        <MultimediaFolderImport supports={supports} onComplete={load} />
+        {supports.length > 0 && <MultimediaFolderImport supports={supports} onComplete={load} />}
 
         <section className="rounded-xl border border-border-muted bg-white p-3 sm:p-4 space-y-3">
           <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
