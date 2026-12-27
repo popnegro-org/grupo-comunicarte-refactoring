@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import type { InputHTMLAttributes } from 'react';
 import { AlertCircle, CheckCircle2, FolderUp, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
 import {
@@ -31,6 +32,7 @@ interface MultimediaFolderImportProps {
 const MAX_FILES = FOLDER_IMPORT_LIMITS.maxFiles;
 const MAX_FILE_BYTES = FOLDER_IMPORT_LIMITS.maxFileBytes;
 const MAX_TOTAL_BYTES = FOLDER_IMPORT_LIMITS.maxTotalBytes;
+const folderInputProps = { webkitdirectory: '', directory: '' } as unknown as InputHTMLAttributes<HTMLInputElement>;
 
 async function sha256(file: File): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
@@ -101,7 +103,7 @@ export function MultimediaFolderImport({ supports, onComplete }: MultimediaFolde
     const hashes = new Map<string, number[]>();
     try {
       for (let index = 0; index < staged.length; index += 1) {
-        if (staged[index].status === 'blocked') continue;
+        if (!staged[index].mimeType || staged[index].mimeType === 'application/octet-stream' || staged[index].file.size === 0 || staged[index].file.size > MAX_FILE_BYTES) continue;
         const hash = await sha256(staged[index].file);
         hashes.set(hash, [...(hashes.get(hash) || []), index]);
       }
@@ -194,7 +196,7 @@ export function MultimediaFolderImport({ supports, onComplete }: MultimediaFolde
           accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
           className="hidden"
           onChange={(event) => void handleFolder(event.target.files)}
-          {...{ webkitdirectory: '', directory: '' }}
+          {...folderInputProps}
         />
       </div>
 
