@@ -14,6 +14,7 @@ import type { NavigateFunction } from 'react-router-dom';
 import { DashboardShell } from '../../components/dashboard/DashboardShell';
 import { ActionMenu, type ActionMenuItem } from '../../components/dashboard/ui/ActionMenu';
 import { ConfirmDialog } from '../../components/dashboard/ui/ConfirmDialog';
+import { MultimediaFolderImport } from '../../components/inventory/MultimediaFolderImport';
 import { ReservationModal } from '../../components/dashboard/ui/ReservationModal';
 import { StatusBadge } from '../../components/dashboard/ui/StatusBadge';
 import { Input } from '../../components/ui/Input';
@@ -143,6 +144,8 @@ export function SupportListView(props: Props) {
             </button>
           </div>
         </header>
+
+        <MultimediaFolderImport supports={supports} onComplete={load} />
 
         <section className="rounded-xl border border-border-muted bg-white p-3 sm:p-4 space-y-3">
           <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
