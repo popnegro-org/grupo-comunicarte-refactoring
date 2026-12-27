@@ -16,6 +16,7 @@ test('public support DTO removes private storage, ownership and pricing metadata
         'storage-key': 'private-kebab-key',
         r2StorageKey: 'private-r2-key',
         storage_bucket: 'private-bucket',
+        sha256: 'private-fingerprint',
         bucketName: 'private-bucket-name',
         tenantId: 'tenant-private',
         approvedPrices: { 'mza-trad-01': 12345 },
