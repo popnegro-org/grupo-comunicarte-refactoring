@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import crypto from 'crypto';
 import { addSupportMediaByAdmin, getSupportMediaByAdmin, removeSupportMediaByAdmin, updateSupportMediaByAdmin } from './adminService';
 import { ALLOWED_MEDIA_MIME_TYPES, createAssetKey, getStorageAdapter, MAX_UPLOAD_BYTES } from './r2StorageAdapter';
 import { matchesMediaSignature } from './mediaSignature';
@@ -69,7 +70,12 @@ export async function handleMediaUpload(req: Request, res: Response) {
     if (media.data.length > MAX_UPLOAD_BYTES) return res.status(413).json({ status: 'error', message: 'El archivo excede el límite máximo permitido.' });
     if (!matchesMediaSignature(media.data, mimeType)) return res.status(415).json({ status: 'error', message: 'El contenido del archivo no coincide con el MIME declarado.' });
 
+    const sha256 = crypto.createHash('sha256').update(media.data).digest('hex');
     const existing = await getSupportMediaByAdmin(canonicalId);
+    const duplicate = existing.find((item: any) => item.active !== false && item.metadata?.sha256 === sha256);
+    if (duplicate) {
+      return res.status(200).json({ status: 'success', data: duplicate, deduplicated: true });
+    }
     const sortOrder = existing.reduce((max: number, item: any) => Math.max(max, Number(item.sort_order ?? item.sortOrder ?? 0)), -1) + 1;
     const role = sortOrder === 0 ? 'cover' : 'gallery';
     const key = createAssetKey(canonicalId, mimeType, role);
@@ -84,7 +90,7 @@ export async function handleMediaUpload(req: Request, res: Response) {
         sort_order: sortOrder,
         title: media.filename.replace(/\.[^.]+$/, ''),
         alt: media.filename.replace(/\.[^.]+$/, ''),
-        metadata: { storage_key: uploaded.key, storage_bucket: uploaded.bucket || process.env.R2_UPLOAD_BUCKET_NAME || process.env.R2_BUCKET_NAME, original_filename: media.filename, role },
+        metadata: { storage_key: uploaded.key, storage_bucket: uploaded.bucket || process.env.R2_UPLOAD_BUCKET_NAME || process.env.R2_BUCKET_NAME, original_filename: media.filename, role, sha256 },
         active: true,
       });
       createdMediaId = created.id;
