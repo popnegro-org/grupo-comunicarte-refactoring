@@ -151,7 +151,7 @@ test.describe('Accesibilidad WCAG · rutas críticas', () => {
   });
 
   test('Mapa y Catálogo son botones accesibles y operables con teclado', async ({ page }) => {
-    await page.route('**/api/supports', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: [] }) }));
+    await page.route('**/api/supports', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(supportFixture) }));
     await page.goto('/inventario');
     const filters = page.locator('[data-inventory-toolbar] button[aria-controls="mobile-inventory-filters"]');
     if ((page.viewportSize()?.width ?? 1024) < 768) await filters.click();
