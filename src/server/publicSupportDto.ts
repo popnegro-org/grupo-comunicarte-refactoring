@@ -8,6 +8,7 @@ const PRIVATE_METADATA_KEYS = new Set([
   'bucket',
   'bucketname',
   'objectkey',
+  'sha256',
   'r2bucket',
   'tenantid',
   'tenantownershipevidence',
