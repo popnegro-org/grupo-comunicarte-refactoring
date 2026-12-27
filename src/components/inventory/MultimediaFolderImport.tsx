@@ -18,6 +18,7 @@ interface ImportRow {
   mimeType: string;
   canonicalId: string | null;
   automatic: boolean;
+  requiresMappingReview: boolean;
   status: 'pending' | 'uploading' | 'done' | 'failed' | 'blocked';
   message?: string;
 }
@@ -49,7 +50,16 @@ export function MultimediaFolderImport({ supports, onComplete }: MultimediaFolde
   const handleFolder = async (files: FileList | null) => {
     if (!files?.length) return;
     setMessage('');
-    const selected = Array.from(files);
+    const selected = Array.from(files).sort((left, right) => {
+      const leftPath = left.webkitRelativePath || left.name;
+      const rightPath = right.webkitRelativePath || right.name;
+      const leftId = resolveFolderMediaMapping(leftPath, supports.map((support) => support.canonical_id)).canonicalId || '';
+      const rightId = resolveFolderMediaMapping(rightPath, supports.map((support) => support.canonical_id)).canonicalId || '';
+      if (leftId !== rightId) return leftId.localeCompare(rightId);
+      const leftCover = /^(portada|cover|cover-image)\./i.test(left.name) ? 0 : 1;
+      const rightCover = /^(portada|cover|cover-image)\./i.test(right.name) ? 0 : 1;
+      return leftCover - rightCover || left.name.localeCompare(right.name);
+    });
     if (selected.length > MAX_FILES) {
       setMessage(`El lote supera el máximo de ${MAX_FILES} archivos. Dividilo en varios lotes.`);
       return;
@@ -71,6 +81,7 @@ export function MultimediaFolderImport({ supports, onComplete }: MultimediaFolde
         mimeType: mimeType || 'application/octet-stream',
         canonicalId: mapping.canonicalId,
         automatic: mapping.status === 'automatic',
+        requiresMappingReview: mapping.status === 'needs_review' && Boolean(mimeType) && file.size > 0 && file.size <= MAX_FILE_BYTES,
         status: invalid || mapping.status === 'needs_review' ? 'blocked' : 'pending',
         message: !mimeType
           ? 'Formato no admitido o MIME distinto de la extensión.'
@@ -116,7 +127,9 @@ export function MultimediaFolderImport({ supports, onComplete }: MultimediaFolde
 
   const setSupport = (rowId: string, canonicalId: string) => {
     setRows((current) => current.map((row) => row.id === rowId
-      ? { ...row, canonicalId: canonicalId || null, status: canonicalId ? 'pending' : 'blocked', message: canonicalId ? undefined : 'Elegí el soporte correcto para continuar.' }
+      ? row.requiresMappingReview
+        ? { ...row, canonicalId: canonicalId || null, status: canonicalId ? 'pending' : 'blocked', message: canonicalId ? 'Asignación manual revisada.' : 'Elegí el soporte correcto para continuar.', requiresMappingReview: !canonicalId }
+        : row
       : row));
   };
 
@@ -208,7 +221,7 @@ export function MultimediaFolderImport({ supports, onComplete }: MultimediaFolde
                 </div>
                 <label className="text-[10px] font-medium text-gray-600">
                   Soporte
-                  <select value={row.canonicalId || ''} onChange={(event) => setSupport(row.id, event.target.value)} disabled={busy || row.status === 'done' || row.status === 'uploading'} className="mt-1 min-h-9 w-full rounded-md border border-gray-200 bg-white px-2 text-xs text-gray-800 disabled:bg-gray-50">
+                  <select value={row.canonicalId || ''} onChange={(event) => setSupport(row.id, event.target.value)} disabled={busy || row.status === 'done' || row.status === 'uploading' || !row.requiresMappingReview} className="mt-1 min-h-9 w-full rounded-md border border-gray-200 bg-white px-2 text-xs text-gray-800 disabled:bg-gray-50">
                     <option value="">Revisar asignación…</option>
                     {supports.map((support) => <option key={support.canonical_id} value={support.canonical_id}>{support.canonical_id} · {support.name}</option>)}
                   </select>
