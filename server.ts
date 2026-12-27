@@ -286,7 +286,7 @@ export async function createApp() {
   app.post(
     '/api/admin/supports/:id/media/upload',
     requireAdmin,
-    express.raw({ type: 'multipart/form-data', limit: '10mb' }),
+    express.raw({ type: 'multipart/form-data', limit: '11mb' }),
     handleMediaUpload,
   );
 
