@@ -29,7 +29,11 @@ export interface SupportMediaSlide { url: string; kind: string; faceKey?: string
 
 export function mediaSlides(item: InventoryItem): SupportMediaSlide[] {
   const media = (item.media || []).filter((entry) => entry.active !== false && entry.url).slice(0, 3);
-  if (media.length) return media.map((entry) => ({ url: thumbnailUrl(entry.url, entry.media_type), kind: entry.media_type, ...(typeof entry.metadata?.face_key === 'string' ? { faceKey: entry.metadata.face_key } : {}) }));
+  if (media.length) return media.map((entry) => {
+    const mimeType = entry.mime_type?.trim().toLowerCase();
+    const kind = entry.media_type === 'video' || mimeType?.startsWith('video/') ? 'video' : 'image';
+    return { url: thumbnailUrl(entry.url, kind), kind, ...(typeof entry.metadata?.face_key === 'string' ? { faceKey: entry.metadata.face_key } : {}) };
+  });
   const coverVideo = item.technical?.metadata?.cover_media_type === 'video';
   return (item.imageUrls || []).filter(Boolean).slice(0, 3).map((url, index) => ({
     url: thumbnailUrl(url, 'image'),
