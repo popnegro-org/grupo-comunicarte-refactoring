@@ -5,14 +5,14 @@ import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 
 const articles = [
   {
-    id: 'planificacion-ooh',
-    category: 'Planificación de campaña',
-    title: 'Cómo planificar una campaña de publicidad exterior',
-    excerpt: 'Antes de elegir un soporte, conviene definir el objetivo de comunicación, las zonas de interés y el público al que se quiere llegar.',
-    detail: 'Una buena planificación comienza por el objetivo. A partir de allí se comparan ubicaciones, formatos y características de cada soporte para construir una propuesta coherente.',
-    icon: MapPin,
-    link: '/inventario',
-    linkLabel: 'Explorar inventario',
+    id: 'led-panamericana-pueyrredon',
+    category: 'Nueva instalación · Mendoza',
+    title: 'Nueva pantalla LED en Panamericana y Pueyrredón',
+    excerpt: 'Seguimos ampliando nuestra presencia en una de las zonas de mayor expansión reciente de Mendoza, sumando un nuevo punto de comunicación sobre este corredor.',
+    detail: 'La nueva ubicación se incorpora al inventario de Grupo Comunicarte. Las características operativas y la disponibilidad se consultan en la ficha del soporte.',
+    icon: MonitorPlay,
+    link: '/inventario?soporte=mza-led-02',
+    linkLabel: 'Consultar soporte',
   },
   {
     id: 'formatos-dooh',
@@ -43,20 +43,20 @@ export default function Novedades() {
         eyebrow="Grupo Comunicarte · Ideas y recursos"
         tone="dark"
         title="Novedades"
-        description="Ideas, guías y recursos para conocer los formatos de publicidad exterior y planificar mejor tus campañas."
+        description="Actualizaciones sobre nuestra red de soportes y recursos para planificar campañas de publicidad exterior."
         compact
       />
 
       <section className="page-container py-8 md:py-12" aria-labelledby="news-intro">
         <div className="flex flex-col gap-4 border-b border-gray-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-eyebrow">Ideas para tu próxima campaña</p>
-            <h2 id="news-intro" className="text-section-title mt-2">Información para decidir con contexto.</h2>
-            <p className="text-body mt-3">Un espacio de consulta sobre publicidad exterior, soportes y herramientas para anunciantes.</p>
+            <p className="text-eyebrow">Actualidad y recursos</p>
+            <h2 id="news-intro" className="text-section-title mt-2">Nuevos puntos de comunicación.</h2>
+            <p className="text-body mt-3">Novedades de nuestra red y herramientas para anunciantes.</p>
           </div>
           <span className="inline-flex w-fit items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-            Contenido de muestra
+            Actualizaciones
           </span>
         </div>
 
@@ -82,9 +82,6 @@ export default function Novedades() {
             </article>
           ))}
         </div>
-        <p className="mt-5 text-xs leading-5 text-gray-500">
-          Esta versión contiene textos de muestra para validar estructura y diseño. No representa noticias, anuncios ni publicaciones oficiales.
-        </p>
       </section>
       <PublicPageCTA />
     </div>
