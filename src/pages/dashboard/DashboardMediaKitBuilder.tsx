@@ -3,7 +3,7 @@ import { ArrowLeft, Check, Download, FileText, Loader2, Search, X } from 'lucide
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DashboardShell } from '../../components/dashboard/DashboardShell';
 import { Input, Label } from '../../components/ui/Input';
-import { calculateSupportTotal, formatSupportCurrency } from '../../lib/supportPricing';
+import { calculateCommercialSupportTotal, calculateSupportTotal, createCommercialPricingEntry, formatSupportCurrency, type CommercialPricingEntry } from '../../lib/supportPricing';
 import type { ExportSupport } from '../../lib/adminMediaKitExport';
 import { apiFetch } from '../../lib/api';
 import { formatProposalDuration, isProposalDurationValid, normalizeProposalDuration, proposalDurationFromOption, proposalDurationOption, ProposalDurationUnit } from '../../lib/mediakitDuration';
@@ -13,6 +13,10 @@ type Support = ExportSupport & { disponibilidad?: 'disponible' | 'reservado' | '
 type MediaKitStatus = 'draft' | 'ready' | 'sent' | 'archived';
 type ProposalCurrency = 'ARS' | 'USD' | 'Por definir';
 type ProposalPeriod = { fechaInicio: string; fechaFin: string; duracionValor: string; duracionUnidad: ProposalDurationUnit };
+
+function isLedMobileSupport(support: Pick<Support, 'tipo_soporte' | 'name'>): boolean {
+  return /led.?m[oó]vil/i.test(`${support.tipo_soporte} ${support.name}`);
+}
 type PersistedKit = {
   kitId: string;
   status: MediaKitStatus;
@@ -44,6 +48,7 @@ export default function DashboardMediaKitBuilder() {
   const [allSupports, setAllSupports] = useState<Support[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [prices, setPrices] = useState<Record<string, string>>({});
+  const [commercialPricingBySupport, setCommercialPricingBySupport] = useState<Record<string, CommercialPricingEntry>>({});
   const [query, setQuery] = useState('');
   const [client, setClient] = useState({ name: '', company: '', email: '', phone: '' });
   const [period, setPeriod] = useState<ProposalPeriod>({ fechaInicio: '', fechaFin: '', duracionValor: '', duracionUnidad: 'días' });
@@ -99,6 +104,14 @@ export default function DashboardMediaKitBuilder() {
             if (kit.approvedPrices && typeof kit.approvedPrices === 'object') {
               setPrices(Object.fromEntries(Object.entries(kit.approvedPrices).map(([k, v]) => [k, String(v)])));
             }
+            const savedCommercialPricing = kit.metadata?.commercialPricingBySupport;
+            if (savedCommercialPricing && typeof savedCommercialPricing === 'object') {
+              setCommercialPricingBySupport(savedCommercialPricing as Record<string, CommercialPricingEntry>);
+            } else {
+              setCommercialPricingBySupport(Object.fromEntries(inventory
+                .filter((support: Support) => Array.isArray(kit.supportIds) && kit.supportIds.includes(support.canonical_id))
+                .map((support: Support) => [support.canonical_id, createCommercialPricingEntry(support.pricing)])));
+            }
             const savedPeriod = kit.metadata?.proposalPeriod;
             if (savedPeriod && typeof savedPeriod === 'object') {
               const p = savedPeriod as Partial<Record<keyof ProposalPeriod, unknown>>;
@@ -129,6 +142,11 @@ export default function DashboardMediaKitBuilder() {
 
   const selected = useMemo(() => allSupports.filter((s) => selectedIds.includes(s.canonical_id)), [allSupports, selectedIds]);
   const total = useMemo(() => selected.reduce((sum, s) => sum + (Number(prices[s.canonical_id]) || 0), 0), [selected, prices]);
+  const internalCommercialTotal = useMemo(() => selected.reduce((sum, support) => {
+    const entry = commercialPricingBySupport[support.canonical_id] || createCommercialPricingEntry(support.pricing);
+    try { return sum + calculateCommercialSupportTotal(entry); } catch { return sum; }
+  }, 0), [selected, commercialPricingBySupport]);
+  const commercialOptionsInvalid = selected.some((support) => isLedMobileSupport(support) && !commercialPricingBySupport[support.canonical_id]?.ledMobileMode);
   const periodInvalid = Boolean(period.fechaInicio && period.fechaFin && period.fechaFin < period.fechaInicio);
   const durationInvalid = !isProposalDurationValid(period);
   const proposalAmountInvalid = proposalCurrency !== 'Por definir' && Boolean(proposalAmount.trim()) &&
@@ -141,17 +159,24 @@ export default function DashboardMediaKitBuilder() {
   const proposalInvestmentLabel = proposalCurrency === 'Por definir' || !proposalAmount.trim()
     ? 'Inversión sujeta a cotización'
     : `${proposalCurrency} ${Number(proposalAmount).toLocaleString('es-AR')}`;
-  const canExport = selected.length > 0 && client.name.trim().length > 0 && !periodInvalid && !durationInvalid && !proposalAmountInvalid;
+  const canExport = selected.length > 0 && client.name.trim().length > 0 && !periodInvalid && !durationInvalid && !proposalAmountInvalid && !commercialOptionsInvalid;
   const toggle = (support: Support) => {
     if (support.disponibilidad !== 'disponible' && !selectedIds.includes(support.canonical_id)) {
       notify('Solo se pueden agregar soportes disponibles al Media Kit.');
       return;
     }
     setSelectedIds(prev => prev.includes(support.canonical_id) ? prev.filter(id => id !== support.canonical_id) : [...prev, support.canonical_id]);
+    setCommercialPricingBySupport((prev) => ({ ...prev, [support.canonical_id]: prev[support.canonical_id] || createCommercialPricingEntry(support.pricing) }));
     if (!prices[support.canonical_id]) {
       const base = calculateSupportTotal(support.pricing);
       if (base > 0) setPrices(prev => ({ ...prev, [support.canonical_id]: String(base) }));
     }
+  };
+  const updateCommercialPricing = (support: Support, patch: Partial<CommercialPricingEntry>) => {
+    setCommercialPricingBySupport((previous) => ({
+      ...previous,
+      [support.canonical_id]: { ...(previous[support.canonical_id] || createCommercialPricingEntry(support.pricing)), ...patch },
+    }));
   };
   const applyBasePrices = () => {
     const next = { ...prices };
@@ -162,7 +187,7 @@ export default function DashboardMediaKitBuilder() {
   // Public deliverables carry only the explicitly agreed global amount. Never
   // pass per-support internal/base prices into PDF or PPT generation.
   const exportSupports: ExportSupport[] = selected.map((support) => {
-    const publicSupport = { ...support };
+    const publicSupport = { ...support, ledMobileMode: commercialPricingBySupport[support.canonical_id]?.ledMobileMode || null };
     delete publicSupport.pricing;
     return publicSupport;
   });
@@ -179,6 +204,7 @@ export default function DashboardMediaKitBuilder() {
     if (periodInvalid) throw new Error('La fecha de finalización no puede ser anterior al inicio.');
     if (durationInvalid && status !== 'draft') throw new Error('Seleccioná una duración comercial estándar: 7, 15, 21 días o mensual.');
     if (proposalAmountInvalid) throw new Error('El monto global debe ser un número válido igual o mayor que cero.');
+    if (status !== 'draft' && commercialOptionsInvalid) throw new Error('Seleccioná Uso compartido o Uso exclusivo para cada soporte LED móvil.');
     const response = await apiFetch('/api/admin/mediakits', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -204,6 +230,11 @@ export default function DashboardMediaKitBuilder() {
             amount: proposalCurrency === 'Por definir' || !proposalAmount.trim() ? null : Number(proposalAmount),
             currency: proposalCurrency,
           },
+          commercialPricingVersion: 1,
+          commercialPricingBySupport: Object.fromEntries(selected.map((support) => [
+            support.canonical_id,
+            commercialPricingBySupport[support.canonical_id] || createCommercialPricingEntry(support.pricing),
+          ])),
         },
       }),
     });
@@ -370,7 +401,7 @@ export default function DashboardMediaKitBuilder() {
                   <div><dt className="text-gray-500">Soportes incluidos</dt><dd data-testid="mediakit-preview-support-count" className="mt-0.5 font-semibold text-[#173B57]">{selected.length}</dd></div>
                   <div><dt className="text-gray-500">Documento</dt><dd className="mt-0.5 font-semibold text-[#173B57]">PDF / PPT</dd></div>
                 </dl>
-                <p className="mt-3 text-[10px] leading-4 text-gray-500">Resumen de los datos que se incorporarán al documento. Las tarifas base por soporte son internas.</p>
+                <p className="mt-3 text-[10px] leading-4 text-gray-500">Resumen de los datos que se incorporarán al documento. Las tarifas base y el desglose comercial por soporte son internos.</p>
               </section>
               <div className="rounded-xl border border-[#dce4e9] bg-white p-4">
                 <div className="flex items-center justify-between gap-2">
@@ -385,6 +416,18 @@ export default function DashboardMediaKitBuilder() {
                         <p className="text-xs font-semibold text-[#173B57]">{s.name}</p>
                         <button type="button" onClick={() => toggle(s)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-gray-500 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500" aria-label={`Quitar ${s.name} del Media Kit`}><X className="h-3.5 w-3.5" /></button>
                       </div>
+                      <details className="mt-2 rounded-md border border-gray-200 bg-white p-2">
+                        <summary className="cursor-pointer text-[10px] font-semibold text-gray-600">Desglose económico interno</summary>
+                        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <label className="text-[10px] text-gray-600">Exhibición<input aria-label={`Exhibición ${s.name}`} type="number" min={0} step="0.01" value={commercialPricingBySupport[s.canonical_id]?.exhibitionAmount ?? String(s.pricing?.exhibition_price ?? 0)} onChange={(e) => updateCommercialPricing(s, { exhibitionAmount: e.target.value })} className="mt-1 h-9 w-full rounded border border-gray-200 px-2 text-xs" /></label>
+                          <label className="text-[10px] text-gray-600">Instalación<input aria-label={`Instalación ${s.name}`} type="number" min={0} step="0.01" value={commercialPricingBySupport[s.canonical_id]?.installationAmount ?? String(s.pricing?.installation_price ?? 0)} onChange={(e) => updateCommercialPricing(s, { installationAmount: e.target.value })} className="mt-1 h-9 w-full rounded border border-gray-200 px-2 text-xs" /></label>
+                          <label className="text-[10px] text-gray-600">Impresión<input aria-label={`Impresión ${s.name}`} type="number" min={0} step="0.01" value={commercialPricingBySupport[s.canonical_id]?.printingAmount ?? String(s.pricing?.printing_price ?? 0)} onChange={(e) => updateCommercialPricing(s, { printingAmount: e.target.value })} className="mt-1 h-9 w-full rounded border border-gray-200 px-2 text-xs" /></label>
+                        </div>
+                        <label className="mt-2 flex min-h-9 items-center gap-2 text-[10px] font-medium text-gray-700"><input type="checkbox" checked={commercialPricingBySupport[s.canonical_id]?.agencyDiscountEnabled ?? false} onChange={(e) => updateCommercialPricing(s, { agencyDiscountEnabled: e.target.checked })} />Aplicar descuento de agencia</label>
+                        <label className="block text-[10px] text-gray-600">Descuento (%)<input aria-label={`Descuento de agencia ${s.name}`} type="number" min={0} max={100} step="0.01" disabled={!commercialPricingBySupport[s.canonical_id]?.agencyDiscountEnabled} value={commercialPricingBySupport[s.canonical_id]?.agencyDiscountPercent ?? ''} onChange={(e) => updateCommercialPricing(s, { agencyDiscountPercent: e.target.value })} placeholder="Ingresar porcentaje" className="mt-1 h-9 w-full rounded border border-gray-200 px-2 text-xs disabled:bg-gray-100" /></label>
+                        {isLedMobileSupport(s) && <label className="mt-2 block text-[10px] text-gray-600">Modalidad de contratación LED móvil<select aria-label={`Modalidad LED móvil ${s.name}`} value={commercialPricingBySupport[s.canonical_id]?.ledMobileMode || ''} onChange={(e) => updateCommercialPricing(s, { ledMobileMode: (e.target.value || null) as CommercialPricingEntry['ledMobileMode'] })} className="mt-1 h-9 w-full rounded border border-gray-200 bg-white px-2 text-xs"><option value="">Seleccionar modalidad</option><option value="shared">Uso compartido</option><option value="exclusive">Uso exclusivo</option></select></label>}
+                        <p className="mt-2 text-[10px] text-gray-500">Descuento aplicado únicamente sobre exhibición. El cálculo interno no modifica el precio de instalación ni impresión.</p>
+                      </details>
                       <label htmlFor={`approved-price-${s.canonical_id}`} className="mt-2 block text-[10px] font-medium text-gray-500">Precio aprobado para {s.name}</label>
                       <input
                         id={`approved-price-${s.canonical_id}`}
@@ -399,7 +442,8 @@ export default function DashboardMediaKitBuilder() {
                   ))}
                 </div>
                 <div className="mt-4 border-t border-gray-100 pt-3 text-sm font-semibold text-[#173B57]">
-                  Total: {formatSupportCurrency(total)}
+                  Total aprobado: {formatSupportCurrency(total)}
+                  <p className="mt-1 text-[10px] font-normal text-gray-500">Base comercial interna (exhibición con descuento aplicable + instalación + impresión): {formatSupportCurrency(internalCommercialTotal)}</p>
                 </div>
               </div>
             </div>
