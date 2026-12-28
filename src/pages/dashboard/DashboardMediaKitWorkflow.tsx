@@ -807,7 +807,7 @@ export default function DashboardMediaKitWorkflow() {
                     <button type="button" disabled={busy || Boolean(selected.pendingOwnershipCount)} onClick={() => changeStatus(selected, 'in_progress')} className="rounded-lg bg-amber-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{selected.kind === 'contact' ? 'Marcar seguimiento' : 'Marcar en proceso'}</button>
                   )}
                   {selected.status === 'in_progress' && !deliveryPrepared && selected.kind !== 'contact' && (
-                    <button type="button" disabled={busy || !approvalsReady || Boolean(selected.pendingOwnershipCount)} onClick={() => prepareDelivery()} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Preparar entrega</button>
+                    <button type="button" disabled={busy || !approvalsReady || commercialOptionsInvalid || Boolean(selected.pendingOwnershipCount)} onClick={() => prepareDelivery()} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Preparar entrega</button>
                   )}
                   {selected.status === 'in_progress' && (deliveryPrepared || selected.kind === 'contact') && (
                     <button type="button" disabled={busy} onClick={() => changeStatus(selected, 'done')} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{selected.kind === 'contact' ? 'Cerrar consulta' : 'Confirmar entrega realizada'}</button>
@@ -815,7 +815,7 @@ export default function DashboardMediaKitWorkflow() {
                   {selected.kind !== 'contact' && <button type="button" disabled={busy || !approvalsReady || Boolean(selected.pendingOwnershipCount)} onClick={() => persistMediaKit('draft').catch((e) => notify(e.message))} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50">
                     <Save className="h-3.5 w-3.5" /> Guardar cotización
                   </button>}
-                  {selected.kind !== 'contact' && lead && approvalsReady && !selected.pendingOwnershipCount && (
+                  {selected.kind !== 'contact' && lead && approvalsReady && !commercialOptionsInvalid && !selected.pendingOwnershipCount && (
                     <>
                       <button type="button" disabled={busy} onClick={async () => { setBusy(true); try { await persistMediaKit('ready'); await downloadMediaKitPdf(lead, exportSupports, selected.requestId); notify('PDF listo'); } catch (e: any) { notify(e.message); } finally { setBusy(false); } }} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50">
                         <Download className="h-3.5 w-3.5" /> PDF
