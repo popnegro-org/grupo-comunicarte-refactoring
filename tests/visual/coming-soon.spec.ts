@@ -192,15 +192,11 @@ test.describe('Coming Soon · contacto comercial', () => {
 
 
 test.describe('Novedades · contenido editorial de muestra', () => {
-  test('presenta los tres bloques mockup y sus rutas de consulta', async ({ page }) => {
+  test('presenta la novedad de la nueva pantalla LED y los recursos para anunciantes', async ({ page }) => {
     await page.goto('/novedades');
     await expect(page.locator('main').getByRole('heading', { name: 'Novedades', level: 1 })).toBeVisible();
-    await expect(page.getByText('Contenido de muestra')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Cómo planificar una campaña de publicidad exterior' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Pantallas LED: qué tener en cuenta al elegir un formato digital' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Del relevamiento a una propuesta: organizar tu selección de soportes' })).toBeVisible();
-    const planningArticle = page.locator('article').filter({
-      has: page.getByRole('heading', { name: 'Cómo planificar una campaña de publicidad exterior' }),
+    const ledArticle = page.locator('article').filter({
+      has: page.getByRole('heading', { name: 'Nueva pantalla LED en Panamericana y Pueyrredón' }),
     });
     const formatsArticle = page.locator('article').filter({
       has: page.getByRole('heading', { name: 'Pantallas LED: qué tener en cuenta al elegir un formato digital' }),
@@ -208,9 +204,11 @@ test.describe('Novedades · contenido editorial de muestra', () => {
     const mediaKitArticle = page.locator('article').filter({
       has: page.getByRole('heading', { name: 'Del relevamiento a una propuesta: organizar tu selección de soportes' }),
     });
-    await expect(planningArticle.getByRole('link', { name: 'Explorar inventario' })).toHaveAttribute('href', '/inventario');
+    await expect(ledArticle).toBeVisible();
+    await expect(ledArticle.getByRole('link', { name: 'Consultar soporte' })).toHaveAttribute('href', '/inventario?soporte=mza-led-02');
+    await expect(formatsArticle).toBeVisible();
     await expect(formatsArticle.getByRole('link', { name: 'Conocer los formatos' })).toHaveAttribute('href', '/soportes');
+    await expect(mediaKitArticle).toBeVisible();
     await expect(mediaKitArticle.getByRole('link', { name: 'Crear un Media Kit' })).toHaveAttribute('href', '/media-kit');
-    await expect(page.getByText(/no representa noticias, anuncios ni publicaciones oficiales/i)).toBeVisible();
   });
 });
