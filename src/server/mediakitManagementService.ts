@@ -149,13 +149,13 @@ export async function saveMediaKit(input: SaveMediaKitInput): Promise<MediaKitRe
 
   if (supportIds.length > 0) {
     const availability = await pool.query(
-      `SELECT canonical_id, tenant_id, disponibilidad, active, ciudad
+      `SELECT canonical_id, tenant_id, disponibilidad, active, ciudad, tipo_soporte
        FROM supports
        WHERE canonical_id = ANY($1::text[])`,
       [supportIds],
     );
-    const rows = new Map<string, { tenant_id: string | null; disponibilidad: string | null; active: boolean | null; ciudad: string | null }>(
-      availability.rows.map((row: any) => [String(row.canonical_id), { tenant_id: row.tenant_id, disponibilidad: row.disponibilidad, active: row.active, ciudad: row.ciudad ?? null }]),
+    const rows = new Map<string, { tenant_id: string | null; disponibilidad: string | null; active: boolean | null; ciudad: string | null; tipo_soporte: string | null }>(
+      availability.rows.map((row: any) => [String(row.canonical_id), { tenant_id: row.tenant_id, disponibilidad: row.disponibilidad, active: row.active, ciudad: row.ciudad ?? null, tipo_soporte: row.tipo_soporte ?? null }]),
     );
     const missing = supportIds.find((id) => !rows.has(id));
     if (missing) throw new MediaKitDomainError(`El soporte '${missing}' no existe en el catálogo.`, 404);
@@ -219,7 +219,7 @@ export async function saveMediaKit(input: SaveMediaKitInput): Promise<MediaKitRe
 
     if (supportIds.length > 0) {
       const locked = await client.query(
-        `SELECT canonical_id, tenant_id, disponibilidad, active, ciudad
+        `SELECT canonical_id, tenant_id, disponibilidad, active, ciudad, tipo_soporte
            FROM supports
           WHERE canonical_id = ANY($1::text[])
           FOR UPDATE`,
@@ -232,6 +232,10 @@ export async function saveMediaKit(input: SaveMediaKitInput): Promise<MediaKitRe
       if (pending) throw new MediaKitDomainError(`El soporte '${pending.canonical_id}' quedó sin ownership y no puede incluirse en un Media Kit.`, 409);
       const unavailable = locked.rows.find((row) => row.active !== true || row.disponibilidad !== 'disponible');
       if (unavailable) throw new MediaKitDomainError(`El soporte '${unavailable.canonical_id}' dejó de estar disponible.`, 409);
+      if (status === 'ready') {
+        const missingLedMode = locked.rows.find((row) => /led.?m[oó]vil/i.test(String(row.tipo_soporte || '')) && !commercialPricingBySupport[String(row.canonical_id)]?.ledMobileMode);
+        if (missingLedMode) throw new MediaKitDomainError(`Seleccioná Uso compartido o Uso exclusivo para el soporte LED móvil '${missingLedMode.canonical_id}'.`, 409);
+      }
       const lockedTenantIds = locked.rows.map((row) => String(row.tenant_id));
       tenantBySupportId.clear();
       for (const row of locked.rows) {
