@@ -89,7 +89,7 @@ test('Media Kit: cotizar, preparar archivos y confirmar entrega en dos pasos', a
           canonical_id: 'SUP-001',
           name: 'Soporte Demo',
           ciudad: 'mendoza',
-          tipo_soporte: 'tradicional',
+          tipo_soporte: 'led_movil',
           address: 'Mendoza',
           description: 'Soporte para campaña de prueba',
           characteristics: 'Tradicional',
@@ -203,6 +203,7 @@ test('Media Kit: cotizar, preparar archivos y confirmar entrega en dos pasos', a
   await expect(dialog.getByRole('link', { name: 'PDF' })).toHaveAttribute('href', '/api/admin/mediakits/KIT-REQ-001/exports/pdf');
   await expect(dialog.getByRole('link', { name: 'Presentación' })).toHaveAttribute('href', '/api/admin/mediakits/KIT-REQ-001/exports/pptx');
   await dialog.getByLabel('Duración contratada').selectOption('7:días');
+  await dialog.getByLabel('Modalidad LED móvil Soporte Demo').selectOption('shared');
   await dialog.getByRole('button', { name: 'Marcar en proceso' }).click();
   await expect(dialog.getByRole('button', { name: 'Preparar entrega' })).toBeVisible();
 
@@ -213,9 +214,8 @@ test('Media Kit: cotizar, preparar archivos y confirmar entrega en dos pasos', a
   const viewportWidth = page.viewportSize()?.width ?? 0;
   expect(panelBox?.width).toBe(viewportWidth >= 768 ? 560 : viewportWidth);
 
-  const numberInputs = dialog.locator('input[type="number"]');
-  await numberInputs.nth(0).fill('25000');
-  await numberInputs.nth(1).fill('25000');
+  await dialog.getByLabel('Monto total').fill('25000');
+  await dialog.locator('#approved-quote-SUP-001').fill('25000');
 
   await expect(dialog.getByRole('button', { name: 'Preparar entrega' })).toBeEnabled();
   await dialog.getByRole('button', { name: 'Preparar entrega' }).click();
@@ -229,12 +229,16 @@ test('Media Kit: cotizar, preparar archivos y confirmar entrega en dos pasos', a
   expect(share?.types).toContain('application/pdf');
   expect(share?.types).toContain('application/vnd.openxmlformats-officedocument.presentationml.presentation');
   expect(share?.pdfText).toContain('ARS 25.000');
+  expect(share?.pdfText).toContain('Modalidad: Uso compartido');
   expect(share?.pdfText).not.toContain('99999');
 
   await dialog.getByRole('button', { name: 'Confirmar entrega realizada' }).click();
   await expect(dialog.getByText('Entregada', { exact: true }).first()).toBeVisible();
   expect(savedKit).not.toBeNull();
   expect((savedKit as Record<string, unknown>).totalAmount).toBe(25000);
+  const savedMetadata = (savedKit as Record<string, any>).metadata;
+  expect(savedMetadata.commercialPricingVersion).toBe(1);
+  expect(savedMetadata.commercialPricingBySupport['SUP-001'].ledMobileMode).toBe('shared');
   expect(kitStatus).toBe('sent');
   expect(deliveryChannel).toBe('share_sheet');
   expect(uploadedFormats.sort()).toEqual(['pdf', 'pptx']);
