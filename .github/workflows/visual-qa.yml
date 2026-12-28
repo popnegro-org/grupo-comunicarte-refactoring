@@ -40,14 +40,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Start preview server
-        run: |
-          nohup npm run preview -- --host 0.0.0.0 > /tmp/gc-preview.log 2>&1 &
-          for i in $(seq 1 30); do
-            curl -fsS http://127.0.0.1:4173/ >/dev/null && break
-            sleep 1
-          done
-          curl -fsS http://127.0.0.1:4173/ >/dev/null
+      # Playwright's webServer in playwright.config.ts builds and starts the preview.
+      # Do not start a second process on port 4173 here.
 
       - name: Restore trusted visual baseline
         if: github.event_name == 'push' && github.ref_name != 'pmv-validation-candidate'
