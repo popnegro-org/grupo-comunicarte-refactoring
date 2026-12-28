@@ -110,7 +110,7 @@ export default function DashboardMediaKitBuilder() {
             } else {
               setCommercialPricingBySupport(Object.fromEntries(inventory
                 .filter((support: Support) => Array.isArray(kit.supportIds) && kit.supportIds.includes(support.canonical_id))
-                .map((support: Support) => [support.canonical_id, createCommercialPricingEntry(support.pricing)])));
+                .map((support: Support) => [support.canonical_id, createCommercialPricingEntry(pricingById[support.canonical_id] || null)])));
             }
             const savedPeriod = kit.metadata?.proposalPeriod;
             if (savedPeriod && typeof savedPeriod === 'object') {
@@ -146,6 +146,9 @@ export default function DashboardMediaKitBuilder() {
     const entry = commercialPricingBySupport[support.canonical_id] || createCommercialPricingEntry(support.pricing);
     try { return sum + calculateCommercialSupportTotal(entry); } catch { return sum; }
   }, 0), [selected, commercialPricingBySupport]);
+  const commercialPricingInvalid = selected.some((support) => {
+    try { calculateCommercialSupportTotal(commercialPricingBySupport[support.canonical_id] || createCommercialPricingEntry(support.pricing)); return false; } catch { return true; }
+  });
   const commercialOptionsInvalid = selected.some((support) => isLedMobileSupport(support) && !commercialPricingBySupport[support.canonical_id]?.ledMobileMode);
   const periodInvalid = Boolean(period.fechaInicio && period.fechaFin && period.fechaFin < period.fechaInicio);
   const durationInvalid = !isProposalDurationValid(period);
@@ -159,7 +162,7 @@ export default function DashboardMediaKitBuilder() {
   const proposalInvestmentLabel = proposalCurrency === 'Por definir' || !proposalAmount.trim()
     ? 'Inversión sujeta a cotización'
     : `${proposalCurrency} ${Number(proposalAmount).toLocaleString('es-AR')}`;
-  const canExport = selected.length > 0 && client.name.trim().length > 0 && !periodInvalid && !durationInvalid && !proposalAmountInvalid && !commercialOptionsInvalid;
+  const canExport = selected.length > 0 && client.name.trim().length > 0 && !periodInvalid && !durationInvalid && !proposalAmountInvalid && !commercialOptionsInvalid && !commercialPricingInvalid;
   const toggle = (support: Support) => {
     if (support.disponibilidad !== 'disponible' && !selectedIds.includes(support.canonical_id)) {
       notify('Solo se pueden agregar soportes disponibles al Media Kit.');
@@ -173,14 +176,22 @@ export default function DashboardMediaKitBuilder() {
     }
   };
   const updateCommercialPricing = (support: Support, patch: Partial<CommercialPricingEntry>) => {
-    setCommercialPricingBySupport((previous) => ({
-      ...previous,
-      [support.canonical_id]: { ...(previous[support.canonical_id] || createCommercialPricingEntry(support.pricing)), ...patch },
-    }));
+    const next = { ...(commercialPricingBySupport[support.canonical_id] || createCommercialPricingEntry(support.pricing)), ...patch };
+    setCommercialPricingBySupport((previous) => ({ ...previous, [support.canonical_id]: next }));
+    try {
+      const calculated = calculateCommercialSupportTotal(next);
+      setPrices((previous) => ({ ...previous, [support.canonical_id]: String(calculated) }));
+    } catch {
+      // Keep the last valid approved amount while the operator completes the breakdown.
+    }
   };
   const applyBasePrices = () => {
     const next = { ...prices };
-    selected.forEach(s => { const base = calculateSupportTotal(s.pricing); if (base > 0) next[s.canonical_id] = String(base); });
+    selected.forEach(s => {
+      const entry = commercialPricingBySupport[s.canonical_id] || createCommercialPricingEntry(s.pricing);
+      const base = calculateCommercialSupportTotal(entry);
+      if (base > 0) next[s.canonical_id] = String(base);
+    });
     setPrices(next);
     notify('Tarifas base aplicadas.');
   };
@@ -204,6 +215,7 @@ export default function DashboardMediaKitBuilder() {
     if (periodInvalid) throw new Error('La fecha de finalización no puede ser anterior al inicio.');
     if (durationInvalid && status !== 'draft') throw new Error('Seleccioná una duración comercial estándar: 7, 15, 21 días o mensual.');
     if (proposalAmountInvalid) throw new Error('El monto global debe ser un número válido igual o mayor que cero.');
+    if (commercialPricingInvalid) throw new Error('Revisá los importes y el porcentaje de descuento de agencia (0 a 100 %).');
     if (status !== 'draft' && commercialOptionsInvalid) throw new Error('Seleccioná Uso compartido o Uso exclusivo para cada soporte LED móvil.');
     const response = await apiFetch('/api/admin/mediakits', {
       method: 'POST',
