@@ -124,13 +124,9 @@ test.describe('Inventario · regresión visual', () => {
       }))).toEqual({ left: 16, right: 16 });
       await expect(page.getByTestId('page-transition')).toHaveCSS('opacity', '1');
       await page.screenshot({ path: testInfo.outputPath('candidate-inventory-catalog-mobile.png') });
-      // The mobile toolbar was intentionally redesigned (44px touch targets and a new control layout).
-      // Its dimensions and behavior are covered by dedicated assertions; mask it here so this
-      // catalog snapshot continues to detect regressions in the cards and page content only.
-      await expect(page).toHaveScreenshot('inventory-catalog-mobile.png', {
-        stylePath: 'tests/visual/screenshot.css',
-        mask: [page.locator('[data-inventory-toolbar]')],
-      });
+      // Keep the committed full-page baseline intact: Playwright masks are rendered as an overlay,
+      // so masking only the candidate would create a false visual difference.
+      await expect(page).toHaveScreenshot('inventory-catalog-mobile.png', { stylePath: 'tests/visual/screenshot.css' });
     }
   });
 
