@@ -94,6 +94,24 @@ test('client PDF export never includes internal base pricing even if extra runti
 });
 
 
+test('client PDF and PPTX disclose the selected LED mobile contracting mode without exposing internal pricing', async () => {
+  const selected = [{
+    ...supports[2],
+    ledMobileMode: 'exclusive' as const,
+    pricing: { exhibition_price: 987654321, installation_price: 876543210, printing_price: 765432109 },
+  }];
+  const pdf = await createMediaKitPdf({ ...lead, proposalAmount: '' }, selected, 'QA-LED-MODE');
+  const pdfSource = Buffer.from(await pdf.arrayBuffer()).toString('latin1');
+  assert.match(pdfSource, /Modalidad: Uso exclusivo/);
+  for (const sentinel of ['987654321', '876543210', '765432109']) assert.equal(pdfSource.includes(sentinel), false);
+
+  const ppt = await createMediaKitPpt({ ...lead, proposalAmount: '' }, selected, 'QA-LED-MODE');
+  const slides = extractZipTextEntries(Buffer.from(await ppt.arrayBuffer()), 'ppt/slides/slide').join('\\n');
+  assert.match(slides, /Modalidad: Uso exclusivo/);
+  for (const sentinel of ['987654321', '876543210', '765432109']) assert.equal(slides.includes(sentinel), false);
+});
+
+
 function extractZipTextEntries(zip: Buffer, prefix: string): string[] {
   const output: string[] = [];
   for (let offset = 0; offset + 46 <= zip.length;) {
