@@ -124,7 +124,7 @@ export function InventoryToolbar({
         </div>}
       </div>
       <div className="flex shrink-0 items-center md:hidden" aria-label="Cambiar vista del inventario">
-        <ViewModeToggle viewMode={viewMode} onViewModeChange={onViewModeChange} />
+        <ViewModeToggle viewMode={viewMode} onViewModeChange={(mode) => { onViewModeChange(mode); setMobileFiltersOpen(false); }} />
       </div>
       {hasActiveFilters && (
         <button type="button" onClick={onClearFilters} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 transition-colors hover:border-gray-400 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20 focus-visible:ring-offset-2" aria-label="Limpiar todos los filtros">
