@@ -120,12 +120,11 @@ export function InventoryToolbar({
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Plaza<select value={selectedPlaza} onChange={event => setSelectedPlaza(event.target.value as Plaza | 'todos')} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm focus-visible:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20"><option value="todos">Todas las plazas</option><option value="mendoza">Mendoza</option><option value="buenos-aires">Buenos Aires</option></select></label>
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Tipo de soporte<select value={selectedTipo} onChange={event => setSelectedTipo(event.target.value as InventoryTypeFilter)} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm focus-visible:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20"><option value="todos">Todos los tipos</option><option value="tradicional">Tradicionales</option><option value="pantallas_led">Pantallas LED</option><option value="led_movil">LED móvil</option></select></label>
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Disponibilidad<select value={selectedDisponibilidad} onChange={event => setSelectedDisponibilidad(event.target.value as DisponibilidadFilter)} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm focus-visible:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20"><option value="todos">Toda disponibilidad</option><option value="disponible">Disponibles</option><option value="reservado">Reservados</option></select></label>
-          <div className="border-t border-gray-100 pt-3">
-            <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-600">Vista</p>
-            <ViewModeToggle viewMode={viewMode} onViewModeChange={(mode) => { onViewModeChange(mode); setMobileFiltersOpen(false); }} className="w-full justify-center" />
-          </div>
           <button type="button" onClick={() => setMobileFiltersOpen(false)} className="h-11 rounded-lg bg-slate-900 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2">Listo</button>
         </div>}
+      </div>
+      <div className="flex shrink-0 items-center md:hidden" aria-label="Cambiar vista del inventario">
+        <ViewModeToggle viewMode={viewMode} onViewModeChange={onViewModeChange} />
       </div>
       {hasActiveFilters && (
         <button type="button" onClick={onClearFilters} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 transition-colors hover:border-gray-400 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20 focus-visible:ring-offset-2" aria-label="Limpiar todos los filtros">
