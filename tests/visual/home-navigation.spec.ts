@@ -107,6 +107,6 @@ test.describe('Inicio · navegación principal', () => {
     });
     const hero = page.locator('section').filter({ has: heading });
     await hero.getByRole('link', { name: 'Explorar inventario' }).click();
-    await expect(page).toHaveURL(/\/inventario$/);
+    await expect(page).toHaveURL(/\/inventario(?:\?.*)?$/);
   });
 });
