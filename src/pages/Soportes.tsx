@@ -12,7 +12,7 @@ export default function Soportes() {
       name: 'Vía Pública Tradicional',
       label: 'OOH',
       description: 'Cobertura masiva con ubicaciones estratégicas de alto tránsito en Mendoza y Buenos Aires.',
-      features: ['Cartelería espectacular y gigantografías', 'Sextuples y mobiliario urbano', 'Puntos de ingreso a la ciudad y rutas principales', 'Iluminación Frontlight para impacto nocturno'],
+      features: ['Puntos de ingreso a la ciudad y rutas principales'],
       image: '/images/soportes-tradicionales-mendoza.webp',
       imageAlt: 'Cartelería tradicional en vía pública en Mendoza',
       link: '/inventario?tipo=tradicional',
@@ -34,7 +34,7 @@ export default function Soportes() {
       name: 'Camión LED Móvil',
       label: 'LED Móvil',
       description: 'Un recorrido por Gran Mendoza con tres pantallas digitales que reproducen un mismo contenido: dos laterales y una posterior.',
-      features: ['2 pantallas laterales de 4 × 2 m y 1 posterior de 2 × 2 m', 'Un único video proyectado en las tres pantallas', 'Spots de 10 segundos', 'Mínimo de 180 salidas diarias según ficha técnica'],
+      features: ['2 pantallas laterales de 4 × 2 m y 1 posterior de 2 × 2 m', 'Un único video proyectado en las tres pantallas', 'Spots de 10 segundos', 'Contratación de uso compartido', 'Contratación de uso exclusivo'],
       image: '/images/led-movil-feature.webp',
       imageAlt: 'Camión con pantalla LED móvil',
       link: '/inventario?tipo=led_movil',
@@ -47,7 +47,7 @@ export default function Soportes() {
         eyebrow="Ecosistema de medios"        tone="dark"
 
         title="Soportes diseñados para hacerse notar."
-        description="Un ecosistema de medios Out-of-Home que combina presencia tradicional, tecnología digital y formatos móviles para conectar tu marca con la ciudad."
+        description="Un ecosistema de medios Out-of-Home que combina grandes formatos, formatos medios y soportes digitales."
         imageSrc="/images/soportes-tradicionales-mendoza.webp"
         imageAlt="Soportes publicitarios tradicionales en Mendoza"
         actions={<Link to="/inventario" className={buttonStyles({ size: 'default' })}>Ver inventario <ArrowRight className="h-4 w-4" /></Link>}
