@@ -21,7 +21,7 @@ import { StatusBadge } from '../../components/dashboard/ui/StatusBadge';
 import { Input } from '../../components/ui/Input';
 import { apiFetch } from '../../lib/api';
 import { formatProposalDuration, isProposalDurationValid, normalizeProposalDuration, proposalDurationFromOption, proposalDurationOption, ProposalDurationUnit } from '../../lib/mediakitDuration';
-import { calculateSupportTotal, formatSupportCurrency } from '../../lib/supportPricing';
+import { calculateCommercialSupportTotal, calculateSupportTotal, createCommercialPricingEntry, formatSupportCurrency, type CommercialPricingEntry } from '../../lib/supportPricing';
 import {
   createMediaKitPdf,
   createMediaKitPpt,
@@ -62,6 +62,10 @@ type LeadRequest = {
 };
 
 type SupportForKit = ExportSupport & { pricing?: Pricing | null };
+
+function isLedMobileSupport(support: Pick<SupportForKit, 'tipo_soporte' | 'name'>): boolean {
+  return /led.?m[oó]vil/i.test(`${support.tipo_soporte} ${support.name}`);
+}
 type RelatedMediaKit = {
   kitId: string;
   sourceRequestId?: string | null;
@@ -106,6 +110,7 @@ export default function DashboardMediaKitWorkflow() {
   const [relatedMediaKitLoading, setRelatedMediaKitLoading] = useState(false);
   const [supports, setSupports] = useState<SupportForKit[]>([]);
   const [approvedPrices, setApprovedPrices] = useState<Record<string, string>>({});
+  const [commercialPricingBySupport, setCommercialPricingBySupport] = useState<Record<string, CommercialPricingEntry>>({});
   const [period, setPeriod] = useState<ProposalPeriod>({ fechaInicio: '', fechaFin: '', duracionValor: '', duracionUnidad: 'días' });
   const [proposalAmount, setProposalAmount] = useState('');
   const [proposalCurrency, setProposalCurrency] = useState<ProposalCurrency>('ARS');
@@ -245,6 +250,11 @@ export default function DashboardMediaKitWorkflow() {
     });
 
   const totalApprovedQuote = supports.reduce((sum, s) => sum + (Number(approvedPrices[s.canonical_id]) || 0), 0);
+  const internalCommercialTotal = supports.reduce((sum, support) => {
+    const entry = commercialPricingBySupport[support.canonical_id] || createCommercialPricingEntry(support.pricing);
+    try { return sum + calculateCommercialSupportTotal(entry); } catch { return sum; }
+  }, 0);
+  const commercialOptionsInvalid = supports.some((support) => isLedMobileSupport(support) && !commercialPricingBySupport[support.canonical_id]?.ledMobileMode);
   const periodInvalid = Boolean(period.fechaInicio && period.fechaFin && period.fechaFin < period.fechaInicio);
   const durationInvalid = !isProposalDurationValid(period);
   const proposalAmountInvalid = proposalCurrency !== 'Por definir' && Boolean(proposalAmount.trim()) &&
@@ -266,6 +276,7 @@ export default function DashboardMediaKitWorkflow() {
     if (periodInvalid) throw new Error('La fecha de finalización no puede ser anterior al inicio.');
     if (durationInvalid && status === 'ready') throw new Error('Seleccioná una duración comercial estándar: 7, 15, 21 días o mensual.');
     if (proposalAmountInvalid) throw new Error('El monto global debe ser un número válido igual o mayor que cero.');
+    if (status === 'ready' && commercialOptionsInvalid) throw new Error('Seleccioná Uso compartido o Uso exclusivo para cada soporte LED móvil.');
     const kitId = `KIT-${selected.requestId}`;
     const r = await apiFetch('/api/admin/mediakits', {
       method: 'POST',
@@ -293,6 +304,11 @@ export default function DashboardMediaKitWorkflow() {
             amount: proposalCurrency === 'Por definir' || !proposalAmount.trim() ? null : Number(proposalAmount),
             currency: proposalCurrency,
           },
+          commercialPricingVersion: 1,
+          commercialPricingBySupport: Object.fromEntries(supports.map((support) => [
+            support.canonical_id,
+            commercialPricingBySupport[support.canonical_id] || createCommercialPricingEntry(support.pricing),
+          ])),
         },
       }),
     });
@@ -364,6 +380,7 @@ export default function DashboardMediaKitWorkflow() {
     setDeliveryPrepared(null);
     setSupports([]);
     setApprovedPrices({});
+    setCommercialPricingBySupport({});
     setPeriod({ fechaInicio: '', fechaFin: '', duracionValor: '', duracionUnidad: 'días' });
     setProposalAmount('');
     setProposalCurrency('ARS');
@@ -397,6 +414,7 @@ export default function DashboardMediaKitWorkflow() {
         throw new Error(`No pudimos recuperar ${missingIds.length} soporte(s) solicitado(s) desde el inventario.`);
       }
       setSupports(filtered);
+      setCommercialPricingBySupport(Object.fromEntries(filtered.map((support: SupportForKit) => [support.canonical_id, createCommercialPricingEntry(support.pricing)])));
       const kitResponse = await apiFetch(`/api/admin/mediakits/KIT-${encodeURIComponent(lead.requestId)}`, {
         
       });
@@ -414,6 +432,10 @@ export default function DashboardMediaKitWorkflow() {
         if (savedPrices && typeof savedPrices === 'object') {
           setApprovedPrices(Object.fromEntries(Object.entries(savedPrices).map(([key, value]) => [key, String(value)])));
         }
+        const savedCommercialPricing = kitJson?.data?.metadata?.commercialPricingBySupport;
+        if (savedCommercialPricing && typeof savedCommercialPricing === 'object') {
+          setCommercialPricingBySupport(savedCommercialPricing as Record<string, CommercialPricingEntry>);
+        }
         const savedPeriod = kitJson?.data?.metadata?.proposalPeriod;
         if (savedPeriod && typeof savedPeriod === 'object') {
           setPeriod({
@@ -428,6 +450,13 @@ export default function DashboardMediaKitWorkflow() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const updateCommercialPricing = (support: SupportForKit, patch: Partial<CommercialPricingEntry>) => {
+    setCommercialPricingBySupport((previous) => ({
+      ...previous,
+      [support.canonical_id]: { ...(previous[support.canonical_id] || createCommercialPricingEntry(support.pricing)), ...patch },
+    }));
   };
 
   const applyBaseCatalogPrices = () => {
@@ -464,6 +493,7 @@ export default function DashboardMediaKitWorkflow() {
     imageUrls: s.imageUrls,
     media: s.media,
     selected_face_labels: selected?.selectedSupports?.find((line) => line.canonical_id === s.canonical_id)?.selected_face_labels || [],
+    ledMobileMode: commercialPricingBySupport[s.canonical_id]?.ledMobileMode || null,
   } as ExportSupport));
 
   const prepareDelivery = async () => {
@@ -746,13 +776,27 @@ export default function DashboardMediaKitWorkflow() {
                           <div key={support.canonical_id} className="rounded-lg border border-slate-100 bg-slate-50/60 p-3">
                             <p className="text-xs font-semibold text-slate-900">{support.name}</p>
                             <p className="text-[11px] text-slate-500">{support.ciudad} · {support.tipo_soporte}</p>
+                            <details className="mt-2 rounded-md border border-slate-200 bg-white p-2">
+                              <summary className="cursor-pointer text-[10px] font-semibold text-slate-600">Desglose económico interno</summary>
+                              <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                                <label className="text-[10px] text-slate-600">Exhibición<input aria-label={`Exhibición ${support.name}`} type="number" min={0} step="0.01" value={commercialPricingBySupport[support.canonical_id]?.exhibitionAmount ?? String(support.pricing?.exhibition_price ?? 0)} onChange={(e) => updateCommercialPricing(support, { exhibitionAmount: e.target.value })} className="mt-1 h-9 w-full rounded border border-slate-200 px-2 text-xs" /></label>
+                                <label className="text-[10px] text-slate-600">Instalación<input aria-label={`Instalación ${support.name}`} type="number" min={0} step="0.01" value={commercialPricingBySupport[support.canonical_id]?.installationAmount ?? String(support.pricing?.installation_price ?? 0)} onChange={(e) => updateCommercialPricing(support, { installationAmount: e.target.value })} className="mt-1 h-9 w-full rounded border border-slate-200 px-2 text-xs" /></label>
+                                <label className="text-[10px] text-slate-600">Impresión<input aria-label={`Impresión ${support.name}`} type="number" min={0} step="0.01" value={commercialPricingBySupport[support.canonical_id]?.printingAmount ?? String(support.pricing?.printing_price ?? 0)} onChange={(e) => updateCommercialPricing(support, { printingAmount: e.target.value })} className="mt-1 h-9 w-full rounded border border-slate-200 px-2 text-xs" /></label>
+                              </div>
+                              <label className="mt-2 flex min-h-9 items-center gap-2 text-[10px] font-medium text-slate-700"><input type="checkbox" checked={commercialPricingBySupport[support.canonical_id]?.agencyDiscountEnabled ?? false} onChange={(e) => updateCommercialPricing(support, { agencyDiscountEnabled: e.target.checked })} />Aplicar descuento de agencia</label>
+                              <label className="block text-[10px] text-slate-600">Descuento (%)<input aria-label={`Descuento de agencia ${support.name}`} type="number" min={0} max={100} step="0.01" disabled={!commercialPricingBySupport[support.canonical_id]?.agencyDiscountEnabled} value={commercialPricingBySupport[support.canonical_id]?.agencyDiscountPercent ?? ''} onChange={(e) => updateCommercialPricing(support, { agencyDiscountPercent: e.target.value })} placeholder="Ingresar porcentaje" className="mt-1 h-9 w-full rounded border border-slate-200 px-2 text-xs disabled:bg-slate-100" /></label>
+                              {isLedMobileSupport(support) && <label className="mt-2 block text-[10px] text-slate-600">Modalidad de contratación LED móvil<select aria-label={`Modalidad LED móvil ${support.name}`} value={commercialPricingBySupport[support.canonical_id]?.ledMobileMode || ''} onChange={(e) => updateCommercialPricing(support, { ledMobileMode: (e.target.value || null) as CommercialPricingEntry['ledMobileMode'] })} className="mt-1 h-9 w-full rounded border border-slate-200 bg-white px-2 text-xs"><option value="">Seleccionar modalidad</option><option value="shared">Uso compartido</option><option value="exclusive">Uso exclusivo</option></select></label>}
+                              <p className="mt-2 text-[10px] text-slate-500">El descuento afecta únicamente el valor de exhibición, no instalación ni impresión.</p>
+                            </details>
                             <label htmlFor={`approved-quote-${support.canonical_id}`} className="mt-2 block text-[10px] font-medium text-slate-700">Monto acordado con el cliente</label>
                             <p className="text-[10px] leading-4 text-slate-500">Este importe se incluye en el Media Kit que se entrega.</p>
                             <input id={`approved-quote-${support.canonical_id}`} type="number" min={0} value={approvedPrices[support.canonical_id] || ''} onChange={(e) => setApprovedPrices((prices) => ({ ...prices, [support.canonical_id]: e.target.value }))} className="mt-1 h-8 w-full rounded-md border border-slate-200 px-2 text-xs outline-none focus:border-[#009966]" />
                             <p className="mt-1 text-[10px] text-slate-500">Tarifa base interna (solo referencia; no se exporta): {formatSupportCurrency(calculateSupportTotal(support.pricing))}</p>
                           </div>
                         ))}
-                        <p className="text-sm font-semibold text-slate-900">Total: {formatSupportCurrency(totalApprovedQuote)} · {approvedCount}/{supports.length} con precio</p>
+                        <p className="text-sm font-semibold text-slate-900">Total aprobado: {formatSupportCurrency(totalApprovedQuote)} · {approvedCount}/{supports.length} con precio</p>
+                        <p className="text-[10px] text-slate-500">Base comercial interna (exhibición con descuento aplicable + instalación + impresión): {formatSupportCurrency(internalCommercialTotal)}</p>
+                        {commercialOptionsInvalid && <p role="alert" className="text-xs font-medium text-amber-700">Seleccioná modalidad de uso para cada LED móvil antes de preparar la entrega.</p>}
                       </div>
                     )}
                   </>
