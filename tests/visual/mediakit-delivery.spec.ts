@@ -271,7 +271,7 @@ test('Media Kit constructor: el PDF no expone tarifas base si el monto global no
           canonical_id: 'SUP-001',
           name: 'Soporte Demo',
           ciudad: 'mendoza',
-          tipo_soporte: 'tradicional',
+          tipo_soporte: 'led_movil',
           disponibilidad: 'disponible',
           address: 'Mendoza',
           description: 'Soporte de prueba',
@@ -321,6 +321,7 @@ test('Media Kit constructor: el PDF no expone tarifas base si el monto global no
   await page.getByPlaceholder('Nombre *').fill('Cliente Demo');
   await page.getByLabel('Duración contratada').selectOption('15:días');
   await page.getByRole('button', { name: /Soporte Demo/ }).click();
+  await page.getByLabel('Modalidad LED móvil Soporte Demo').selectOption('exclusive');
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'PDF', exact: true }).click();
@@ -331,7 +332,9 @@ test('Media Kit constructor: el PDF no expone tarifas base si el monto global no
   expect(savedPayload).not.toBeNull();
   expect(savedPayload?.totalAmount).toBeNull();
   expect(savedPayload?.metadata?.proposalAmount?.amount).toBeNull();
+  expect(savedPayload?.metadata?.commercialPricingBySupport?.['SUP-001']?.ledMobileMode).toBe('exclusive');
   expect(pdfText).toContain('sujeta a');
+  expect(pdfText).toContain('Modalidad: Uso exclusivo');
   expect(pdfText).not.toContain('99999');
 
   const pptDownloadPromise = page.waitForEvent('download');
@@ -343,6 +346,7 @@ test('Media Kit constructor: el PDF no expone tarifas base si el monto global no
     .filter(([path, file]) => /^ppt\/slides\/slide\d+\.xml$/.test(path) && !file.dir);
   const pptSlides = (await Promise.all(pptSlideFiles.map(([, file]) => file.async('string')))).join(' ');
   expect(pptSlides).toContain('Inversión sujeta a cotización');
+  expect(pptSlides).toContain('Modalidad: Uso exclusivo');
   expect(pptSlides).not.toContain('99999');
 });
 
