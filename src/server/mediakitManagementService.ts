@@ -117,8 +117,9 @@ export async function saveMediaKit(input: SaveMediaKitInput): Promise<MediaKitRe
   const metadata = { ...(input.metadata || {}) };
   delete metadata.exports;
   delete metadata.deliveryEvents;
+  let commercialPricingBySupport: ReturnType<typeof normalizeCommercialPricingBySupport> = {};
   try {
-    const commercialPricingBySupport = normalizeCommercialPricingBySupport(
+    commercialPricingBySupport = normalizeCommercialPricingBySupport(
       metadata.commercialPricingBySupport,
       supportIds,
     );
