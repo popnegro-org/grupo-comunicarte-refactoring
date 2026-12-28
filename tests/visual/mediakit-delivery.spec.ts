@@ -203,6 +203,7 @@ test('Media Kit: cotizar, preparar archivos y confirmar entrega en dos pasos', a
   await expect(dialog.getByRole('link', { name: 'PDF' })).toHaveAttribute('href', '/api/admin/mediakits/KIT-REQ-001/exports/pdf');
   await expect(dialog.getByRole('link', { name: 'Presentación' })).toHaveAttribute('href', '/api/admin/mediakits/KIT-REQ-001/exports/pptx');
   await dialog.getByLabel('Duración contratada').selectOption('7:días');
+  await dialog.getByText('Desglose económico interno').click();
   await dialog.getByLabel('Modalidad LED móvil Soporte Demo').selectOption('shared');
   await dialog.getByLabel('Exhibición Soporte Demo').fill('1000');
   await dialog.getByLabel('Instalación Soporte Demo').fill('100');
@@ -321,6 +322,7 @@ test('Media Kit constructor: el PDF no expone tarifas base si el monto global no
   await page.getByPlaceholder('Nombre *').fill('Cliente Demo');
   await page.getByLabel('Duración contratada').selectOption('15:días');
   await page.getByRole('button', { name: /Soporte Demo/ }).click();
+  await page.getByText('Desglose económico interno').click();
   await page.getByLabel('Modalidad LED móvil Soporte Demo').selectOption('exclusive');
 
   const downloadPromise = page.waitForEvent('download');
