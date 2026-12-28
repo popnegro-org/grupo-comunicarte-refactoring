@@ -7,7 +7,8 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DashboardShell } from '../../components/dashboard/DashboardShell';
-import { LoadingState, EmptyState, ErrorState } from '../../components/dashboard/ui/Feedback';
+import { DashboardPage, DashboardPageHeader } from '../../components/dashboard/ui/DashboardPage';
+import { EmptyState, ErrorState } from '../../components/dashboard/ui/Feedback';
 import { apiFetch } from '../../lib/api';
 
 interface Stats {
@@ -37,6 +38,29 @@ function formatDate(value: unknown) {
 }
 function percentage(value: number, total: number) {
   return total > 0 ? Math.round((value / total) * 100) : 0;
+}
+
+function OperationalAlert({ title, description, href, tone = 'warning' }: {
+  title: string; description: string; href: string; tone?: 'warning' | 'success' | 'neutral';
+}) {
+  const styles = {
+    warning: 'border-amber-200 bg-amber-50 text-amber-950',
+    success: 'border-emerald-200 bg-emerald-50 text-emerald-950',
+    neutral: 'border-border-muted bg-surface-subtle text-primary',
+  };
+  return <Link to={href} className={`group block rounded-xl border p-4 transition hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction ${styles[tone]}`}>
+    <p className="text-sm font-semibold">{title}</p>
+    <p className="mt-1 text-xs opacity-75">{description}</p>
+    <span className="mt-3 inline-block text-xs font-bold underline underline-offset-2">Revisar →</span>
+  </Link>;
+}
+
+function DashboardSkeleton() {
+  return <div className="space-y-6" aria-label="Cargando panel">
+    <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }, (_, index) => <div key={index} className="h-32 animate-pulse rounded-xl bg-slate-100" />)}</div>
+    <div className="grid gap-6 xl:grid-cols-2"><div className="h-72 animate-pulse rounded-xl bg-slate-100" /><div className="h-72 animate-pulse rounded-xl bg-slate-100" /></div>
+  </div>;
 }
 
 function MetricCard({ label, value, detail, icon: Icon, accent = 'blue' }: {
@@ -126,16 +150,8 @@ export default function Dashboard() {
 
   return (
     <DashboardShell>
-      <div className="mx-auto max-w-[1440px] space-y-8 pb-10">
-        <header className="flex flex-col gap-4 border-b border-border-muted pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-content-muted">
-              <span>Administración</span><span aria-hidden="true">/</span><span className="text-content-muted">Resumen</span>
-            </div>
-            <h1 className="mt-3 text-[28px] font-semibold tracking-[-.04em] text-primary">Panel de control</h1>
-            <p className="mt-1.5 max-w-xl text-sm text-content-muted">Estado general del inventario OOH y actividad comercial de Grupo Comunicarte.</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+      <DashboardPage className="space-y-8">
+        <DashboardPageHeader title="Panel de control" description="Estado general del inventario OOH y actividad comercial de Grupo Comunicarte." eyebrow="Administración / Resumen" actions={<>
             <button type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}
               className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border-muted bg-white px-3.5 text-xs font-semibold text-content-muted transition hover:bg-surface-subtle disabled:opacity-50">
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />Actualizar
@@ -143,11 +159,10 @@ export default function Dashboard() {
             <Link to="/dashboard/soportes/new" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-emerald px-4 text-xs font-semibold text-white transition hover:bg-brand-emerald-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2">
               <Plus size={15} />Nuevo soporte
             </Link>
-          </div>
-        </header>
+          </>} />
 
         {error && <ErrorState description={error} action={<button type="button" onClick={() => setRefreshKey((key) => key + 1)} className="font-semibold underline underline-offset-2">Reintentar</button>} />}
-        {loading ? <LoadingState label="Cargando información del panel…" /> : !error && <>
+        {loading ? <DashboardSkeleton /> : !error && <>
           <section aria-label="Indicadores principales" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <MetricCard label="Inventario total" value={stats.total} detail={`${number(stats.plazaCount)} plazas con inventario`} icon={LayoutGrid} />
             <MetricCard label="Disponibles" value={stats.available} detail={`${availableRate}% del inventario activo`} icon={ArrowUpRight} accent="green" />
@@ -155,6 +170,22 @@ export default function Dashboard() {
             <MetricCard label="Caras disponibles" value={stats.availableFaces} detail={`${stats.totalFaces} caras configuradas`} icon={MapPin} accent="green" />
             <MetricCard label="Caras reservadas" value={stats.reservedFaces} detail={`${percentage(stats.reservedFaces, stats.totalFaces)}% de caras`} icon={ArrowDownRight} accent="amber" />
             <MetricCard label="Solicitudes" value={stats.totalRequests || requests.length} detail={`${number(stats.pendingRequests)} pendientes de gestión`} icon={FileText} accent="slate" />
+          </section>
+
+          <section aria-labelledby="operational-alerts" className="grid gap-3 sm:grid-cols-2">
+            <h2 id="operational-alerts" className="sr-only">Alertas operativas</h2>
+            <OperationalAlert
+              title={`${number(stats.pendingRequests)} solicitudes pendientes`}
+              description="Requieren seguimiento comercial."
+              href="/dashboard/solicitudes"
+              tone={stats.pendingRequests > 0 ? 'warning' : 'success'}
+            />
+            <OperationalAlert
+              title={`${number(stats.inactive)} soportes archivados`}
+              description="Revisá si alguno debe volver al inventario activo."
+              href="/dashboard/soportes?estado=inactivos"
+              tone={stats.inactive > 0 ? 'warning' : 'neutral'}
+            />
           </section>
 
           <section className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(340px,.85fr)]">
@@ -223,7 +254,7 @@ export default function Dashboard() {
                 <Link to="/dashboard/solicitudes" className="inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-semibold text-brand-emerald hover:text-brand-emerald-strong">Ver todas <ArrowUpRight size={14}/></Link>
               </div>
               {recent.length ? <div className="divide-y divide-border-faint">
-                {recent.map((request, index) => <Link key={request.id || request.requestId || index} to="/dashboard/solicitudes" className="flex min-h-[62px] items-center gap-3 px-5 py-3 transition hover:bg-surface-subtle sm:px-6">
+                {recent.map((request) => <Link key={request.id || request.requestId || request.email || request.createdAt} to="/dashboard/solicitudes" className="flex min-h-[62px] items-center gap-3 px-5 py-3 transition hover:bg-surface-subtle sm:px-6">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-blue-soft text-content-muted"><FileText size={16}/></span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-content-brand-muted">{request.requesterName || request.name || 'Solicitud'}</span><span className="mt-0.5 block truncate text-xs text-content-muted">{request.requestId || request.email || 'Sin identificador'}</span></span>
                   <span className="shrink-0 text-[11px] text-content-muted">{formatDate(request.createdAt || request.created_at || request.date)}</span>
@@ -233,7 +264,7 @@ export default function Dashboard() {
           </section>
           <p className="flex items-center gap-2 text-[11px] text-content-muted"><TrendingUp size={13}/>Resumen operativo · Grupo Comunicarte OOH</p>
         </>}
-      </div>
+      </DashboardPage>
     </DashboardShell>
   );
 }

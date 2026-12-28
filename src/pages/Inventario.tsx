@@ -8,11 +8,20 @@ import { SupportCardGrid } from '../components/inventory/SupportCardGrid';
 import { useSelection } from '../context/SelectionContext';
 import { Button } from '../components/ui/Button';
 import { useSearchParams, useLocation } from 'react-router-dom';
-import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 
 type DisponibilidadFilter = Disponibilidad | 'todos';
 
 const InventoryMap = lazy(() => import('../components/map/InventoryMap'));
+
+function InventoryLoadingSkeleton() {
+  return <div className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-hidden bg-gray-50 p-4 sm:grid-cols-2 lg:p-6 xl:grid-cols-3" aria-label="Cargando inventario">
+    {Array.from({ length: 6 }, (_, index) => <div key={index} className="animate-pulse overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div className="aspect-[4/3] bg-gray-200" />
+      <div className="space-y-3 p-4"><div className="h-4 w-2/3 rounded bg-gray-200" /><div className="h-3 w-1/2 rounded bg-gray-200" /><div className="h-10 rounded-lg bg-gray-200" /></div>
+    </div>)}
+  </div>;
+}
 
 function distanceKm(from: [number, number], item: InventoryItem) {
   const lat = 'lat' in item ? item.lat : item.waypoints[0]?.lat;
@@ -164,7 +173,7 @@ export default function Inventario() {
   }, [filteredLocations, filteredRoutes, userLocation]);
 
   if (loading) {
-    return <div className="flex h-[calc(100dvh-5rem)] items-center justify-center bg-gray-50" role="status" aria-live="polite"><div className="flex flex-col items-center gap-3 text-center"><Loader2 className="h-7 w-7 animate-spin text-gray-900" aria-hidden="true" /><p className="text-sm font-semibold text-gray-600">Cargando inventario comercial...</p></div></div>;
+    return <div className="flex h-[calc(100dvh-5rem)] flex-col bg-gray-50" role="status" aria-live="polite"><div className="h-[66px] animate-pulse border-b border-gray-200 bg-white" /><InventoryLoadingSkeleton /></div>;
   }
 
   if (error) {
@@ -198,6 +207,7 @@ export default function Inventario() {
             }
             handleResetFilters();
           }}
+          resultCount={allFilteredItems.length}
         />
         <div className="relative min-h-0 flex-1">
           {allFilteredItems.length === 0 ? (

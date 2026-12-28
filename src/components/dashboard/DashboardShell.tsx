@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Bell, ChevronRight, FilePlus2, FileText, Home, LogOut, MapPin, Menu, X, Building2 } from 'lucide-react';
+import { Bell, ChevronRight, FilePlus2, FileText, Home, LogOut, MapPin, Menu, X, Building2, type LucideIcon } from 'lucide-react';
 import { NavLink, useLocation, useNavigate, Link } from 'react-router-dom';
 import { apiFetch } from '../../lib/api';
 
 interface DashboardShellProps { children: ReactNode; }
+interface DashboardNavItem { to: string; label: string; icon: LucideIcon; end?: boolean; count?: number; }
+interface DashboardNavGroup { label: string; items: DashboardNavItem[]; }
 const pageLabels: Record<string, string> = {
   '/dashboard': 'Dashboard',
   '/dashboard/soportes': 'Inventario',
@@ -21,26 +23,26 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    apiFetch('/api/admin/session').then((response) => { if (!cancelled) setAuthChecked(response.ok); })
-      .catch(() => { if (!cancelled) setAuthChecked(false); });
-    return () => { cancelled = true; };
+    const controller = new AbortController();
+    apiFetch('/api/admin/session', { signal: controller.signal }).then((response) => setAuthChecked(response.ok))
+      .catch((error: unknown) => { if (error instanceof DOMException && error.name === 'AbortError') return; setAuthChecked(false); });
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
     if (!authChecked) return;
-    let cancelled = false;
+    const controller = new AbortController();
     const loadNewLeadsCount = async () => {
       try {
-        const response = await apiFetch('/api/admin/requests');
+        const response = await apiFetch('/api/admin/requests', { signal: controller.signal });
         if (!response.ok) return;
         const json = await response.json();
-        if (cancelled || json.status !== 'success' || !Array.isArray(json.data)) return;
+        if (json.status !== 'success' || !Array.isArray(json.data)) return;
         setNewLeadsCount(json.data.filter((lead: { status?: string }) => lead.status === 'nuevo' || lead.status === 'pending').length);
-      } catch { /* El panel sigue operativo si no carga el contador. */ }
+      } catch (error: unknown) { if (error instanceof DOMException && error.name === 'AbortError') return; /* El panel sigue operativo si no carga el contador. */ }
     };
     void loadNewLeadsCount();
-    return () => { cancelled = true; };
+    return () => controller.abort();
   }, [location.pathname, authChecked]);
 
   useEffect(() => { setMobileNavOpen(false); }, [location.pathname]);
@@ -54,13 +56,13 @@ export function DashboardShell({ children }: DashboardShellProps) {
   }, [location.pathname]);
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
-    `flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2 ${isActive ? 'bg-[#e5f5ee] text-[#007D54]' : 'text-[#40586b] hover:bg-white/70 hover:text-[#173B57]'}`;
+    `flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 ${isActive ? 'bg-brand-emerald-soft text-brand-emerald' : 'text-content-brand-muted hover:bg-surface hover:text-primary'}`;
 
   const handleLogout = () => {
     void apiFetch('/api/admin/logout', { method: 'POST' }).finally(() => navigate('/login'));
   };
 
-  const navGroups = [
+  const navGroups: DashboardNavGroup[] = [
     { label: 'PRINCIPAL', items: [
       { to: '/dashboard', label: 'Dashboard', icon: Home, end: true },
       { to: '/dashboard/soportes', label: 'Inventario', icon: MapPin },
@@ -71,13 +73,13 @@ export function DashboardShell({ children }: DashboardShellProps) {
     ]},
   ];
 
-  if (!authChecked) return <div className="flex min-h-screen items-center justify-center bg-[#F5F7F8] text-sm text-slate-500">Validando sesión…</div>;
+  if (!authChecked) return <div className="flex min-h-screen items-center justify-center bg-surface-subtle text-sm text-muted-foreground">Validando sesión…</div>;
 
   return (
-    <div className="min-h-screen bg-[#F5F7F8] font-sans text-[#173B57]">
-      {mobileNavOpen && <button type="button" aria-label="Cerrar menú" onClick={() => setMobileNavOpen(false)} className="fixed inset-0 z-30 bg-slate-900/40 md:hidden" />}
+    <div className="min-h-screen bg-surface-subtle font-sans text-primary">
+      {mobileNavOpen && <button type="button" aria-label="Cerrar menú" onClick={() => setMobileNavOpen(false)} className="fixed inset-0 z-30 bg-primary/40 md:hidden" />}
       <div className="min-h-screen md:flex">
-        <aside aria-label="Navegación de administración" className={`${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-[#dce4e9] bg-[#edf2f5] px-3 py-5 transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0`}>
+        <aside aria-label="Navegación de administración" className={`${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border-muted bg-brand-blue-soft px-3 py-5 transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0`}>
           <div className="flex min-h-11 items-center gap-2.5 px-1.5 pb-4">
             <Link to="/dashboard" aria-label="Grupo Comunicarte, inicio del panel" className="inline-flex min-h-11 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]">
               <img src="/brand/brand-dark.webp" alt="Grupo Comunicarte" className="h-7 w-auto max-w-[164px] object-contain" />
@@ -90,9 +92,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </div>
           <nav aria-label="Navegación principal" className="mt-3 space-y-3">
             {navGroups.map((group) => <section key={group.label}>
-              <h2 className="px-2.5 pb-1 pt-3 text-[10px] font-semibold tracking-[.12em] text-[#526b7c]">{group.label}</h2>
-              <div className="space-y-0.5">{group.items.map(({ to, label, icon: Icon, end, count }: any) => <NavLink key={to} to={to} end={end} className={navClass}>
-                {({ isActive }) => <><Icon size={20} strokeWidth={1.7} className={isActive ? 'text-[#007D54]' : 'text-[#527084]'}/><span className="min-w-0 flex-1">{label}</span>{count ? <span className="rounded-full bg-[#dff3e9] px-2 py-0.5 text-[10px] font-semibold text-[#007D54]">{count}</span> : null}</>}
+              <h2 className="px-2.5 pb-1 pt-3 text-[10px] font-semibold tracking-[.12em] text-content-muted">{group.label}</h2>
+              <div className="space-y-0.5">{group.items.map(({ to, label, icon: Icon, end, count }) => <NavLink key={to} to={to} end={end} className={navClass}>
+                {({ isActive }) => <><Icon size={20} strokeWidth={1.7} className={isActive ? 'text-brand-emerald' : 'text-content-subtle'}/><span className="min-w-0 flex-1">{label}</span>{count ? <span className="rounded-full bg-brand-emerald-soft px-2 py-0.5 text-[10px] font-semibold text-brand-emerald">{count}</span> : null}</>}
               </NavLink>)}</div>
             </section>)}
           </nav>
@@ -103,7 +105,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between border-b border-[#dce4e9] bg-white px-4 sm:px-7">
+          <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between border-b border-border-muted bg-surface px-4 sm:px-7">
             <div className="flex min-w-0 items-center gap-3"><button type="button" onClick={() => setMobileNavOpen(true)} aria-label="Abrir menú" className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-[#40586b] hover:bg-[#f0f5f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] md:hidden"><Menu size={19}/></button><div className="min-w-0 md:hidden"><p className="truncate text-sm font-semibold">{currentPage}</p></div><div className="hidden text-xs text-[#40586b] md:block">{currentPage}</div></div>
             <div className="flex items-center gap-4"><Link to="/dashboard/solicitudes" className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-[#40586b] transition hover:bg-[#f0f5f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2" title={`${newLeadsCount} solicitudes nuevas`} aria-label={`${newLeadsCount} solicitudes nuevas`}><Bell size={20} strokeWidth={1.7}/>{newLeadsCount > 0 && <i className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#009966]"/>}</Link><span className="hidden h-7 w-px bg-[#E1E9E3] sm:block"/><span className="hidden text-xs font-medium text-[#40586b] sm:block">Grupo Comunicarte</span></div>
           </header>

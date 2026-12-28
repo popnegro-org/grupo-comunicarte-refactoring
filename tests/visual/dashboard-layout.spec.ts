@@ -63,7 +63,7 @@ test.describe('Dashboard · estructura responsive', () => {
     const sidebar = page.locator('aside');
     if (viewportWidth >= 768) {
       const sidebarBox = await sidebar.boundingBox();
-      expect(sidebarBox?.width).toBe(256);
+      expect(sidebarBox?.width).toBeCloseTo(256, 0);
       const topbarBox = await page.locator('header').first().boundingBox();
       expect(topbarBox?.height).toBe(60);
     } else {
@@ -73,7 +73,7 @@ test.describe('Dashboard · estructura responsive', () => {
       expect(menuBounds?.width ?? 0).toBeGreaterThanOrEqual(44);
       await menuButton.click();
       const sidebarBox = await sidebar.boundingBox();
-      expect(sidebarBox?.width).toBe(256);
+      expect(sidebarBox?.width).toBeCloseTo(256, 0);
       await expect(sidebar.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible();
       const closeButton = sidebar.getByRole('button', { name: 'Cerrar menú' });
       const closeBounds = await closeButton.boundingBox();

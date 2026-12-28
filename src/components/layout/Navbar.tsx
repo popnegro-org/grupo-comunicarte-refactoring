@@ -47,9 +47,9 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-zinc-200/80 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-4" aria-label="Grupo Comunicarte, inicio">
+      <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-surface/95 backdrop-blur-md">
+        <div className="page-container flex h-20 items-center justify-between gap-3">
+          <Link to="/" className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-4" aria-label="Grupo Comunicarte, inicio">
             <img src="/brand/brand-dark.webp" alt="Grupo Comunicarte" className="h-8 w-auto max-w-[190px] object-contain" />
           </Link>
 
@@ -60,8 +60,8 @@ export function Navbar() {
                 to={path}
                 aria-current={isActive(path) ? 'page' : undefined}
                 className={cn(
-                  'whitespace-nowrap rounded-lg px-3 py-2.5 text-[13px] font-medium text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2',
-                  isActive(path) && 'bg-[#EAF7EF] font-semibold text-[#006B49]'
+                  'whitespace-nowrap rounded-lg px-3 py-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2',
+                  isActive(path) && 'bg-brand-green-light font-semibold text-brand-emerald-hover'
                 )}
               >
                 {name}

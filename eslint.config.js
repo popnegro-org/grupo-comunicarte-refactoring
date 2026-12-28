@@ -13,6 +13,7 @@ export default tseslint.config(
       'playwright-report/**',
       'coverage/**',
       '.vercel/**',
+      '.github/modernize/.runtime/**',
     ],
   },
   js.configs.recommended,

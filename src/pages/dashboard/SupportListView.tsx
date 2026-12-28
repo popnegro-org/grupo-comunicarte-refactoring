@@ -10,8 +10,10 @@ import {
   Plus,
   RefreshCw,
 } from 'lucide-react';
+import type { Dispatch, SetStateAction } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 import { DashboardShell } from '../../components/dashboard/DashboardShell';
+import { DashboardPage, DashboardPageHeader } from '../../components/dashboard/ui/DashboardPage';
 import { ActionMenu, type ActionMenuItem } from '../../components/dashboard/ui/ActionMenu';
 import { ConfirmDialog } from '../../components/dashboard/ui/ConfirmDialog';
 import { MultimediaFolderImport } from '../../components/inventory/MultimediaFolderImport';
@@ -52,6 +54,11 @@ type Props = {
   setSupportToArchive: (s: Support | null) => void;
   isArchiving: boolean;
   handleConfirmArchive: () => void;
+  selectedIds: Set<string>;
+  setSelectedIds: Dispatch<SetStateAction<Set<string>>>;
+  bulkArchiveOpen: boolean;
+  setBulkArchiveOpen: (open: boolean) => void;
+  handleBulkArchive: () => void;
 };
 
 export function SupportListView(props: Props) {
@@ -84,7 +91,23 @@ export function SupportListView(props: Props) {
     setSupportToArchive,
     isArchiving,
     handleConfirmArchive,
+    selectedIds,
+    setSelectedIds,
+    bulkArchiveOpen,
+    setBulkArchiveOpen,
+    handleBulkArchive,
   } = props;
+  const allVisibleSelected = visible.length > 0 && visible.every((item) => selectedIds.has(item.canonical_id));
+  const toggleSelected = (id: string) => setSelectedIds((current) => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const toggleAllVisible = () => setSelectedIds((current) => {
+    const next = new Set(current);
+    visible.forEach((item) => allVisibleSelected ? next.delete(item.canonical_id) : next.add(item.canonical_id));
+    return next;
+  });
 
   const renderSortIcon = (field: SortField) => {
     if (sortField !== field) {
@@ -99,7 +122,7 @@ export function SupportListView(props: Props) {
 
   return (
     <DashboardShell>
-      <div className="mx-auto max-w-7xl space-y-4 pb-10">
+      <DashboardPage>
         {message && (
           <div
             role="status"
@@ -110,21 +133,7 @@ export function SupportListView(props: Props) {
           </div>
         )}
 
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200/90 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Inventario OOH & DOOH
-            </span>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-primary">
-              Gestión de Soportes
-            </h1>
-            <p className="mt-0.5 text-xs sm:text-sm text-gray-500">
-              Catálogo administrativo y comercial de ubicaciones y pantallas.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
+        <DashboardPageHeader eyebrow="Inventario OOH & DOOH" title="Gestión de Soportes" description="Catálogo administrativo y comercial de ubicaciones y pantallas." actions={<>
             <button
               type="button"
               onClick={load}
@@ -142,10 +151,15 @@ export function SupportListView(props: Props) {
               <Plus className="h-3.5 w-3.5" />
               <span>Nuevo soporte</span>
             </button>
-          </div>
-        </header>
+          </>} />
 
         {supports.length > 0 && <MultimediaFolderImport supports={supports} onComplete={load} />}
+
+        {selectedIds.size > 0 && <div className="sticky top-2 z-20 flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-white p-3 shadow-lg" role="region" aria-label="Acciones para selección">
+          <span className="text-sm font-semibold">{selectedIds.size} seleccionados</span>
+          <button type="button" onClick={() => setBulkArchiveOpen(true)} className="inline-flex min-h-9 items-center rounded-lg bg-red-600 px-3 text-xs font-bold text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">Archivar seleccionados</button>
+          <button type="button" onClick={() => setSelectedIds(new Set())} className="text-xs font-semibold underline underline-offset-2">Cancelar selección</button>
+        </div>}
 
         <section className="rounded-xl border border-border-muted bg-white p-3 sm:p-4 space-y-3">
           <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
@@ -205,6 +219,7 @@ export function SupportListView(props: Props) {
             <table className="w-full text-left text-xs">
               <thead className="border-b border-border-muted bg-surface-subtle text-xs font-bold uppercase tracking-wider text-content-subtle select-none">
                 <tr>
+                  <th scope="col" className="w-10 px-3"><input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} aria-label="Seleccionar todos los soportes visibles" /></th>
                   <th className="px-3 py-2.5">
                     <button type="button" onClick={() => handleSort('name')} className="group inline-flex items-center gap-1.5 hover:text-primary">
                       <span>Soporte / Código</span>
@@ -247,9 +262,10 @@ export function SupportListView(props: Props) {
                     <td colSpan={5} className="px-3 py-12 text-center">
                       <div className="flex flex-col items-center justify-center">
                         <Inbox className="w-7 h-7 text-gray-300 mb-1.5" />
-                        <p className="text-sm font-semibold text-content-subtle">No hay soportes para mostrar</p>
-                        <button type="button" onClick={() => navigate('/dashboard/soportes/new')} className="mt-2 text-xs font-bold text-gray-900 underline">
-                          Crear soporte
+                        <p className="text-sm font-semibold text-content-subtle">{supports.length ? 'No hay resultados' : 'Todavía no hay soportes'}</p>
+                        <p className="mt-1 max-w-sm text-xs text-gray-500">{supports.length ? 'Ningún soporte coincide con los filtros actuales.' : 'Creá el primer soporte para comenzar a construir el inventario.'}</p>
+                        <button type="button" onClick={supports.length ? clearFilters : () => navigate('/dashboard/soportes/new')} className="mt-2 text-xs font-bold text-gray-900 underline">
+                          {supports.length ? 'Limpiar filtros' : 'Crear soporte'}
                         </button>
                       </div>
                     </td>
@@ -259,6 +275,7 @@ export function SupportListView(props: Props) {
                     const total = calculateSupportTotal(item.pricing);
                     return (
                       <tr key={item.canonical_id} className="hover:bg-surface-hover">
+                        <td className="px-3 py-2.5"><input type="checkbox" checked={selectedIds.has(item.canonical_id)} onChange={() => toggleSelected(item.canonical_id)} aria-label={`Seleccionar ${item.name}`} /></td>
                         <td className="px-3 py-2.5">
                           <p className="font-bold text-primary truncate">{item.name}</p>
                           <p className="text-[11px] text-gray-500 font-mono">{item.canonical_id}</p>
@@ -313,7 +330,8 @@ export function SupportListView(props: Props) {
           ) : visible.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12">
               <Inbox className="w-7 h-7 text-gray-300 mb-1.5" />
-              <p className="text-sm font-semibold text-content-subtle">No hay soportes para mostrar</p>
+              <p className="text-sm font-semibold text-content-subtle">{supports.length ? 'No hay resultados' : 'Todavía no hay soportes'}</p>
+              <p className="mt-1 text-xs text-gray-500">{supports.length ? 'Probá limpiar los filtros.' : 'Creá el primer soporte para comenzar.'}</p>
             </div>
           ) : (
             visible.map((item) => {
@@ -376,7 +394,19 @@ export function SupportListView(props: Props) {
           onConfirm={handleConfirmArchive}
           onCancel={() => setSupportToArchive(null)}
         />
-      </div>
+
+        <ConfirmDialog
+          isOpen={bulkArchiveOpen}
+          title={`¿Archivar ${selectedIds.size} soportes?`}
+          description="Los soportes seleccionados dejarán de estar disponibles en el inventario público y circuitos activos."
+          confirmLabel="Archivar seleccionados"
+          cancelLabel="Cancelar"
+          variant="danger"
+          isLoading={isArchiving}
+          onConfirm={handleBulkArchive}
+          onCancel={() => setBulkArchiveOpen(false)}
+        />
+      </DashboardPage>
     </DashboardShell>
   );
 }

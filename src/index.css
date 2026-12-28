@@ -45,6 +45,10 @@
   --color-brand-amber-soft: #f7f2e8;
   --color-brand-amber-strong: #8a6425;
   --color-brand-amber-border: #eadfc9;
+  --color-hero-background: #071B2A;
+  --color-hero-border: #244253;
+  --color-hero-surface: #102B3B;
+  --color-hero-accent: #45D6A8;
 }
 
 :root {
@@ -129,7 +133,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 @utility surface-card {
-  @apply rounded-2xl border border-gray-200 bg-white;
+  @apply rounded-2xl border border-border bg-surface;
 }
 
 

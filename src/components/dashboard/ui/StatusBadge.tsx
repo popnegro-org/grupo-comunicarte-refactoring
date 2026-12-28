@@ -13,21 +13,21 @@ interface StatusBadgeProps {
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, label, size = 'md', className = '', showIcon = true }) => {
   const normalizedStatus = String(status || '').toUpperCase();
-  let colorClasses = 'border-gray-200 bg-gray-50 text-gray-600';
+  let colorClasses = 'border-border-muted bg-surface-subtle text-content-muted';
   let IconComponent: React.ComponentType<{ className?: string }> | null = null;
   let displayLabel = label || status;
 
   switch (normalizedStatus) {
     case 'DISPONIBLE': case 'DONE': case 'ACTIVE': case 'ACTIVO':
-      colorClasses = 'border-[#ccebdd] bg-[#eaf7f0] text-[#087A52]'; IconComponent = CheckCircle2; if (!label) displayLabel = normalizedStatus === 'DONE' ? 'Completado' : 'Disponible'; break;
+      colorClasses = 'border-brand-emerald-border bg-brand-emerald-soft text-brand-emerald-strong'; IconComponent = CheckCircle2; if (!label) displayLabel = normalizedStatus === 'DONE' ? 'Completado' : 'Disponible'; break;
     case 'RESERVADO': case 'IN PROGRESS': case 'PENDING':
       colorClasses = 'border-amber-200 bg-amber-50 text-amber-700'; IconComponent = Clock; if (!label) displayLabel = normalizedStatus === 'IN PROGRESS' ? 'En proceso' : 'Reservado'; break;
     case 'REQUEST': case 'NUEVO':
-      colorClasses = 'border-[#d9e4ec] bg-[#edf3f7] text-[#173B57]'; IconComponent = Sparkles; if (!label) displayLabel = 'Nuevo'; break;
+      colorClasses = 'border-brand-blue-border bg-brand-blue-soft text-primary'; IconComponent = Sparkles; if (!label) displayLabel = 'Nuevo'; break;
     case 'CONTACTADO':
       colorClasses = 'border-amber-200 bg-amber-50 text-amber-700'; IconComponent = MessageSquare; if (!label) displayLabel = 'Contactado'; break;
     case 'ENVIADO': case 'QUOTED':
-      colorClasses = 'border-[#d9e4ec] bg-[#edf3f7] text-[#173B57]'; IconComponent = Send; if (!label) displayLabel = 'Cotizado'; break;
+      colorClasses = 'border-brand-blue-border bg-brand-blue-soft text-primary'; IconComponent = Send; if (!label) displayLabel = 'Cotizado'; break;
     case 'CERRADO':
       colorClasses = 'border-gray-200 bg-gray-50 text-gray-600'; IconComponent = Check; if (!label) displayLabel = 'Cerrado'; break;
     case 'ARCHIVED': case 'INACTIVE': case 'INACTIVO':

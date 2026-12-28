@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowLeft, DollarSign, Eye, Info, MapPin, Save, Sparkles } from 'lucide-react';
 import { DashboardShell } from '../../components/dashboard/DashboardShell';
+import { DashboardPage } from '../../components/dashboard/ui/DashboardPage';
 import { SupportCard } from '../../components/inventory/SupportCard';
 import type { EditorTab } from './support-editor/types';
 import { useSupportForm } from './support-editor/useSupportForm';
@@ -60,7 +61,7 @@ export default function DashboardSupportProductEditor({ mode: explicitMode }: { 
   if (loading) {
     return (
       <DashboardShell>
-        <div className="mx-auto max-w-5xl py-16 text-center text-sm text-gray-500">Cargando soporte…</div>
+        <DashboardPage narrow><div className="flex min-h-40 items-center justify-center text-sm text-content-muted">Cargando soporte…</div></DashboardPage>
       </DashboardShell>
     );
   }
@@ -72,7 +73,7 @@ export default function DashboardSupportProductEditor({ mode: explicitMode }: { 
           {toast}
         </div>
       )}
-      <div className="mx-auto max-w-7xl space-y-4 pb-10">
+      <DashboardPage>
         <header className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <button
@@ -255,7 +256,7 @@ export default function DashboardSupportProductEditor({ mode: explicitMode }: { 
             <span>Preview</span>
           </button>
         </div>
-      </div>
+      </DashboardPage>
     </DashboardShell>
   );
 }

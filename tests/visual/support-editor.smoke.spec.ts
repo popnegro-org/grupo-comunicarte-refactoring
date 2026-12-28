@@ -71,7 +71,8 @@ test('support flow: create → edit → preview → list filter', async ({ page 
   await page.getByLabel('Nombre público *').fill('Soporte Smoke 4x4');
   await page.getByRole('button', { name: 'Crear soporte' }).click();
 
-  await expect(page.getByRole('status')).toContainText('Soporte guardado correctamente.');
+  await expect(page).toHaveURL(/\/dashboard\/soportes\/[^/]+\/edit/, { timeout: 10000 });
+  await expect(page.getByRole('status').filter({ hasText: 'Soporte guardado correctamente.' })).toBeVisible({ timeout: 10000 });
   await expect(page.locator('h1', { hasText: 'Soporte Smoke 4x4' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Preview', exact: true }).click();

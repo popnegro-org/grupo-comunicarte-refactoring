@@ -28,7 +28,7 @@ export default function MediaKits() {
       <div className="page-container py-16" role="alert">
         <div className="mx-auto max-w-md border border-[#dce4e9] bg-white p-6 text-center">
           <AlertCircle className="mx-auto h-5 w-5 text-red-600" aria-hidden="true" />
-          <h1 className="mt-3 text-lg font-bold text-[#173B57]">No pudimos cargar los soportes</h1>
+          <h1 className="mt-3 text-card-title text-primary">No pudimos cargar los soportes</h1>
           <p className="mt-2 text-sm text-gray-700">{error}</p>
           <button type="button" onClick={refetch} className={buttonStyles({ className: 'mt-5 w-full justify-center' })}>
             Reintentar
@@ -49,7 +49,7 @@ export default function MediaKits() {
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gray-700">Media Kit</p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#173B57] sm:text-3xl">
+              <h1 className="text-page-title text-primary">
                 Revisá tu selección
               </h1>
               <p className="mt-2 max-w-xl text-sm text-gray-700" aria-live="polite">

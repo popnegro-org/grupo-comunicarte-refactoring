@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check, Download, FileText, Loader2, Search, X } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DashboardShell } from '../../components/dashboard/DashboardShell';
+import { DashboardPage } from '../../components/dashboard/ui/DashboardPage';
 import { Input, Label } from '../../components/ui/Input';
 import { calculateCommercialSupportTotal, calculateSupportTotal, createCommercialPricingEntry, formatSupportCurrency, type CommercialPricingEntry } from '../../lib/supportPricing';
 import type { ExportSupport } from '../../lib/adminMediaKitExport';
@@ -292,13 +293,13 @@ export default function DashboardMediaKitBuilder() {
 
   return (
     <DashboardShell>
-      <div className="space-y-5">
+      <DashboardPage className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <button type="button" onClick={() => navigate('/dashboard/mediakits')} className="mb-2 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-gray-500 hover:text-[#173B57] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]/20">
               <ArrowLeft className="h-3.5 w-3.5" /> Media Kits
             </button>
-            <h1 className="text-xl font-semibold tracking-tight text-[#173B57]">Constructor de Media Kit</h1>
+            <h1 className="text-page-title text-primary">Constructor de Media Kit</h1>
             <p className="mt-1 text-xs text-gray-500">ID: {requestId}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -323,7 +324,7 @@ export default function DashboardMediaKitBuilder() {
           <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0 space-y-4">
               <div className="rounded-xl border border-[#dce4e9] bg-white p-4">
-                <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold text-[#173B57]">Datos del cliente</h2><span className="text-[11px] text-gray-500">Identificación de la propuesta</span></div>
+                <div className="flex items-center justify-between gap-3"><h2 className="text-base font-semibold text-primary">Datos del cliente</h2><span className="text-[11px] text-content-muted">Identificación de la propuesta</span></div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div><Label htmlFor="mediakit-client-name">Nombre *</Label><Input id="mediakit-client-name" className="h-11" autoComplete="name" value={client.name} onChange={(e) => setClient((c) => ({ ...c, name: e.target.value }))} placeholder="Nombre *" /></div>
                   <div><Label htmlFor="mediakit-client-company">Empresa</Label><Input id="mediakit-client-company" className="h-11" autoComplete="organization" value={client.company} onChange={(e) => setClient((c) => ({ ...c, company: e.target.value }))} placeholder="Empresa" /></div>
@@ -333,7 +334,7 @@ export default function DashboardMediaKitBuilder() {
               </div>
 
               <div className="rounded-xl border border-[#dce4e9] bg-white p-4">
-                <h2 className="text-sm font-semibold text-[#173B57]">Inversión global acordada</h2>
+                <h2 className="text-base font-semibold text-primary">Inversión global acordada</h2>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <label className="block text-xs font-medium text-gray-600">Monto total
                     <input type="number" min={0} step="0.01" value={proposalAmount} disabled={proposalCurrency === 'Por definir'} onChange={(e) => setProposalAmount(e.target.value)} placeholder={proposalCurrency === 'Por definir' ? 'Por definir' : 'Ingresá el monto acordado'} className="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm text-[#173B57] outline-none focus-visible:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20 disabled:bg-gray-100" />
@@ -349,7 +350,7 @@ export default function DashboardMediaKitBuilder() {
               </div>
 
               <div className="rounded-xl border border-[#dce4e9] bg-white p-4">
-                <h2 className="text-sm font-semibold text-[#173B57]">Período de la propuesta</h2>
+                <h2 className="text-base font-semibold text-primary">Período de la propuesta</h2>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <label className="block text-xs font-medium text-gray-600">
                     Fecha de inicio
@@ -377,7 +378,7 @@ export default function DashboardMediaKitBuilder() {
 
               <div className="rounded-xl border border-[#dce4e9] bg-white p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-[#173B57]">Soportes del inventario</h2>
+                  <h2 className="text-base font-semibold text-primary">Soportes del inventario</h2>
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
                     <input type="search" aria-label="Buscar soportes del inventario" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar soporte" className="h-11 min-w-0 rounded-lg border border-gray-200 pl-8 pr-3 text-xs outline-none focus-visible:border-[#009966] focus-visible:ring-2 focus-visible:ring-[#009966]/20" />
@@ -461,7 +462,7 @@ export default function DashboardMediaKitBuilder() {
             </div>
           </div>
         )}
-      </div>
+      </DashboardPage>
     </DashboardShell>
   );
 }

@@ -30,7 +30,7 @@ export default function Home() {
   return (
     <div className="flex w-full flex-col">
       {/* Hero */}
-      <section className="relative flex min-h-[620px] w-full items-center overflow-hidden border-b border-gray-100 sm:min-h-[680px] lg:min-h-[calc(100svh-5rem)]">
+      <section className="relative flex min-h-[620px] w-full items-center overflow-hidden border-b border-border-subtle sm:min-h-[680px] lg:min-h-[calc(100svh-5rem)]">
         <div className="absolute inset-0 z-0">
           <img src="/images/home.webp" alt="Vía Pública" className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-black/35" />
@@ -60,7 +60,7 @@ export default function Home() {
 
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 z-10 border-t border-gray-200 bg-white">
+        <div className="absolute inset-x-0 bottom-0 z-10 border-t border-border-muted bg-surface">
           <div className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8">
             <h2 className="text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-700 sm:text-xs">
               Inventario de publicidad exterior
@@ -85,7 +85,7 @@ export default function Home() {
       )}
 
       {/* Plazas disponibles */}
-      <section id="plazas" className="border-b border-gray-100 bg-white px-4 py-14 sm:px-6 md:py-18 lg:px-8">
+      <section id="plazas" className="border-b border-border-subtle bg-surface px-4 py-14 sm:px-6 md:py-18 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
             <div className="grid md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
@@ -127,7 +127,7 @@ export default function Home() {
 
       {/* Soportes destacados */}
       {featuredItems.length > 0 && (
-        <section className="border-b border-gray-100 bg-gray-50 py-14 md:py-18">
+        <section className="border-b border-border-subtle bg-background py-14 md:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
@@ -164,7 +164,7 @@ export default function Home() {
       )}
 
       {/* Nosotros */}
-      <section className="border-b border-gray-100 bg-white py-14 md:py-18">
+      <section className="border-b border-border-subtle bg-surface py-14 md:py-18">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <div className="lg:sticky lg:top-24 lg:self-start">
@@ -190,7 +190,7 @@ export default function Home() {
       </section>
 
       {/* Casos de éxito */}
-      <section className="border-b border-gray-100 bg-white py-16 md:py-20" aria-labelledby="success-cases-title">
+      <section className="border-b border-border-subtle bg-surface py-16 md:py-20" aria-labelledby="success-cases-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
             <div>

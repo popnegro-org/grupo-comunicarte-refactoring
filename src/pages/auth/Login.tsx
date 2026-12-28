@@ -54,7 +54,7 @@ export default function Login() {
       <div className="relative w-full max-w-[440px]">
         <div className="mb-6">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gray-500">Portal administrativo</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-[#173B57]">Grupo Comunicarte</h1>
+          <h1 className="mt-2 text-page-title text-primary">Grupo Comunicarte</h1>
           <p className="mt-2 text-sm leading-relaxed text-gray-600">Centro de operaciones para inventario, disponibilidad y solicitudes comerciales.</p>
         </div>
 

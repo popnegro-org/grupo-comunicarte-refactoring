@@ -17,6 +17,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { DashboardShell } from '../../components/dashboard/DashboardShell';
+import { DashboardPage } from '../../components/dashboard/ui/DashboardPage';
 import { StatusBadge } from '../../components/dashboard/ui/StatusBadge';
 import { Input } from '../../components/ui/Input';
 import { apiFetch } from '../../lib/api';
@@ -554,9 +555,9 @@ export default function DashboardMediaKitWorkflow() {
 
   return (
     <DashboardShell>
-      <div className="mx-auto max-w-7xl space-y-6 px-4 pb-12 sm:px-6 lg:px-8">
+      <DashboardPage>
         {toast && (
-          <div role="status" aria-live="polite" className="fixed right-6 top-20 z-[4500] rounded-xl border border-white/10 bg-[#173B57] px-4 py-3 text-xs font-semibold text-white shadow-xl">
+          <div role="status" aria-live="polite" className="fixed right-6 top-20 z-[4500] rounded-xl border border-white/10 bg-primary px-4 py-3 text-xs font-semibold text-white shadow-xl">
             {toast}
           </div>
         )}
@@ -566,10 +567,10 @@ export default function DashboardMediaKitWorkflow() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Gestión Comercial
             </span>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#173B57] sm:text-3xl">Solicitudes de Media Kit</h1>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm">Flujo comercial: REQUEST → IN PROGRESS → DONE con cotización personalizada.</p>
+            <h1 className="text-page-title text-primary">Solicitudes de Media Kit</h1>
+            <p className="mt-1 text-xs text-content-muted sm:text-sm">Flujo comercial: REQUEST → IN PROGRESS → DONE con cotización personalizada.</p>
           </div>
-          <button type="button" onClick={() => load().catch(() => notify('No pudimos actualizar la bandeja.'))} className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50">
+          <button type="button" onClick={() => load().catch(() => notify('No pudimos actualizar la bandeja.'))} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border-muted bg-surface px-4 py-2.5 text-xs font-semibold text-content-brand-muted shadow-sm transition hover:border-border-strong hover:bg-surface-subtle">
             <RefreshCw className={`h-3.5 w-3.5 ${isFetchingLeads ? 'animate-spin' : ''}`} /> Actualizar bandeja
           </button>
         </header>
@@ -603,10 +604,10 @@ export default function DashboardMediaKitWorkflow() {
           ))}
         </div>
 
-        <section className="space-y-3 rounded-xl border border-[#dce4e9] bg-white p-4">
+        <section className="space-y-3 rounded-xl border border-border-muted bg-surface p-4">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-10 rounded-xl border-slate-200 pl-10 text-xs sm:text-sm" placeholder="Buscar por cliente, empresa, correo o código…" aria-label="Buscar solicitudes" />
+            <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-10 rounded-lg border-border-muted pl-10 text-xs sm:text-sm" placeholder="Buscar por cliente, empresa, correo o código…" aria-label="Buscar solicitudes" />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
             <span>Mostrando <strong className="font-bold text-slate-900">{visible.length}</strong> de <strong className="font-bold text-slate-900">{leads.length}</strong></span>
@@ -618,7 +619,7 @@ export default function DashboardMediaKitWorkflow() {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-xl border border-[#dce4e9] bg-white" aria-label="Tabla de solicitudes de Media Kit">
+        <section className="overflow-hidden rounded-xl border border-border-muted bg-surface" aria-label="Tabla de solicitudes de Media Kit">
           {isFetchingLeads && leads.length === 0 ? (
             <div className="flex items-center gap-2 p-8 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Cargando solicitudes…</div>
           ) : loadError ? (
@@ -840,7 +841,7 @@ export default function DashboardMediaKitWorkflow() {
             </div>
           </div>
         )}
-      </div>
+      </DashboardPage>
     </DashboardShell>
   );
 }

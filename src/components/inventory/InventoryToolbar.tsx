@@ -1,5 +1,5 @@
 import { Search, SlidersHorizontal, LocateFixed, X, ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plaza, TipoSoporte, Disponibilidad } from '../../types';
 
 export type InventoryTypeFilter = TipoSoporte | 'pantallas_led' | 'todos';
@@ -27,6 +27,7 @@ interface InventoryToolbarProps {
   onClearNearMe?: () => void;
   hasActiveFilters: boolean;
   onClearFilters: () => void;
+  resultCount: number;
 }
 
 export function InventoryToolbar({
@@ -46,9 +47,37 @@ export function InventoryToolbar({
   onClearNearMe,
   hasActiveFilters,
   onClearFilters,
+  resultCount,
 }: InventoryToolbarProps) {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const mobileFiltersButtonRef = useRef<HTMLButtonElement>(null);
+  const wasMobileFiltersOpen = useRef(false);
   const activeFilterCount = Number(selectedPlaza !== 'todos') + Number(selectedTipo !== 'todos') + Number(selectedDisponibilidad !== 'todos') + Number(Boolean(searchText.trim()));
+  useEffect(() => {
+    if (!mobileFiltersOpen && wasMobileFiltersOpen.current) {
+      mobileFiltersButtonRef.current?.focus({ preventScroll: true });
+    }
+    wasMobileFiltersOpen.current = mobileFiltersOpen;
+    if (!mobileFiltersOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileFiltersOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileFiltersOpen]);
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const isEditable = target?.matches('input, textarea, select, [contenteditable="true"]');
+      if (event.key === '/' && !isEditable) {
+        event.preventDefault();
+        document.querySelector<HTMLInputElement>('[aria-label^="Buscar soportes"]')?.focus();
+      }
+      if (event.key === 'Escape' && searchText && !isEditable) onClearFilters();
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, [onClearFilters, searchText]);
   return (
     <div data-inventory-toolbar className="relative z-20 flex shrink-0 flex-wrap items-center gap-2 border-b border-gray-200 bg-white px-3 py-3 shadow-none md:px-4 lg:px-5">
       <div className="relative min-w-0 flex-1 basis-0 md:min-w-[210px] md:basis-auto md:flex-1 lg:max-w-sm">
@@ -56,11 +85,14 @@ export function InventoryToolbar({
         <Input
           value={searchText}
           onChange={(event) => setSearchText(event.target.value)}
-          placeholder="Buscar"
+          placeholder="Buscar por nombre, código o dirección"
           aria-label="Buscar soportes"
           className="h-11 rounded-xl bg-gray-50 pl-9 text-sm transition-colors focus:bg-white"
         />
       </div>
+      <span className="order-last w-full text-xs text-gray-500 md:order-none md:w-auto" aria-live="polite">
+        <strong className="text-gray-900">{resultCount}</strong> {resultCount === 1 ? 'soporte' : 'soportes'} encontrados
+      </span>
 
       <button type="button" onClick={onNearMe} disabled={locating} className={`flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${nearMeActive ? "border-primary bg-primary text-white" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"} disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2`} aria-label="Buscar soportes cerca de mi ubicación">
         <LocateFixed className={`h-3.5 w-3.5 ${locating ? 'animate-pulse' : ''}`} aria-hidden="true" />
@@ -111,12 +143,13 @@ export function InventoryToolbar({
 
       </div>
       <div className="relative md:hidden">
-        <button type="button" aria-expanded={mobileFiltersOpen} aria-controls="mobile-inventory-filters" onClick={() => setMobileFiltersOpen(value => !value)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">
+        <button ref={mobileFiltersButtonRef} type="button" aria-expanded={mobileFiltersOpen} aria-controls="mobile-inventory-filters" onClick={() => setMobileFiltersOpen(value => !value)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filtros
           {activeFilterCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] text-white">{activeFilterCount}</span>}
           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileFiltersOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
-        {mobileFiltersOpen && <div id="mobile-inventory-filters" className="absolute right-0 top-12 z-50 grid max-h-[min(78dvh,520px)] w-[min(88vw,340px)] gap-2 overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white p-3 shadow-xl">
+        {mobileFiltersOpen && <div id="mobile-inventory-filters" role="dialog" aria-modal="true" aria-labelledby="mobile-filters-title" className="absolute right-0 top-12 z-50 grid max-h-[min(78dvh,520px)] w-[min(88vw,340px)] gap-2 overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white p-3 shadow-xl">
+          <div className="flex items-center justify-between border-b border-gray-100 pb-2"><h2 id="mobile-filters-title" className="text-sm font-bold text-gray-900">Filtrar inventario</h2><button type="button" onClick={() => setMobileFiltersOpen(false)} aria-label="Cerrar filtros" className="rounded-md p-1 text-gray-500 hover:bg-gray-100"><X className="h-4 w-4" aria-hidden="true" /></button></div>
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Plaza<select value={selectedPlaza} onChange={event => setSelectedPlaza(event.target.value as Plaza | 'todos')} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm focus-visible:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20"><option value="todos">Todas las plazas</option><option value="mendoza">Mendoza</option><option value="buenos-aires">Buenos Aires</option></select></label>
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Tipo de soporte<select value={selectedTipo} onChange={event => setSelectedTipo(event.target.value as InventoryTypeFilter)} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm focus-visible:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20"><option value="todos">Todos los tipos</option><option value="tradicional">Tradicionales</option><option value="pantallas_led">Pantallas LED</option><option value="led_movil">LED móvil</option></select></label>
           <label className="grid gap-1 text-xs font-semibold text-gray-700">Disponibilidad<select value={selectedDisponibilidad} onChange={event => setSelectedDisponibilidad(event.target.value as DisponibilidadFilter)} className="h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm focus-visible:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20"><option value="todos">Toda disponibilidad</option><option value="disponible">Disponibles</option><option value="reservado">Reservados</option></select></label>

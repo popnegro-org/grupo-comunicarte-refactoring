@@ -58,11 +58,11 @@ export default function ComingSoon() {
     <>
       <a
       href="#main-content"
-      className="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:not-sr-only focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[#09284b] focus:shadow-lg"
+      className="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:not-sr-only focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-primary focus:shadow-lg"
     >
       Saltar al contenido
     </a>
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-white text-[#09284b]" aria-labelledby="coming-soon-title">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-surface text-primary" aria-labelledby="coming-soon-title">
       <header className="relative z-10 border-b border-slate-100 bg-white">
         <div className="mx-auto flex min-h-[88px] max-w-[1440px] items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-12">
           <a href="/" aria-label="Grupo Comunicarte, inicio" className="inline-flex items-center">
@@ -147,7 +147,7 @@ export default function ComingSoon() {
 
       <section aria-labelledby="solutions-title" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
         <div className="max-w-3xl">
-          <h2 id="solutions-title" className="text-2xl font-bold tracking-tight text-[#09284b] sm:text-3xl">Soluciones de publicidad exterior para marcas</h2>
+          <h2 id="solutions-title" className="text-section-title">Soluciones de publicidad exterior para marcas</h2>
           <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
             Desarrollamos propuestas de comunicación OOH y DOOH con cobertura comercial en Mendoza y Buenos Aires, Argentina.
           </p>
@@ -177,7 +177,7 @@ export default function ComingSoon() {
       <section aria-labelledby="location-title" className="border-t border-slate-100 bg-slate-50 px-5 py-10 sm:px-8 lg:px-12">
         <div className="mx-auto grid max-w-[1440px] gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <div className="min-w-0">
-            <h2 id="location-title" className="text-lg font-bold text-[#09284b]">Nuestra oficina en Mendoza</h2>
+          <h2 id="location-title" className="text-card-title">Nuestra oficina en Mendoza</h2>
             <address className="mt-2 not-italic text-sm leading-6 text-slate-600">
               9 de Julio 891, M5501 Godoy Cruz, Mendoza, Argentina
             </address>

@@ -18,6 +18,12 @@ export function apiUrl(path: string): string {
   return `${API_URL}${path}`;
 }
 
+export interface ApiResponse<T> {
+  status: 'success' | 'error';
+  data: T;
+  message?: string;
+}
+
 /**
  * Same-origin aware fetch for API routes.
  * Sends cookies (HttpOnly session) and optional Authorization bearer.

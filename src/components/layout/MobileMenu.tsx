@@ -69,7 +69,7 @@ export function MobileMenu({ open, onClose, onSearch }: MobileMenuProps) {
     <div id="mobile-navigation" className="xl:hidden fixed inset-x-0 top-20 bottom-0 z-[3000]">
       <button
         type="button"
-        className="absolute inset-0 bg-zinc-950/60 backdrop-blur-xs"
+        className="absolute inset-0 bg-primary/60 backdrop-blur-xs"
         onClick={onClose}
         aria-label="Cerrar menú"
       />
@@ -85,9 +85,9 @@ export function MobileMenu({ open, onClose, onSearch }: MobileMenuProps) {
           <button
             type="button"
             onClick={onSearch}
-            className="flex min-h-11 w-full items-center gap-3 border-b border-zinc-200 pb-3 text-left text-sm font-medium text-zinc-700 transition-colors hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+            className="flex min-h-11 w-full items-center gap-3 border-b border-border pb-3 text-left text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2"
           >
-            <Search className="h-5 w-5 text-zinc-500" aria-hidden="true" />
+            <Search className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
             <span>Buscar soportes</span>
           </button>
 
@@ -100,7 +100,7 @@ export function MobileMenu({ open, onClose, onSearch }: MobileMenuProps) {
                   to={path}
                   onClick={onClose}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-12 items-center border-b border-zinc-100 py-2.5 text-[15px] font-medium transition-colors hover:text-[#006B49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900 ${active ? 'text-[#006B49]' : 'text-zinc-800'}`}
+                  className={`flex min-h-12 items-center border-b border-border-subtle py-2.5 text-[15px] font-medium transition-colors hover:text-brand-emerald-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-interaction ${active ? 'text-brand-emerald-hover' : 'text-foreground'}`}
                 >
                   <span className="flex-1">{name}</span>
                 </Link>

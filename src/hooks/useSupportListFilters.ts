@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { calculateSupportTotal } from '../lib/supportPricing';
 
 export type SupportListItem = {
@@ -74,24 +75,43 @@ export function filterAndSortSupports(
 }
 
 export function useSupportListFilters(supports: SupportListItem[]) {
-  const [query, setQuery] = useState('');
-  const [plaza, setPlaza] = useState('todas');
-  const [type, setType] = useState('todos');
-  const [availability, setAvailability] = useState('todos');
-  const [active, setActive] = useState('todos');
-  const [sortField, setSortField] = useState<SortField>('name');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
+  const [params, setParams] = useSearchParams();
+  const [query, setQueryState] = useState(() => params.get('q') ?? '');
+  const [plaza, setPlazaState] = useState(() => params.get('plaza') ?? 'todas');
+  const [type, setTypeState] = useState(() => params.get('tipo') ?? 'todos');
+  const [availability, setAvailabilityState] = useState(() => params.get('disponibilidad') ?? 'todos');
+  const [active, setActiveState] = useState(() => params.get('estado') ?? 'todos');
+  const [sortField, setSortField] = useState<SortField>(() => (params.get('ordenar') as SortField) || 'name');
+  const [sortOrder, setSortOrder] = useState<SortOrder>(() => (params.get('direccion') as SortOrder) || 'asc');
+
+  const updateParam = useCallback((key: string, value: string, defaultValue: string) => {
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      if (value === defaultValue || !value) next.delete(key);
+      else next.set(key, value);
+      return next;
+    }, { replace: true });
+  }, [setParams]);
+
+  const setQuery = useCallback((value: string) => { setQueryState(value); updateParam('q', value, ''); }, [updateParam]);
+  const setPlaza = useCallback((value: string) => { setPlazaState(value); updateParam('plaza', value, 'todas'); }, [updateParam]);
+  const setType = useCallback((value: string) => { setTypeState(value); updateParam('tipo', value, 'todos'); }, [updateParam]);
+  const setAvailability = useCallback((value: string) => { setAvailabilityState(value); updateParam('disponibilidad', value, 'todos'); }, [updateParam]);
+  const setActive = useCallback((value: string) => { setActiveState(value); updateParam('estado', value, 'todos'); }, [updateParam]);
 
   const handleSort = useCallback(
     (field: SortField) => {
       if (sortField === field) {
         setSortOrder((o) => (o === 'asc' ? 'desc' : 'asc'));
+        updateParam('direccion', sortOrder === 'asc' ? 'desc' : 'asc', 'asc');
       } else {
         setSortField(field);
         setSortOrder('asc');
+        updateParam('ordenar', field, 'name');
+        updateParam('direccion', 'asc', 'asc');
       }
     },
-    [sortField],
+    [sortField, sortOrder, updateParam],
   );
 
   const clearFilters = useCallback(() => {
@@ -100,7 +120,12 @@ export function useSupportListFilters(supports: SupportListItem[]) {
     setType('todos');
     setAvailability('todos');
     setActive('todos');
-  }, []);
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      ['q', 'plaza', 'tipo', 'disponibilidad', 'estado'].forEach((key) => next.delete(key));
+      return next;
+    }, { replace: true });
+  }, [setParams, setActive, setAvailability, setPlaza, setQuery, setType]);
 
   const hasActiveFilters = Boolean(
     query || plaza !== 'todas' || type !== 'todos' || availability !== 'todos' || active !== 'todos',

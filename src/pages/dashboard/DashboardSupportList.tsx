@@ -22,6 +22,8 @@ export default function DashboardSupportList() {
   const [supportForReservation, setSupportForReservation] = useState<Support | null>(null);
   const [supportToArchive, setSupportToArchive] = useState<Support | null>(null);
   const [isArchiving, setIsArchiving] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkArchiveOpen, setBulkArchiveOpen] = useState(false);
 
   const notify = useCallback((text: string) => {
     setMessage(text);
@@ -72,6 +74,18 @@ export default function DashboardSupportList() {
     } finally {
       setIsArchiving(false);
     }
+  };
+
+  const handleBulkArchive = async () => {
+    const ids = [...selectedIds];
+    if (!ids.length) return;
+    setIsArchiving(true);
+    const results = await Promise.allSettled(ids.map((id) => apiFetch(`/api/admin/supports/${encodeURIComponent(id)}`, { method: 'DELETE' })));
+    const failed = results.filter((result) => result.status === 'rejected').length;
+    setBulkArchiveOpen(false);
+    setIsArchiving(false);
+    notify(failed ? `${ids.length - failed} archivados; ${failed} no pudieron archivarse.` : `${ids.length} soportes archivados.`);
+    await load();
   };
 
   const duplicate = async (item: Support) => {
@@ -182,6 +196,11 @@ export default function DashboardSupportList() {
       setSupportToArchive={setSupportToArchive}
       isArchiving={isArchiving}
       handleConfirmArchive={handleConfirmArchive}
+      selectedIds={selectedIds}
+      setSelectedIds={setSelectedIds}
+      bulkArchiveOpen={bulkArchiveOpen}
+      setBulkArchiveOpen={setBulkArchiveOpen}
+      handleBulkArchive={handleBulkArchive}
     />
   );
 }

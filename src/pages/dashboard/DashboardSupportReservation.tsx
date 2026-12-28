@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, CalendarDays, Loader2, Save } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DashboardShell } from '../../components/dashboard/DashboardShell';
+import { DashboardPage, DashboardPageHeader } from '../../components/dashboard/ui/DashboardPage';
 import { apiFetch } from '../../lib/api';
 
 type Face = {
@@ -119,8 +120,8 @@ export default function DashboardSupportReservation() {
 
   return (
     <DashboardShell>
-      <div className="mx-auto max-w-3xl space-y-6 pb-10">
-        <header className="border-b border-gray-200 pb-5">
+      <DashboardPage narrow>
+        <DashboardPageHeader title={name || 'Soporte'} description="Gestioná la disponibilidad y el período de reserva de cada cara." actions={<button type="button" onClick={() => navigate('/dashboard/soportes')} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border-muted bg-surface px-3 text-xs font-semibold text-content-brand-muted hover:bg-surface-subtle"><ArrowLeft className="h-4 w-4" />Volver</button>}>
           <button type="button" onClick={() => navigate('/dashboard/soportes')} className="mb-3 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-gray-600 hover:text-gray-950">
             <ArrowLeft className="h-4 w-4" /> Gestión de soportes
           </button>
@@ -132,7 +133,7 @@ export default function DashboardSupportReservation() {
             </div>
           </div>
           <p className="mt-2 text-sm text-gray-500">Cada cara mantiene su propia disponibilidad y período. Reservar una cara no bloquea las demás.</p>
-        </header>
+        </DashboardPageHeader>
 
         {error && <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">{error}</div>}
         {message && <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">{message}</div>}
@@ -186,7 +187,7 @@ export default function DashboardSupportReservation() {
             </div>
           </section>
         )}
-      </div>
+      </DashboardPage>
     </DashboardShell>
   );
 }
