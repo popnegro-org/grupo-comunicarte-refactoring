@@ -204,6 +204,12 @@ test('Media Kit: cotizar, preparar archivos y confirmar entrega en dos pasos', a
   await expect(dialog.getByRole('link', { name: 'Presentación' })).toHaveAttribute('href', '/api/admin/mediakits/KIT-REQ-001/exports/pptx');
   await dialog.getByLabel('Duración contratada').selectOption('7:días');
   await dialog.getByLabel('Modalidad LED móvil Soporte Demo').selectOption('shared');
+  await dialog.getByLabel('Exhibición Soporte Demo').fill('1000');
+  await dialog.getByLabel('Instalación Soporte Demo').fill('100');
+  await dialog.getByLabel('Impresión Soporte Demo').fill('50');
+  await dialog.getByLabel('Aplicar descuento de agencia').check();
+  await dialog.getByLabel('Descuento de agencia Soporte Demo').fill('10');
+  await expect(dialog.locator('#approved-quote-SUP-001')).toHaveValue('1050');
   await dialog.getByRole('button', { name: 'Marcar en proceso' }).click();
   await expect(dialog.getByRole('button', { name: 'Preparar entrega' })).toBeVisible();
 
