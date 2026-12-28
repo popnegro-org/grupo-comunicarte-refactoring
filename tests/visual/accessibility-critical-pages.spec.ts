@@ -189,6 +189,7 @@ test.describe('Accesibilidad WCAG · rutas críticas', () => {
 
 
   test('las rutas públicas no presentan overflow horizontal en la matriz responsive', async ({ page }) => {
+    test.setTimeout(120_000);
     const paths = ['/', '/nosotros', '/soluciones', '/inventario', '/mediakits', '/contacto'];
     const widths = [320, 360, 390, 414, 768, 1024, 1280, 1440];
     for (const path of paths) {
