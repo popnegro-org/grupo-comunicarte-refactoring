@@ -4,6 +4,7 @@ import { resolveMediaKitTenantId } from './tenantAccess.ts';
 import { validateMediaKitSourceRequestItems } from './mediakitSourceRequest.ts';
 import { MediaKitDomainError } from './mediakitErrors.ts';
 import { isProposalDurationValid, toLegacyMediaKitState } from '../lib/mediakitDuration.ts';
+import { normalizeCommercialPricingBySupport } from '../lib/supportPricing.ts';
 
 
 export type MediaKitStatus = 'draft' | 'ready' | 'sent' | 'archived';
@@ -116,6 +117,21 @@ export async function saveMediaKit(input: SaveMediaKitInput): Promise<MediaKitRe
   const metadata = { ...(input.metadata || {}) };
   delete metadata.exports;
   delete metadata.deliveryEvents;
+  try {
+    const commercialPricingBySupport = normalizeCommercialPricingBySupport(
+      metadata.commercialPricingBySupport,
+      supportIds,
+    );
+    if (Object.keys(commercialPricingBySupport).length > 0) {
+      metadata.commercialPricingVersion = 1;
+      metadata.commercialPricingBySupport = commercialPricingBySupport;
+    } else {
+      delete metadata.commercialPricingBySupport;
+      delete metadata.commercialPricingVersion;
+    }
+  } catch (error) {
+    throw new MediaKitDomainError(error instanceof Error ? error.message : 'El desglose comercial no es válido.', 400);
+  }
   const proposalPeriod = input.metadata?.proposalPeriod as { duracionValor?: unknown; duracionUnidad?: unknown } | undefined;
   if (status === 'ready' && !isProposalDurationValid({
     duracionValor: proposalPeriod?.duracionValor == null ? '' : String(proposalPeriod.duracionValor),
