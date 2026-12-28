@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, MapPin, MonitorPlay, PanelsTopLeft } from 'lucide-react';
+import { ArrowRight, CalendarDays, MonitorPlay, PanelsTopLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { InteriorHero } from '../components/layout/InteriorHero';
 import { PublicPageCTA } from '../components/layout/PublicPageCTA';
