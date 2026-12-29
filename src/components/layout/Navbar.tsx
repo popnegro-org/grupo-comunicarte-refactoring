@@ -47,7 +47,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-surface/95 backdrop-blur-md">
+      <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-primary/95 text-white backdrop-blur-md">
         <div className="page-container flex h-20 items-center justify-between gap-3">
           <Link to="/" className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-4" aria-label="Grupo Comunicarte, inicio">
             <img src="/brand/brand-dark.webp" alt="Grupo Comunicarte" className="h-8 w-auto max-w-[190px] object-contain" />
@@ -60,8 +60,8 @@ export function Navbar() {
                 to={path}
                 aria-current={isActive(path) ? 'page' : undefined}
                 className={cn(
-                  'whitespace-nowrap rounded-lg px-3 py-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2',
-                  isActive(path) && 'bg-brand-green-light font-semibold text-brand-emerald-hover'
+                  'whitespace-nowrap rounded-full px-3 py-2.5 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2',
+                  isActive(path) && 'bg-brand-emerald font-semibold text-primary'
                 )}
               >
                 {name}
@@ -73,7 +73,7 @@ export function Navbar() {
             {!isInventoryRoute && <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 text-white/85 transition-colors hover:border-brand-emerald hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
               aria-label="Buscar soportes"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
@@ -82,7 +82,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMediakitOpen(true)}
-              className="relative flex h-11 items-center gap-2 rounded-lg border border-zinc-200 px-3 text-sm font-semibold text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+              className="relative flex h-11 items-center gap-2 rounded-lg border border-white/20 px-3 text-sm font-semibold text-white transition-colors hover:border-brand-emerald hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
               aria-label={selectedCount > 0 ? `Abrir Media Kit, ${selectedCount} ${selectedCount === 1 ? 'soporte seleccionado' : 'soportes seleccionados'}` : 'Abrir Media Kit'}
             >
               <Layers className="h-4 w-4" aria-hidden="true" />
@@ -96,14 +96,14 @@ export function Navbar() {
 
             <Link
               to="/contacto"
-              className={cn('flex h-11 items-center whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2', isMediaKitRoute ? 'border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50' : 'bg-[#007D54] text-white hover:bg-[#006B49]')}
+              className={cn('flex h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 focus-visible:ring-offset-primary', isMediaKitRoute ? 'border border-white/50 bg-transparent text-white hover:bg-white/10' : 'bg-brand-emerald text-primary hover:bg-brand-interaction')}
             >
               Solicitar propuesta
             </Link>
 
             <Link
               to="/login"
-              className="flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 text-white transition-colors hover:border-brand-emerald hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
               aria-label="Iniciar sesión"
             >
               <User className="h-4 w-4" aria-hidden="true" />
@@ -114,7 +114,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMediakitOpen(true)}
-              className="relative flex h-11 items-center justify-center gap-2 rounded-lg border border-zinc-200 px-3 text-xs font-semibold text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+              className="relative flex h-11 items-center justify-center gap-2 rounded-lg border border-white/20 px-3 text-xs font-semibold text-white transition-colors hover:border-brand-emerald hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
               aria-label={selectedCount > 0 ? `Abrir Media Kit, ${selectedCount} ${selectedCount === 1 ? 'soporte seleccionado' : 'soportes seleccionados'}` : 'Abrir Media Kit'}
             >
               <Layers className="h-4 w-4" aria-hidden="true" />
@@ -122,7 +122,7 @@ export function Navbar() {
             </button>
             <button
               type="button"
-              className="flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200 text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
               onClick={() => setMobileOpen(value => !value)}
               aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={mobileOpen}

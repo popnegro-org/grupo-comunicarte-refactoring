@@ -30,16 +30,18 @@ export default function Home() {
   return (
     <div className="flex w-full flex-col">
       {/* Hero */}
-      <section className="relative flex min-h-[620px] w-full items-center overflow-hidden border-b border-border-subtle sm:min-h-[680px] lg:min-h-[calc(100svh-5rem)]">
+      <section className="relative flex min-h-[620px] w-full items-center overflow-hidden rounded-b-[32px] bg-primary border-b border-white/10 sm:min-h-[680px] lg:min-h-[calc(100svh-5rem)]">
         <div className="absolute inset-0 z-0">
           <img src="/images/home.webp" alt="Vía Pública" className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-black/35" />
+          <div className="absolute inset-0 bg-primary/55" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_45%,rgba(0,200,133,0.16),transparent_32%)]" />
         </div>
 
         <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-3xl text-center text-white">
-            <div className="mb-5 inline-flex items-center rounded-full border border-gray-200 bg-white px-2.5 py-1">
-              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-800">OOH · DOOH · LED MÓVIL</span>
+            <div className="mb-5 inline-flex items-center gap-3 text-brand-emerald">
+              <span className="h-px w-10 bg-brand-emerald" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-[0.16em]">Medios que conectan</span>
             </div>
             <h1 className="mx-auto mb-4 max-w-2xl text-[2rem] font-bold leading-[1.12] tracking-[-0.03em] sm:text-5xl md:text-5xl">
               Publicidad exterior en Mendoza y Buenos Aires.
@@ -48,10 +50,10 @@ export default function Home() {
               Soportes tradicionales, pantallas LED y LED móvil. Consultá ubicaciones y disponibilidad.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link to="/inventario" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-gray-950 shadow-sm transition-colors hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <Link to="/inventario" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-emerald px-6 py-3 text-sm font-semibold text-primary shadow-sm transition-colors hover:bg-brand-interaction focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
                 Explorar inventario <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link to="/contacto" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/70 bg-black/20 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <Link to="/contacto" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/70 bg-transparent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
                 Hablar con ventas
               </Link>
             </div>

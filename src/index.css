@@ -6,11 +6,11 @@
   --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --color-background: #F9F9F9;
   --color-foreground: #1A1A1A;
-  --color-primary: #173B57;
+  --color-primary: #061923;
   --color-primary-foreground: #FFFFFF;
-  --color-brand-green: #087A52;
-  --color-brand-interaction: #009966;
-  --color-brand-green-light: #EAF7EF;
+  --color-brand-green: #00C885;
+  --color-brand-interaction: #00E096;
+  --color-brand-green-light: #E8FBF4;
   --color-secondary: #F3F4F6;
   --color-secondary-foreground: #111827;
   --color-muted: #F9FAFB;
@@ -18,12 +18,12 @@
   --color-border: #E5E7EB;
   --color-surface: #FFFFFF;
   --color-surface-elevated: #FFFFFF;
-  --color-brand-emerald: #007D54;
-  --color-brand-emerald-hover: #006B49;
+  --color-brand-emerald: #00C885;
+  --color-brand-emerald-hover: #00E096;
   --color-brand-emerald-light: #ECFDF5;
   --color-brand-amber: #D97706;
   --color-brand-amber-light: #FFFBEB;
-  --color-brand-blue: #173B57;
+  --color-brand-blue: #061923;
   --color-brand-blue-light: #EAF0F5;
   --color-border-subtle: #F3F4F6;
   --color-border-strong: #E5E7EB;
@@ -45,7 +45,7 @@
   --color-brand-amber-soft: #f7f2e8;
   --color-brand-amber-strong: #8a6425;
   --color-brand-amber-border: #eadfc9;
-  --color-hero-background: #071B2A;
+  --color-hero-background: #061923;
   --color-hero-border: #244253;
   --color-hero-surface: #102B3B;
   --color-hero-accent: #45D6A8;
@@ -121,7 +121,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 @utility text-eyebrow {
-  @apply text-xs font-semibold uppercase tracking-[0.12em] leading-[1.4] text-gray-700;
+  @apply text-xs font-semibold uppercase tracking-[0.16em] leading-[1.4] text-brand-emerald;
 }
 
 @utility text-field-label {

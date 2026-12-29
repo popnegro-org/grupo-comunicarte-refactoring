@@ -8,7 +8,7 @@ import { ViewModeToggle, ViewMode } from './ViewModeToggle';
 
 type DisponibilidadFilter = Disponibilidad | 'todos';
 
-const filterSelectClass = 'h-11 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 outline-none transition hover:border-gray-300 focus:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20';
+const filterSelectClass = 'h-11 rounded-full border border-gray-200 bg-white px-4 text-xs font-semibold text-gray-700 outline-none transition hover:border-brand-interaction focus:border-brand-interaction focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/20';
 
 interface InventoryToolbarProps {
   selectedPlaza: Plaza | 'todos';
@@ -79,7 +79,7 @@ export function InventoryToolbar({
     return () => window.removeEventListener('keydown', handleShortcut);
   }, [onClearFilters, searchText]);
   return (
-    <div data-inventory-toolbar className="relative z-20 flex shrink-0 flex-wrap items-center gap-2 border-b border-gray-200 bg-white px-3 py-3 shadow-none md:px-4 lg:px-5">
+    <div data-inventory-toolbar className="relative z-20 flex shrink-0 flex-wrap items-center gap-2 border-b border-gray-200 bg-white px-3 py-3 shadow-sm md:px-4 lg:px-5">
       <div className="relative min-w-0 basis-full flex-1 md:min-w-[210px] md:basis-auto md:flex-1 lg:max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
         <Input
@@ -87,7 +87,7 @@ export function InventoryToolbar({
           onChange={(event) => setSearchText(event.target.value)}
           placeholder="Buscar por nombre, código o dirección"
           aria-label="Buscar soportes"
-          className="h-11 rounded-xl bg-gray-50 pl-9 text-sm transition-colors focus:bg-white"
+          className="h-11 rounded-full bg-gray-50 pl-9 text-sm transition-colors focus:bg-white"
         />
       </div>
       <span className="order-last w-full text-xs text-gray-500 md:order-none md:w-auto" aria-live="polite">
