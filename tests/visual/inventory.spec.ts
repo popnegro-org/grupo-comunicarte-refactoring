@@ -53,6 +53,7 @@ test.describe('Inventario · regresión visual', () => {
     await expect(card.getByRole('checkbox', { name: /Cara Sur/ })).toBeVisible();
     await expect(card.getByRole('checkbox', { name: /Cara Norte/ })).toBeVisible();
     await card.getByRole('checkbox', { name: /Cara Sur/ }).check();
+    await expect(card.getByText('1 de 2 seleccionadas')).toBeVisible();
     const selected = card.locator('button[aria-pressed="true"]');
     await expect(selected).toBeVisible();
     await expect(selected.locator('svg')).toHaveCount(1);
@@ -113,7 +114,7 @@ test.describe('Inventario · regresión visual', () => {
       await page.reload();
       await expect(page.getByRole('article')).toHaveCount(3);
     }
-    await expect(page.getByRole('button', { name: 'Seleccionar' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Añadir todas las caras|Añadir al Media Kit/ }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Consultar disponibilidad' })).toBeVisible();
     if (testInfo.project.name === 'chromium-mobile') {
       await expect.poll(() => page.getByTestId('support-card-grid').evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingLeft))).toBe(16);

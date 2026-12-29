@@ -53,7 +53,7 @@ export function StatusBadge({ item, dark = false }: { item: InventoryItem; dark?
 
 export function TypeBadge({ item }: { item: InventoryItem }) {
   const label = toInventoryPresentationItem(item).tipo;
-  return <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-800"><Monitor className="h-3.5 w-3.5" />{label}</span>;
+  return <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600"><Monitor className="h-3.5 w-3.5" />{label}</span>;
 }
 
 function splitMeasureAndMaterial(value: string) {
