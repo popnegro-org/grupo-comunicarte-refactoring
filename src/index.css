@@ -163,3 +163,33 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   color: var(--muted-foreground);
 }
 ::placeholder { color: var(--placeholder); opacity: 1; }
+
+
+/* Form controls: consistent touch targets and readable mobile text sizing. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) {
+  min-height: 2.75rem;
+}
+
+:where(textarea) {
+  min-height: 7.5rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 639px) {
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+    font-size: 16px;
+  }
+}
+
+:where(input, select, textarea)[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+:where(input, select, textarea)[aria-invalid="true"]:focus-visible {
+  outline-color: #b42318;
+  box-shadow: 0 0 0 3px rgb(180 35 24 / 0.12);
+}
+
+:where(a, button, input, select, textarea):disabled {
+  cursor: not-allowed;
+}
