@@ -9,6 +9,7 @@ const links = [
   { name: 'Soportes', path: '/soportes' },
   { name: 'Soluciones', path: '/soluciones' },
   { name: 'Nosotros', path: '/nosotros' },
+  { name: 'Novedades', path: '/novedades' },
 ];
 
 export function MobileMenu({ open, onClose, onSearch }: MobileMenuProps) {
