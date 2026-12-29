@@ -51,7 +51,7 @@ export function Navbar() {
       <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-primary/95 text-white backdrop-blur-md">
         <div className="page-container flex h-20 items-center justify-between gap-3">
           <Link to="/" className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-4" aria-label="Grupo Comunicarte, inicio">
-            <img src="/brand/brand-dark.webp" alt="Grupo Comunicarte" className="h-8 w-auto max-w-[190px] object-contain" />
+            <img src="/brand/brand-light.svg" alt="Grupo Comunicarte" className="h-8 w-auto max-w-[190px] object-contain" />
           </Link>
 
           <nav className="hidden items-center gap-1 xl:flex" aria-label="Navegación principal">

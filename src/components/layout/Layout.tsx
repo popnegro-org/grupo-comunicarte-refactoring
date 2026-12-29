@@ -34,16 +34,32 @@ export function Layout({ children }: { children: ReactNode }) {
       <Navbar />
       <main id="main-content" tabIndex={-1} className="flex-grow flex flex-col outline-none">{children}</main>
       <footer id="site-footer" className="mt-auto border-t border-primary/80 bg-primary text-primary-foreground">
-        <div className="page-container py-12 md:py-16">
-          <div className="flex flex-col md:flex-row justify-between items-start gap-10">
-            <div className="max-w-sm"><img src="/brand/brand-light.svg" alt="Grupo Comunicarte" className="w-[200px]" /><p className="mt-4 max-w-xs text-sm leading-6 text-primary-foreground/65">Publicidad en vía pública, pantallas LED y formatos móviles para conectar marcas con audiencias en movimiento.</p></div>
-            <nav className="flex flex-wrap gap-x-8 gap-y-3 content-start" aria-label="Navegación del pie de página">
-              {footerLinks.map(link => <Link key={link.path} to={link.path} className="text-sm font-medium text-primary-foreground/65 transition-colors hover:text-primary-foreground">{link.name}</Link>)}
+        <div className="page-container py-7 md:py-8">
+          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:gap-8">
+            <div className="max-w-sm">
+              <img src="/brand/brand-light.svg" alt="Grupo Comunicarte" className="w-[170px]" />
+              <p className="mt-2 max-w-xs text-sm leading-5 text-primary-foreground/65">
+                Publicidad en vía pública, pantallas LED y formatos móviles para conectar marcas con audiencias en movimiento.
+              </p>
+            </div>
+            <nav className="flex content-start flex-wrap gap-x-6 gap-y-2" aria-label="Navegación del pie de página">
+              {footerLinks.map(link => (
+                <Link key={link.path} to={link.path} className="text-sm font-medium text-primary-foreground/65 transition-colors hover:text-primary-foreground">
+                  {link.name}
+                </Link>
+              ))}
             </nav>
           </div>
-          <div className="mt-10 flex flex-col gap-3 border-t border-primary-foreground/10 pt-6 text-xs text-primary-foreground/65 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-1 sm:flex-row sm:gap-5"><span>© 2026 Grupo Comunicarte</span><span>9 de Julio 891 · Godoy Cruz, Mendoza</span></div>
-            <span><a href="https://wa.me/5492616706710" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary-foreground">Powered by SmartWeb</a></span>
+          <div className="mt-6 flex flex-col gap-2 border-t border-primary-foreground/10 pt-4 text-xs text-primary-foreground/65 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-1 sm:flex-row sm:gap-5">
+              <span>© 2026 Grupo Comunicarte</span>
+              <span>9 de Julio 891 · Godoy Cruz, Mendoza</span>
+            </div>
+            <span>
+              <a href="https://wa.me/5492616706710" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary-foreground">
+                Powered by SmartWeb
+              </a>
+            </span>
           </div>
         </div>
       </footer>
