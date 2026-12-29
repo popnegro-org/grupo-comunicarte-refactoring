@@ -39,8 +39,8 @@ export default function Home() {
 
         <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-3xl text-center text-white">
-            <div className="mb-5 inline-flex items-center gap-3 text-brand-emerald">
-              <span className="h-px w-10 bg-brand-emerald" aria-hidden="true" />
+            <div className="mb-5 inline-flex items-center gap-3 text-brand-green">
+              <span className="h-px w-10 bg-brand-green" aria-hidden="true" />
               <span className="text-xs font-semibold uppercase tracking-[0.16em]">Medios que conectan</span>
             </div>
             <h1 className="mx-auto mb-4 max-w-2xl text-[2rem] font-bold leading-[1.12] tracking-[-0.03em] sm:text-5xl md:text-5xl">
@@ -50,7 +50,7 @@ export default function Home() {
               Soportes tradicionales, pantallas LED y LED móvil. Consultá ubicaciones y disponibilidad.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link to="/inventario" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-emerald px-6 py-3 text-sm font-semibold text-primary shadow-sm transition-colors hover:bg-brand-interaction focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <Link to="/inventario" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-emerald px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-emerald-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
                 Explorar inventario <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link to="/contacto" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/70 bg-transparent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
