@@ -37,6 +37,15 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Start preview server
+        run: |
+          nohup npm run preview -- --host 0.0.0.0 > /tmp/gc-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:4173/ >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+
       - name: Refresh approved snapshots and verify visual suite
         run: |
           npx playwright test --update-snapshots=changed
