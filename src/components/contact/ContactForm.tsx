@@ -10,6 +10,7 @@ import { apiFetch } from '../../lib/api';
 export function ContactForm({ isMediaKit = false }: { isMediaKit?: boolean }) {
   const [searchParams] = useSearchParams();
   const { selectedIds, selectedCount, selectedFaceKeys, restoreSelection, clearSelection } = useSelection();
+  const selectedFaceCount = Object.values(selectedFaceKeys).reduce((total, faces) => total + faces.length, 0);
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
@@ -126,7 +127,7 @@ export function ContactForm({ isMediaKit = false }: { isMediaKit?: boolean }) {
       <div>
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-gray-700">{isMediaKit ? 'Media Kit' : 'Contacto'}</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-gray-950">{isMediaKit ? 'Solicitá tu Media Kit' : 'Contanos qué necesitás'}</h2>
-        {isMediaKit && <p className="mt-2 text-sm text-gray-700">{selectedCount} {selectedCount === 1 ? 'soporte seleccionado' : 'soportes seleccionados'}.</p>}
+        {isMediaKit && <p className="mt-2 text-sm text-gray-700">{selectedCount} {selectedCount === 1 ? 'soporte' : 'soportes'} · {selectedFaceCount} {selectedFaceCount === 1 ? 'cara seleccionada' : 'caras seleccionadas'}.</p>}
       </div>
 
       <p role="status" aria-live="polite" className="sr-only">{loading ? 'Enviando tu solicitud.' : ''}</p>
