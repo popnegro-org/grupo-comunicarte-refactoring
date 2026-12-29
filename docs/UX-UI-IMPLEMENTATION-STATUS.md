@@ -3,7 +3,7 @@
 **Rama:** `uxui-evolution-candidate`  
 **PR:** [#105](https://github.com/popnegro-org/grupo-comunicarte-refactoring/pull/105) — Draft  
 **Base:** `main`  
-**HEAD auditado:** `2be7209699a8d372a0da05da07eda3a815a5c101` (28/12/2026). Los resultados de CI, E2E y Visual QA se registran por SHA; los historiales anteriores de este documento no describen necesariamente el estado del HEAD actual.
+**HEAD auditado histórico:** `2be7209699a8d372a0da05da07eda3a815a5c101` (28/12/2026). Ver revalidación final del 29/12/2026 al final de este documento. Los resultados de CI, E2E y Visual QA se registran por SHA; los historiales anteriores de este documento no describen necesariamente el estado del HEAD actual.
 
 ## Implementado
 
@@ -172,3 +172,27 @@ Rama candidata: `uxui-evolution-candidate` · PR #105 · base `main`.
 - **Regresiones:** Playwright cubre foco/teclado del popover, fallo parcial del Dashboard, recuperación al reintentar y matriz responsive de 360, 390, 414, 768, 800 y 1024 px. La suite WCAG existente audita las rutas críticas y debe pasar en el nuevo HEAD.
 
 La revisión automatizada no sustituye QA visual manual autenticado ni recorrido manual con lector de pantalla. Los snapshots se mantienen intactos; no se regeneran automáticamente. El PR permanece Draft / NO-GO hasta completar CI, Visual QA, E2E y revisión humana.
+
+
+## Revalidación de remediación P1 — 29/12/2026
+
+**HEAD validado:** `0af8ee2265b35abd41f736a9572d63532b0636e8` · rama `uxui-evolution-candidate` · PR #105 (Draft).
+
+### Cambios verificados
+- Contraste: se separan los verdes semánticos de texto/acción del verde de interacción; los textos de disponibilidad del Dashboard usan el token accesible y el toggle de vista utiliza foreground de alto contraste.
+- Filtros móviles: popover semánticamente no modal, foco inicial, Escape y restauración del foco al disparador.
+- Dashboard: carga parcial de KPIs y solicitudes independiente; fallo de solicitudes visible con reintento, sin confundir error con bandeja vacía.
+- Interacciones: fixture determinística del catálogo para filtros y selección en Media Kit.
+- Snapshots: no se regeneraron ni sobrescribieron.
+
+### Resultados de CI y QA sobre el SHA exacto
+- CI [52438149367](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/52438149367): **SUCCESS** — ESLint, TypeScript, **163/163 unit tests PASS**, build y bundle budget PASS. Bundle total: **421.3 KiB gzip / 450 KiB**.
+- CI Candidate [52438149323](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/52438149323): **SUCCESS** — preflight Render QA PASS con Neon Preview aislado, 28 soportes públicos y `mza-trad-16` excluido; Playwright autenticado **14/14 PASS**.
+- Visual QA [52438149488](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/52438149488): **SUCCESS — 197 PASS / 3 SKIP**, 200 tests ejecutados. Comparación contra snapshots comprometidos PASS; no hubo regeneración ni modificación de snapshots.
+- Artefactos de ejecución: E2E [run 52438149323](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/52438149323) y Visual QA [run 52438149488](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/52438149488).
+
+### Alcance de la evidencia y límites
+- La ejecución condicional omitió Render Preview smoke autenticado, Preview Deployment E2E, QA Deployment E2E y Vercel Preview E2E; no se declaran aprobados.
+- Visual QA valida regresión automatizada contra los snapshots comprometidos de la rama; no equivale a aprobación manual de una baseline visual confiable.
+- Continúan pendientes: QA visual manual autenticado, recorrido manual completo con teclado/lector de pantalla, inspección DevTools autenticada y revisión independiente formal.
+- No se modificaron `main`, Neon Production, R2 Production ni datos productivos. PR #105 continúa Draft / NO-GO para merge hasta completar los controles manuales y la aprobación humana.
