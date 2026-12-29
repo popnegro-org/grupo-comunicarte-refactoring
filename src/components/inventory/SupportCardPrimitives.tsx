@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, MapPin, Monitor, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MapPin, Monitor } from 'lucide-react';
 import { InventoryItem, getDisponibilidad } from '../../types';
 import { toInventoryPresentationItem } from '../../lib/inventoryPresentationAdapter';
 import { getCardFacts } from '../../lib/supportCardFacts.ts';
@@ -76,7 +76,7 @@ export function SupportMedia({ slides, index, onPrevious, onNext, onSelect, alt,
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const imageFailed = Boolean(active && active.kind !== 'video' && failedUrl === active.url);
   return <div className="relative h-full w-full bg-slate-100">
-    {active?.kind === 'video' ? <div className="relative h-full w-full"><video src={active.url} muted playsInline preload="metadata" className="h-full w-full object-cover" /><span className="absolute inset-0 flex items-center justify-center"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white"><Play className="h-4 w-4 fill-current" /></span></span></div>
+    {active?.kind === 'video' ? <div className="relative h-full w-full"><video src={active.url} muted playsInline controls preload="metadata" aria-label={`Reproducir video: ${alt}`} className="h-full w-full object-cover" /></div>
       : active && !imageFailed ? <img src={active.url} alt={alt} width={640} height={360} decoding="async" onError={() => setFailedUrl(active.url)} className="h-full w-full object-cover" loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} />
       : <div role="img" aria-label={active ? 'Imagen del soporte no disponible' : 'Sin imagen del soporte'} className="flex h-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-500"><MapPin className="h-8 w-8 text-slate-400" /><span className="text-xs font-medium">Imagen no disponible</span></div>}
     {slides.length > 1 && <>

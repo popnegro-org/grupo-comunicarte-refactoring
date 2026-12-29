@@ -25,14 +25,26 @@ interface SupportCardProps {
 const cardBase = 'overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
 
 function FaceSelection({ item, onToggle, isSelected, onPreview }: { item: InventoryItem; onToggle: (item: InventoryItem, faceKey: string) => void; isSelected: (supportId: string, faceKey: string) => boolean; onPreview: (faceKey: string) => void }) {
-  if ((item.faces || []).length < 2) return null;
+  const faces = item.faces || [];
+  if (faces.length < 2) return null;
+  const availableCount = faces.filter(face => face.availability === 'disponible').length;
+  const selectedCount = faces.filter(face => face.availability === 'disponible' && isSelected(item.canonical_id, face.face_key)).length;
+
   return <fieldset className="mt-4 min-w-0 rounded-xl border border-slate-200 p-3">
-    <legend className="px-1 text-[11px] font-bold text-slate-700">Elegí las caras para tu Media Kit</legend>
+    <legend className="px-1 text-xs font-bold text-slate-800">
+      Elegí las caras para tu Media Kit
+      {selectedCount > 0 && <span className="ml-1 font-semibold text-[#007d54]">· {selectedCount} de {availableCount} seleccionadas</span>}
+    </legend>
     <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-      {(item.faces || []).map(face => <label key={face.face_key} className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 text-xs font-semibold ${face.availability === 'disponible' ? 'border-slate-200 bg-white text-slate-800' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
-        <input type="checkbox" checked={isSelected(item.canonical_id, face.face_key)} disabled={face.availability !== 'disponible'} onChange={() => { onToggle(item, face.face_key); onPreview(face.face_key); }} className="h-4 w-4 shrink-0 accent-[#009966]" />
-        <span className="min-w-0 flex-1 break-words">{face.label}</span><span className="shrink-0 text-[10px]">{face.availability === 'disponible' ? 'Disponible' : 'Reservada'}</span>
-      </label>)}
+      {faces.map(face => {
+        const checked = isSelected(item.canonical_id, face.face_key);
+        const available = face.availability === 'disponible';
+        return <label key={face.face_key} className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${!available ? 'border-amber-200 bg-amber-50 text-amber-900' : checked ? 'border-[#009966] bg-emerald-50 text-slate-900 ring-1 ring-[#009966]/20' : 'border-slate-200 bg-white text-slate-800'}`}>
+          <input type="checkbox" checked={checked} disabled={!available} onChange={() => { onToggle(item, face.face_key); onPreview(face.face_key); }} className="h-4 w-4 shrink-0 accent-[#009966] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2" />
+          <span className="min-w-0 flex-1 break-words">{face.label}</span>
+          <span className="shrink-0 text-[11px] font-semibold">{available ? 'Disponible' : 'Reservada'}</span>
+        </label>;
+      })}
     </div>
   </fieldset>;
 }
@@ -44,7 +56,7 @@ function FaceAvailability({ item }: { item: InventoryItem }) {
   if (faces.length === 1) {
     return (
       <div className="mt-3">
-        <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-900">
+        <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900">
           {faces[0].label}: Reservada{faces[0].reserved_from ? ` · ${faces[0].reserved_from.slice(8, 10)}/${faces[0].reserved_from.slice(5, 7)}` : ''}
         </span>
       </div>
@@ -54,7 +66,7 @@ function FaceAvailability({ item }: { item: InventoryItem }) {
     <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5" aria-label="Disponibilidad por cara">
       <div className="flex flex-wrap gap-1.5">
         {faces.map((face) => (
-          <span key={face.face_key} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${face.availability === 'reservado' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}`}>
+          <span key={face.face_key} className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${face.availability === 'reservado' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}`}>
             {face.label}: {face.availability === 'reservado' ? `Reservada${face.reserved_from ? ` · ${face.reserved_from.slice(8, 10)}/${face.reserved_from.slice(5, 7)}${face.reserved_until ? '–' + face.reserved_until.slice(8, 10) + '/' + face.reserved_until.slice(5, 7) : ''}` : ''}` : 'Disponible'}
           </span>
         ))}
@@ -108,8 +120,8 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
 
   const titleBlock = (
     <div className="min-w-0">
-      <div className="flex items-center gap-2"><TypeBadge item={item} /></div>
-      <h3 className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-tight text-slate-950"><button type="button" onClick={openDetail} className="text-left hover:text-brand-green focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">{item.name}</button></h3>
+      <h3 className="line-clamp-2 text-base font-bold leading-snug text-slate-950 sm:text-[17px]"><button type="button" onClick={openDetail} className="text-left hover:text-brand-green focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">{item.name}</button></h3>
+      <div className="mt-1.5"><TypeBadge item={item} /></div>
       <div className="mt-2"><LocationLine item={item} /></div>
     </div>
   );
@@ -144,8 +156,8 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
           <div className="mt-5 flex min-w-0 flex-wrap gap-2">
             {canSelectMap ? (
-              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-slate-950 text-white hover:bg-slate-800'}`}>
-                {selected ? <Check className="h-4 w-4 text-emerald-600" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar selección' : 'Añadir al Mediakit'}
+              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-white hover:bg-[#007d54]'}`}>
+                {selected ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar del Media Kit' : (item.faces || []).length ? 'Añadir todas las caras' : 'Añadir al Media Kit'}
               </button>
             ) : status === 'reservado' ? (
               <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-900">
@@ -214,8 +226,8 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
         <div className="mt-5 flex min-w-0 flex-wrap gap-2">
           {canSelect ? (
-            <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-slate-950 text-white hover:bg-slate-800'}`}>
-              {selected ? <Check className="h-4 w-4 text-emerald-600" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar selección' : 'Seleccionar'}
+            <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-white hover:bg-[#007d54]'}`}>
+              {selected ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar del Media Kit' : (item.faces || []).length ? 'Añadir todas las caras' : 'Añadir al Media Kit'}
             </button>
           ) : status === 'reservado' ? (
             <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-900">
