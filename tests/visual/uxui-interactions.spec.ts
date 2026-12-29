@@ -1,6 +1,47 @@
 import { test, expect } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 
+const supportFixture = {
+  status: 'success',
+  data: [
+    {
+      canonical_id: 'qa-tradicional-01',
+      name: 'Pórtico Acceso Norte',
+      ciudad: 'mendoza',
+      tipo_soporte: 'tradicional',
+      family: 'traditional',
+      address: 'Acceso Norte · Mendoza',
+      lat: -32.86,
+      lng: -68.83,
+      description: 'Soporte tradicional de prueba para interacción.',
+      characteristics: 'Formato premium',
+      disponibilidad: 'disponible',
+      imageUrls: ['data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%2290%22%3E%3Crect width=%22160%22 height=%2290%22 fill=%22%23cbd5e1%22/%3E%3C/svg%3E'],
+      faces: [
+        { face_key: 'face-sur', label: 'Cara Sur', availability: 'disponible' },
+        { face_key: 'face-norte', label: 'Cara Norte', availability: 'disponible' }
+      ],
+      technical: { measures: '12 × 5 m', caras: 2, monthly_impacts: 125000 }
+    },
+    {
+      canonical_id: 'qa-led-01',
+      name: 'Pantalla LED Centro',
+      ciudad: 'mendoza',
+      tipo_soporte: 'led',
+      family: 'led',
+      address: 'Centro · Mendoza',
+      lat: -32.89,
+      lng: -68.84,
+      description: 'Pantalla LED de prueba para filtros.',
+      characteristics: 'Alta resolución',
+      disponibilidad: 'disponible',
+      imageUrls: ['data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%2290%22%3E%3Crect width=%22160%22 height=%2290%22 fill=%22%23cbd5e1%22/%3E%3C/svg%3E'],
+      technical: { measures: '8 × 4 m', resolution: 'P6', monthly_impacts: 240000 }
+    }
+  ]
+};
+
+
 test.describe('UX/UI — interacción y accesibilidad', () => {
   test.beforeEach(async ({ page }) => {
     await page.route('**/api/supports', async (route) => {
