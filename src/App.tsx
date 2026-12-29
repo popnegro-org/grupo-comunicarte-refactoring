@@ -70,8 +70,8 @@ export default function App() {
               <Route path="/media-kit" element={<PageTransition><MediaKits /></PageTransition>} />
               <Route path="/contacto" element={<PageTransition><Contacto /></PageTransition>} />
               <Route path="/novedades" element={<PageTransition><Novedades /></PageTransition>} />
+              <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
             </Route>
-            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </Router>
