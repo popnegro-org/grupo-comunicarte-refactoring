@@ -157,7 +157,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           <div className="mt-5 flex min-w-0 flex-wrap gap-2">
             {canSelectMap ? (
               <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-white hover:bg-[#007d54]'}`}>
-                {selected ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar del Media Kit' : (item.faces || []).length ? 'Añadir todas las caras' : 'Añadir al Media Kit'}
+                {selected ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar del Media Kit' : (item.faces || []).length ? 'Añadir caras disponibles' : 'Añadir al Media Kit'}
               </button>
             ) : status === 'reservado' ? (
               <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-900">
@@ -227,7 +227,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         <div className="mt-5 flex min-w-0 flex-wrap gap-2">
           {canSelect ? (
             <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-white hover:bg-[#007d54]'}`}>
-              {selected ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar del Media Kit' : (item.faces || []).length ? 'Añadir todas las caras' : 'Añadir al Media Kit'}
+              {selected ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar del Media Kit' : (item.faces || []).length ? 'Añadir caras disponibles' : 'Añadir al Media Kit'}
             </button>
           ) : status === 'reservado' ? (
             <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-900">

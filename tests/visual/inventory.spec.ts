@@ -114,7 +114,7 @@ test.describe('Inventario · regresión visual', () => {
       await page.reload();
       await expect(page.getByRole('article')).toHaveCount(3);
     }
-    await expect(page.getByRole('button', { name: /Añadir todas las caras|Añadir al Media Kit/ }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Añadir caras disponibles|Añadir al Media Kit/ }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Consultar disponibilidad' })).toBeVisible();
     if (testInfo.project.name === 'chromium-mobile') {
       await expect.poll(() => page.getByTestId('support-card-grid').evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingLeft))).toBe(16);
