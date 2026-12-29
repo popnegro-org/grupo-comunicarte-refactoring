@@ -180,3 +180,15 @@ test('las rutas desconocidas muestran una página 404 accesible con salidas úti
   await expect(page.getByRole('link', { name: /Volver al inicio/ })).toHaveAttribute('href', '/');
   await expect(page.getByRole('link', { name: /Explorar inventario/ })).toHaveAttribute('href', '/inventario');
 });
+
+
+test('Novedades es accesible desde la navegación de escritorio y móvil', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Novedades' })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  const mobileNavigation = page.locator('#mobile-navigation').getByRole('navigation', { name: 'Navegación principal' });
+  await expect(mobileNavigation.getByRole('link', { name: 'Novedades' })).toBeVisible();
+});
