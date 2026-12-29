@@ -196,3 +196,30 @@ La revisión automatizada no sustituye QA visual manual autenticado ni recorrido
 - Visual QA valida regresión automatizada contra los snapshots comprometidos de la rama; no equivale a aprobación manual de una baseline visual confiable.
 - Continúan pendientes: QA visual manual autenticado, recorrido manual completo con teclado/lector de pantalla, inspección DevTools autenticada y revisión independiente formal.
 - No se modificaron `main`, Neon Production, R2 Production ni datos productivos. PR #105 continúa Draft / NO-GO para merge hasta completar los controles manuales y la aprobación humana.
+
+
+## Auditoría UX/UI integral e implementación transversal — 29/12/2026
+
+**Código validado:** `49dee32061a12d7bc0e2c28b421ac258c124ccd2` · rama `uxui-evolution-candidate` · PR #105 (Draft).
+
+### Cambios implementados
+- Rutas no encontradas: se reemplazó la redirección silenciosa a Inicio por una página 404 contextual, integrada al layout público, con enlaces a Inicio e Inventario.
+- Carga de rutas lazy: el fallback vacío se reemplazó por un estado visible y accesible con `role=status`, `aria-live` y `aria-busy`.
+- Formularios: se normalizaron alturas mínimas de controles, tamaño de texto móvil de 16 px para evitar zoom automático y tratamiento visual de campos con `aria-invalid=true`.
+- Navegación: Novedades quedó accesible desde navegación principal de escritorio y móvil.
+- Media Kit: el resumen público y el formulario de contacto muestran tanto cantidad de soportes como cantidad de caras seleccionadas.
+- Dashboard: la validación de sesión expone un estado de carga semántico para tecnologías asistivas.
+- Regresiones: Playwright incorpora cobertura para rutas 404 y acceso a Novedades desde escritorio y móvil.
+- Se conservaron las reglas de contraste, foco visible y movimiento reducido existentes; no se regeneraron snapshots.
+
+### Validación automatizada del código
+- CI [52440368907](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/52440368907): **SUCCESS** — ESLint, TypeScript, unit tests, build y bundle budget PASS. Bundle total gzip: **420.91 KiB / 450 KiB**.
+- CI Candidate [52440368955](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/52440368955): **SUCCESS** — preflight Render QA con commit exacto, Neon Preview aislado, 28 soportes públicos, soporte archivado oculto y tarifas privadas; E2E autenticado **14/14 PASS**.
+- Visual QA [52440368906](https://github.com/popnegro-org/grupo-comunicarte-refactoring/actions/runs/52440368906): pendiente al momento de registrar esta actualización; no se declara aprobado.
+- Render QA: deployment `dep-dcpielnt1lnc73brqvn0` **LIVE** para el SHA exacto `49dee32061a12d7bc0e2c28b421ac258c124ccd2`.
+- Vercel: no se pudo crear un Preview nuevo por límite de la API del plan (`402 payment_required: api-deployments-free-per-day`, retry 24 h). El último Preview Vercel disponible corresponde a un commit anterior y no se utiliza como evidencia del nuevo código.
+
+### Alcance pendiente / seguridad
+- QA visual manual de todas las rutas en escritorio y móvil; recorrido autenticado manual; lector de pantalla; inspección DevTools autenticada.
+- El smoke autenticado de Render Preview, Preview Deployment E2E, QA Deployment E2E y Vercel Preview E2E fueron omitidos condicionalmente en CI Candidate; no se declaran aprobados.
+- No se modificaron `main`, Neon Production, R2 Production ni datos productivos. PR #105 continúa Draft / NO-GO para merge hasta completar controles manuales y aprobación humana.
