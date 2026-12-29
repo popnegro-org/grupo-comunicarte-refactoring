@@ -102,6 +102,7 @@ function SectionHeading({ eyebrow, title, action }: { eyebrow: string; title: st
 export default function Dashboard() {
   const [stats, setStats] = useState<Stats>(emptyStats);
   const [requests, setRequests] = useState<RequestItem[]>([]);
+  const [requestsError, setRequestsError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -111,20 +112,37 @@ export default function Dashboard() {
     (async () => {
       setLoading(true);
       setError('');
+      setRequestsError('');
       try {
-        const [statsResponse, requestsResponse] = await Promise.all([
+        const [statsResult, requestsResult] = await Promise.allSettled([
           apiFetch('/api/admin/stats'),
           apiFetch('/api/admin/requests'),
         ]);
-        const [statsJson, requestsJson] = await Promise.all([
-          statsResponse.json(), requestsResponse.json(),
-        ]);
+
+        if (statsResult.status !== 'fulfilled') throw statsResult.reason;
+        const statsResponse = statsResult.value;
+        const statsJson = await statsResponse.json();
         if (!statsResponse.ok || statsJson.status !== 'success') {
           throw new Error(statsJson.message || 'No pudimos cargar el resumen.');
         }
-        if (!cancelled) {
-          setStats({ ...emptyStats, ...statsJson.data });
-          setRequests(requestsJson.status === 'success' && Array.isArray(requestsJson.data) ? requestsJson.data : []);
+        if (!cancelled) setStats({ ...emptyStats, ...statsJson.data });
+
+        try {
+          if (requestsResult.status !== 'fulfilled') throw requestsResult.reason;
+          const requestsResponse = requestsResult.value;
+          const requestsJson = await requestsResponse.json();
+          if (!requestsResponse.ok || requestsJson.status !== 'success' || !Array.isArray(requestsJson.data)) {
+            throw new Error(requestsJson.message || 'No pudimos cargar las solicitudes recientes.');
+          }
+          if (!cancelled) {
+            setRequests(requestsJson.data);
+            setRequestsError('');
+          }
+        } catch (requestsCause) {
+          if (!cancelled) {
+            setRequests([]);
+            setRequestsError(requestsCause instanceof Error ? requestsCause.message : 'No pudimos cargar las solicitudes recientes.');
+          }
         }
       } catch (cause) {
         if (!cancelled) setError(cause instanceof Error ? cause.message : 'No pudimos cargar el resumen.');
@@ -169,7 +187,7 @@ export default function Dashboard() {
             <MetricCard label="Reservados" value={stats.reserved} detail={`${reservedRate}% de soportes`} icon={ArrowDownRight} accent="amber" />
             <MetricCard label="Caras disponibles" value={stats.availableFaces} detail={`${stats.totalFaces} caras configuradas`} icon={MapPin} accent="green" />
             <MetricCard label="Caras reservadas" value={stats.reservedFaces} detail={`${percentage(stats.reservedFaces, stats.totalFaces)}% de caras`} icon={ArrowDownRight} accent="amber" />
-            <MetricCard label="Solicitudes" value={stats.totalRequests || requests.length} detail={`${number(stats.pendingRequests)} pendientes de gestión`} icon={FileText} accent="slate" />
+            <MetricCard label="Solicitudes" value={stats.totalRequests || requests.length} detail={requestsError ? 'Bandeja temporalmente no disponible' : `${number(stats.pendingRequests)} pendientes de gestión`} icon={FileText} accent="slate" />
           </section>
 
           <section aria-labelledby="operational-alerts" className="grid gap-3 sm:grid-cols-2">
@@ -253,7 +271,11 @@ export default function Dashboard() {
                 <SectionHeading eyebrow="Actividad comercial" title="Solicitudes recientes" />
                 <Link to="/dashboard/solicitudes" className="inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-semibold text-brand-emerald hover:text-brand-emerald-strong">Ver todas <ArrowUpRight size={14}/></Link>
               </div>
-              {recent.length ? <div className="divide-y divide-border-faint">
+              {requestsError ? <div role="alert" className="mx-5 mb-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 sm:mx-6">
+                <p className="font-semibold">No pudimos cargar las solicitudes recientes.</p>
+                <p className="mt-1 text-xs">{requestsError}</p>
+                <button type="button" onClick={() => setRefreshKey((key) => key + 1)} className="mt-3 min-h-11 rounded-lg border border-amber-300 bg-white px-3 text-xs font-semibold text-amber-950 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2">Reintentar solicitudes</button>
+              </div> : recent.length ? <div className="divide-y divide-border-faint">
                 {recent.map((request) => <Link key={request.id || request.requestId || request.email || request.createdAt} to="/dashboard/solicitudes" className="flex min-h-[62px] items-center gap-3 px-5 py-3 transition hover:bg-surface-subtle sm:px-6">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-blue-soft text-content-muted"><FileText size={16}/></span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-content-brand-muted">{request.requesterName || request.name || 'Solicitud'}</span><span className="mt-0.5 block truncate text-xs text-content-muted">{request.requestId || request.email || 'Sin identificador'}</span></span>

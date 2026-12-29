@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('UX/UI — interacción y accesibilidad', () => {
-  test('los filtros móviles reciben foco y no permiten escapar del diálogo', async ({ page }) => {
+  test('los filtros móviles exponen un popover no modal con foco inicial y cierre por Escape', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/inventario');
 
@@ -12,15 +12,17 @@ test.describe('UX/UI — interacción y accesibilidad', () => {
 
     await trigger.click();
 
-    const dialog = page.getByRole('dialog', { name: 'Filtrar inventario' });
-    await expect(dialog).toBeVisible();
+    const panel = page.getByRole('region', { name: 'Filtrar inventario' });
+    await expect(panel).toBeVisible();
+    await expect(panel).not.toHaveAttribute('aria-modal', 'true');
+    await expect(panel.getByRole('combobox').first()).toBeFocused();
 
-    // Criterio de aceptación para el patrón modal.
-    await expect(dialog.getByRole('combobox').first()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(panel.getByRole('combobox').nth(1)).toBeFocused();
 
     await page.keyboard.press('Escape');
 
-    await expect(dialog).toBeHidden();
+    await expect(panel).toBeHidden();
     await expect(trigger).toBeFocused();
   });
 

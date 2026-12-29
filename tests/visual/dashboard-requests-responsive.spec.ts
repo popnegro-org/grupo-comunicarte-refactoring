@@ -63,4 +63,37 @@ test.describe('Dashboard · bandeja de solicitudes', () => {
     await expect(page.getByRole('alert')).toHaveCount(0);
     // React StrictMode may issue the initial request twice in development/QA.\n    // The failed first response plus a successful retry must both be observed.\n    expect(attempts).toBeGreaterThanOrEqual(2);
   });
+
+  test('el dashboard diferencia el error de solicitudes del estado vacío y permite reintentar', async ({ page }) => {
+    let failRequests = true;
+    await page.route('**/api/admin/requests', async (route) => {
+      if (failRequests) {
+        await route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({ status: 'error', message: 'Servicio temporalmente no disponible.' }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: 'success', data: [] }),
+      });
+    });
+
+    await page.goto('/dashboard');
+    await expect(page.getByRole('heading', { name: 'Panel de control' })).toBeVisible();
+
+    const requestsSection = page.locator('section').filter({
+      has: page.getByRole('heading', { name: 'Solicitudes recientes' }),
+    });
+    await expect(requestsSection.getByRole('alert')).toContainText('No pudimos cargar las solicitudes recientes.');
+    await expect(requestsSection.getByText('No hay solicitudes recientes')).toHaveCount(0);
+
+    failRequests = false;
+    await requestsSection.getByRole('button', { name: 'Reintentar solicitudes' }).click();
+    await expect(requestsSection.getByText('No hay solicitudes recientes')).toBeVisible();
+    await expect(requestsSection.getByRole('alert')).toHaveCount(0);
+  });
 });

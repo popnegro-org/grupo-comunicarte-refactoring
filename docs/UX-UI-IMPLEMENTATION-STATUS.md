@@ -2,8 +2,8 @@
 
 **Rama:** `uxui-evolution-candidate`  
 **PR:** [#105](https://github.com/popnegro-org/grupo-comunicarte-refactoring/pull/105) — Draft  
-**Base:** `pmv-validation-candidate`  
-**Último código de aplicación probado:** `e61190134480910e634ed74de3440f4829b9c11a` — refinamiento incremental de Stitch validado localmente; workflows completos de GitHub para este commit pendientes.
+**Base:** `main`  
+**HEAD auditado:** `2be7209699a8d372a0da05da07eda3a815a5c101` (28/12/2026). Los resultados de CI, E2E y Visual QA se registran por SHA; los historiales anteriores de este documento no describen necesariamente el estado del HEAD actual.
 
 ## Implementado
 
@@ -160,3 +160,15 @@ La revisión visual confirmó que las diferencias son intencionales, no defectos
 - Los tests unitarios prueban generación/validación de claves; el bloqueo advisory y las carreras entre operaciones R2 aún requieren un test de integración concurrente autenticado contra Neon Preview/R2 Preview para afirmar cobertura end-to-end de concurrencia.
 - Mantener PR #105 Draft y NO-GO hasta cerrar snapshots, ejecutar CI Candidate, completar integración concurrente y recibir review independiente.
 - No hubo cambios en `main`, Production, datos comerciales, pricing, ownership, disponibilidad ni credenciales.
+
+
+## Remediación P1 — 29/12/2026
+
+Rama candidata: `uxui-evolution-candidate` · PR #105 · base `main`.
+
+- **Contraste:** los verdes semánticos de texto/acción pasan a `#005F40` (hover `#004D35`); el indicador de interacción/foco utiliza `#009966`. Se conserva el verde suave como superficie decorativa. Objetivos: WCAG AA para texto normal y 3:1 para indicadores no textuales sobre blanco.
+- **Filtros móviles:** el desplegable se define como región no modal (no bloquea el resto de la página), mueve el foco al primer selector al abrir, permite recorrer los controles con Tab, cierra con Escape y devuelve el foco al disparador.
+- **Dashboard:** las solicitudes se cargan de forma independiente de los KPIs. Un fallo de `/api/admin/requests` muestra un error local con reintento, sin ocultar el resumen ni confundirse con una bandeja vacía.
+- **Regresiones:** Playwright cubre foco/teclado del popover, fallo parcial del Dashboard, recuperación al reintentar y matriz responsive de 360, 390, 414, 768, 800 y 1024 px. La suite WCAG existente audita las rutas críticas y debe pasar en el nuevo HEAD.
+
+La revisión automatizada no sustituye QA visual manual autenticado ni recorrido manual con lector de pantalla. Los snapshots se mantienen intactos; no se regeneran automáticamente. El PR permanece Draft / NO-GO hasta completar CI, Visual QA, E2E y revisión humana.
