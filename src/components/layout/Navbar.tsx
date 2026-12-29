@@ -61,7 +61,7 @@ export function Navbar() {
                 aria-current={isActive(path) ? 'page' : undefined}
                 className={cn(
                   'whitespace-nowrap rounded-full px-3 py-2.5 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2',
-                  isActive(path) && 'bg-brand-emerald font-semibold text-primary'
+                  isActive(path) && 'bg-brand-emerald font-semibold text-white'
                 )}
               >
                 {name}
@@ -96,7 +96,7 @@ export function Navbar() {
 
             <Link
               to="/contacto"
-              className={cn('flex h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 focus-visible:ring-offset-primary', isMediaKitRoute ? 'border border-white/50 bg-transparent text-white hover:bg-white/10' : 'bg-brand-emerald text-primary hover:bg-brand-interaction')}
+              className={cn('flex h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 focus-visible:ring-offset-primary', isMediaKitRoute ? 'border border-white/50 bg-transparent text-white hover:bg-white/10' : 'bg-brand-emerald text-white hover:bg-brand-emerald-hover')}
             >
               Solicitar propuesta
             </Link>
