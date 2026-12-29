@@ -13,6 +13,8 @@
     "test:visual": "playwright test",
     "test:unit": "tsx --test tests/unit/*.test.ts",
     "check:bundle": "node scripts/check-bundle-budget.mjs",
+    "inventory:extract": "python3 scripts/extract-inventory-source.py",
+    "inventory:apply": "python3 scripts/inventory-apply.py",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
