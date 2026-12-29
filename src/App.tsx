@@ -4,6 +4,8 @@ import { Layout } from './components/layout/Layout';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { PageTransition } from './components/layout/PageTransition';
 import { SelectionProvider } from './context/SelectionContext';
+import { RouteLoading } from './components/layout/RouteLoading';
+import NotFound from './pages/NotFound';
 
 const Home = lazy(() => import('./pages/Home'));
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
@@ -42,7 +44,7 @@ export default function App() {
   return (
     <SelectionProvider>
       <Router>
-        <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+        <Suspense fallback={<RouteLoading />}>
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
@@ -69,7 +71,7 @@ export default function App() {
               <Route path="/contacto" element={<PageTransition><Contacto /></PageTransition>} />
               <Route path="/novedades" element={<PageTransition><Novedades /></PageTransition>} />
             </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </Router>
