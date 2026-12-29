@@ -27,7 +27,7 @@ export const ViewModeToggle: React.FC<ViewModeToggleProps> = ({ viewMode, onView
         onClick={() => onViewModeChange(mode)}
         className={cn(
           'flex min-h-11 items-center justify-center gap-2 rounded-full px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction/40',
-          viewMode === mode ? 'bg-brand-emerald text-primary' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-950'
+          viewMode === mode ? 'bg-brand-emerald text-white' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-950'
         )}
       >
         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
