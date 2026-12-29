@@ -1,0 +1,103 @@
+name: Approve visual baseline (restricted)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: approve-visual-baseline-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-approved-snapshots:
+    if: github.ref == 'refs/heads/uxui-evolution-candidate'
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    timeout-minutes: 20
+    steps:
+      - name: Checkout candidate without credentials
+        uses: actions/checkout@v6
+        with:
+          ref: uxui-evolution-candidate
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      - name: Start preview server
+        run: |
+          nohup npm run preview -- --host 0.0.0.0 > /tmp/gc-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:4173/ >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+
+      - name: Refresh approved snapshots and verify visual suite
+        run: |
+          npx playwright test --update-snapshots=changed
+          npx playwright test
+
+      - name: Upload snapshot artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: approved-coming-soon-snapshots
+          path: tests/visual/__snapshots__/
+          if-no-files-found: error
+          retention-days: 1
+
+  commit-approved-snapshots:
+    needs: render-approved-snapshots
+    if: github.ref == 'refs/heads/uxui-evolution-candidate'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout candidate for narrowly scoped commit
+        uses: actions/checkout@v6
+        with:
+          ref: uxui-evolution-candidate
+          fetch-depth: 0
+
+      - name: Download snapshot artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: approved-coming-soon-snapshots
+          path: /tmp/approved-snapshots
+
+      - name: Copy only the two explicitly approved snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          desktop='tests/visual/__snapshots__/chromium-desktop/coming-soon.spec.ts/coming-soon-desktop.png'
+          mobile='tests/visual/__snapshots__/chromium-mobile/coming-soon.spec.ts/coming-soon-mobile.png'
+          test -s "/tmp/approved-snapshots/chromium-desktop/coming-soon.spec.ts/coming-soon-desktop.png"
+          test -s "/tmp/approved-snapshots/chromium-mobile/coming-soon.spec.ts/coming-soon-mobile.png"
+          install -D "/tmp/approved-snapshots/chromium-desktop/coming-soon.spec.ts/coming-soon-desktop.png" "$desktop"
+          install -D "/tmp/approved-snapshots/chromium-mobile/coming-soon.spec.ts/coming-soon-mobile.png" "$mobile"
+          git add -- "$desktop" "$mobile"
+          changed="$(git diff --cached --name-only)"
+          printf '%s\n' "$changed"
+          test "$(printf '%s\n' "$changed" | wc -l)" -eq 2
+          printf '%s\n' "$changed" | grep -Fxq "$desktop"
+          printf '%s\n' "$changed" | grep -Fxq "$mobile"
+
+      - name: Commit and push the two approved snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "visual-baseline: approve coming-soon desktop and mobile snapshots"
+          git push origin HEAD:uxui-evolution-candidate
