@@ -9,7 +9,8 @@ import { Loader2, AlertCircle } from 'lucide-react';
 /** Public Media Kit review page (/media-kit). */
 export default function MediaKits() {
   const { items, loading, error, refetch } = useInventory();
-  const { selectedCount, removeSelected, clearSelection, getSelectedItems } = useSelection();
+  const { selectedCount, selectedFaceKeys, removeSelected, clearSelection, getSelectedItems } = useSelection();
+  const selectedFaceCount = Object.values(selectedFaceKeys).reduce((total, faces) => total + faces.length, 0);
   const selectedItems = getSelectedItems(items);
 
   if (loading) {
@@ -55,7 +56,7 @@ export default function MediaKits() {
               <p className="mt-2 max-w-xl text-sm text-gray-700" aria-live="polite">
                 {selectedCount === 0
                   ? 'Todavía no hay soportes en tu Media Kit. Explorá el inventario y agregá los que te interesen.'
-                  : `${selectedCount} ${selectedCount === 1 ? 'soporte listo' : 'soportes listos'} para solicitar propuesta comercial.`}
+                  : `${selectedCount} ${selectedCount === 1 ? 'soporte' : 'soportes'} · ${selectedFaceCount} ${selectedFaceCount === 1 ? 'cara seleccionada' : 'caras seleccionadas'} para solicitar propuesta comercial.`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
