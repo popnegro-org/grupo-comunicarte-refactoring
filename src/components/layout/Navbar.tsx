@@ -13,6 +13,7 @@ const links = [
   ['Soportes', '/soportes'],
   ['Soluciones', '/soluciones'],
   ['Nosotros', '/nosotros'],
+  ['Novedades', '/novedades'],
 ] as const;
 
 export function Navbar() {
