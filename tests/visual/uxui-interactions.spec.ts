@@ -1,7 +1,17 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('UX/UI — interacción y accesibilidad', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/supports', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(supportFixture),
+      });
+    });
+  });
+
   test('los filtros móviles exponen un popover no modal con foco inicial y cierre por Escape', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/inventario');
