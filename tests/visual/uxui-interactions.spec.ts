@@ -172,3 +172,11 @@ test.describe('UX/UI — interacción y accesibilidad', () => {
     }
   });
 });
+
+
+test('las rutas desconocidas muestran una página 404 accesible con salidas útiles', async ({ page }) => {
+  await page.goto('/ruta-que-no-existe');
+  await expect(page.getByRole('heading', { name: 'No encontramos esta página.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Volver al inicio/ })).toHaveAttribute('href', '/');
+  await expect(page.getByRole('link', { name: /Explorar inventario/ })).toHaveAttribute('href', '/inventario');
+});
