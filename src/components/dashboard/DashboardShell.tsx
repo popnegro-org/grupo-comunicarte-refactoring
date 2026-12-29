@@ -73,7 +73,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
     ]},
   ];
 
-  if (!authChecked) return <div className="flex min-h-screen items-center justify-center bg-surface-subtle text-sm text-muted-foreground">Validando sesión…</div>;
+  if (!authChecked) return <div className="flex min-h-screen items-center justify-center bg-surface-subtle text-sm text-muted-foreground" role="status" aria-live="polite" aria-busy="true">Validando sesión…</div>;
 
   return (
     <div className="min-h-screen bg-surface-subtle font-sans text-primary">
