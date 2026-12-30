@@ -14,7 +14,7 @@ const image = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
 const fixture = {
   status: 'success',
   data: [
-    { canonical_id: 'qa-tradicional-01', name: 'Pórtico Acceso Norte', ciudad: 'mendoza', tipo_soporte: 'tradicional', family: 'traditional', address: 'Acceso Norte · Mendoza', lat: -32.86, lng: -68.83, description: 'Soporte tradicional de prueba visual.', characteristics: 'Formato premium', disponibilidad: 'disponible', imageUrls: [image], faces: [{ face_key: 'face-sur', label: 'Cara Sur', availability: 'disponible' }, { face_key: 'face-norte', label: 'Cara Norte', availability: 'disponible' }], technical: { measures: '12 × 5 m', caras: 2, monthly_impacts: 125000 } },
+    { canonical_id: 'qa-tradicional-01', name: 'Pórtico Acceso Norte', ciudad: 'mendoza', tipo_soporte: 'tradicional', family: 'traditional', address: 'Acceso Norte · Mendoza', lat: -32.86, lng: -68.83, description: 'Soporte tradicional de prueba visual.', characteristics: 'Formato premium', disponibilidad: 'disponible', imageUrls: [image], faces: [{ face_key: 'face-sur', label: 'Cara Sur', availability: 'disponible' }, { face_key: 'face-norte', label: 'Cara Norte', availability: 'disponible' }], technical: { measures: '12 × 5 m', format: 'Séxtuple', caras: 2, monthly_impacts: 125000 } },
     { canonical_id: 'qa-led-01', name: 'Pantalla LED Centro', ciudad: 'mendoza', tipo_soporte: 'led', family: 'led', address: 'Centro · Mendoza', lat: -32.89, lng: -68.84, description: 'Pantalla LED de prueba visual.', characteristics: 'Alta resolución', disponibilidad: 'disponible', imageUrls: [image], technical: { measures: '8 × 4 m', resolution: 'P6', monthly_impacts: 240000 } },
     { canonical_id: 'qa-led-movil-01', name: 'Circuito LED Móvil', ciudad: 'mendoza', tipo_soporte: 'led_movil', family: 'led_mobile', description: 'Circuito móvil de prueba visual.', characteristics: 'Ruta urbana', disponibilidad: 'reservado', imageUrls: [image], duration: '8 h', schedule: 'Lun–Vie', waypoints: [{ name: 'Centro', lat: -32.89, lng: -68.84 }], routePath: [[-32.89, -68.84]], technical: { spot_duration_seconds: 15, monthly_impacts: 180000 } },
   ],
@@ -402,6 +402,48 @@ test.describe('Inventario · regresión visual', () => {
     await expect(sur).toBeChecked();
     await expect(norte).not.toBeChecked();
     await expect(card.getByRole('button', { name: 'Añadir caras disponibles' })).toBeVisible();
+  });
+
+  test('el detalle del soporte presenta formato y caras según los datos de cada tipología', async ({ page }, testInfo) => {
+    if (testInfo.project.name === 'chromium-mobile') {
+      await openMobileViewSelector(page);
+      await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
+    }
+    const markers = page.locator('.leaflet-marker-icon');
+    await markers.first().click();
+    const traditional = page.getByRole('region', { name: 'Detalle del soporte: Pórtico Acceso Norte' });
+    await expect(traditional.getByText('Tradicional', { exact: true })).toBeVisible();
+    await expect(traditional.getByText('Séxtuple', { exact: true })).toBeVisible();
+    await expect(traditional.getByRole('group', { name: 'Disponibilidad por cara' })).toHaveCount(0);
+    await expect(traditional.getByRole('checkbox', { name: /Cara Sur/ })).toBeVisible();
+    await expect(traditional.getByRole('checkbox', { name: /Cara Norte/ })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await markers.nth(1).click();
+    const led = page.getByRole('region', { name: 'Detalle del soporte: Pantalla LED Centro' });
+    await expect(led.getByText('Pantallas LED', { exact: true })).toBeVisible();
+    await expect(led.getByRole('checkbox')).toHaveCount(0);
+    await expect(led.getByRole('heading', { name: 'Datos técnicos disponibles' })).toBeVisible();
+    if (testInfo.project.name === 'chromium-mobile') {
+      const panel = await led.boundingBox();
+      expect(panel?.height ?? 0).toBeLessThanOrEqual((page.viewportSize()?.height ?? 844) * 0.45 + 1);
+      const overflow = await led.evaluate(element => ({ scroll: element.scrollHeight, client: element.clientHeight }));
+      expect(overflow.scroll).toBeGreaterThanOrEqual(overflow.client);
+    }
+  });
+
+  test('el desplegable de filtros no excede el viewport móvil', async ({ page }, testInfo) => {
+    if (testInfo.project.name !== 'chromium-mobile') return;
+    const trigger = page.locator('[data-inventory-toolbar] button[aria-controls="mobile-inventory-filters"]');
+    await trigger.click();
+    const panel = page.locator('#mobile-inventory-filters');
+    await expect(panel).toBeVisible();
+    const bounds = await panel.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual((page.viewportSize()?.width ?? 390) + 1);
+    await expect(panel.getByRole('combobox', { name: 'Plaza' })).toBeVisible();
+    await expect(panel.getByRole('combobox', { name: 'Tipo de soporte' })).toBeVisible();
+    await expect(panel.getByRole('combobox', { name: 'Disponibilidad' })).toBeVisible();
   });
 
   test('el detalle del mapa expone selección parcial como estado mixto', async ({ page }) => {
