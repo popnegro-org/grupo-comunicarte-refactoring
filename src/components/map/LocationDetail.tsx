@@ -159,7 +159,9 @@ export function LocationDetail({ item }: LocationDetailProps) {
               <button
                 type="button"
                 onClick={() => toggleSelect(item)}
-                aria-pressed={availableFaces.length > 0 ? selectedFaceCount > 0 : selected}
+                aria-pressed={availableFaces.length > 0
+                  ? allAvailableFacesSelected ? true : selectedFaceCount > 0 ? 'mixed' : false
+                  : selected}
                 className={cn(
                   'mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2',
                   allAvailableFacesSelected || (!availableFaces.length && selected)
