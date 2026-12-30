@@ -85,6 +85,11 @@ test('support flow: create → edit → preview → list filter', async ({ page 
 
   if ((page.viewportSize()?.width || 0) < 768) {
     await expect(page.locator('article').getByText('Soporte Smoke 4x4')).toBeVisible();
+    const selectVisible = page.getByRole('button', { name: 'Seleccionar todos los visibles' });
+    await expect(selectVisible).toBeVisible();
+    await selectVisible.click();
+    await expect(page.getByRole('region', { name: 'Acciones para selección' })).toContainText('1 seleccionados');
+    await expect(page.getByRole('button', { name: 'Quitar selección visible' })).toHaveAttribute('aria-pressed', 'true');
   } else {
     await expect(page.locator('table').getByText('Soporte Smoke 4x4')).toBeVisible();
   }
