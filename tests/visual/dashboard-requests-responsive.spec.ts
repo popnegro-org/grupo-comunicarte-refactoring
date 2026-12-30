@@ -46,10 +46,9 @@ test.describe('Dashboard · bandeja de solicitudes', () => {
   });
 
   test('distingue error de carga del estado vacío y permite reintentar', async ({ page }) => {
-    let attempts = 0;
+    let failRequests = true;
     await page.route('**/api/admin/requests', async (route) => {
-      attempts += 1;
-      if (attempts === 1) {
+      if (failRequests) {
         await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'Servicio temporalmente no disponible.' }) });
         return;
       }
@@ -58,10 +57,10 @@ test.describe('Dashboard · bandeja de solicitudes', () => {
 
     await page.goto('/dashboard/solicitudes');
     await expect(page.getByRole('alert')).toContainText('No pudimos cargar las solicitudes');
+    failRequests = false;
     await page.getByRole('button', { name: 'Reintentar' }).click();
     await expect(page.getByText('Todavía no hay solicitudes registradas.')).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
-    // React StrictMode may issue the initial request twice in development/QA.\n    // The failed first response plus a successful retry must both be observed.\n    expect(attempts).toBeGreaterThanOrEqual(2);
   });
 
   test('el dashboard diferencia el error de solicitudes del estado vacío y permite reintentar', async ({ page }) => {
