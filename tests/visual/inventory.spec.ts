@@ -405,10 +405,8 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('el detalle del soporte presenta formato y caras según los datos de cada tipología', async ({ page }, testInfo) => {
-    if (testInfo.project.name === 'chromium-mobile') {
-      await openMobileViewSelector(page);
-      await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
-    }
+    await openMobileViewSelector(page);
+    await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
     const markers = page.locator('.leaflet-marker-icon');
     await markers.first().click();
     const traditional = page.getByRole('region', { name: 'Detalle del soporte: Pórtico Acceso Norte' });
