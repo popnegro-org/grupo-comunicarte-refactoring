@@ -32,8 +32,8 @@ function FaceSelection({ item, onToggle, isSelected, onPreview }: { item: Invent
 
   return <fieldset className="mt-4 min-w-0 rounded-xl border border-slate-200 p-3">
     <legend className="px-1 text-xs font-bold text-slate-800">
-      Elegí las caras para tu Media Kit
-      {selectedCount > 0 && <span className="ml-1 font-semibold text-[#007d54]">· {selectedCount} de {availableCount} seleccionadas</span>}
+      Caras para tu Media Kit
+      {selectedCount > 0 && <span className="ml-1 font-semibold text-[#007d54]">· {selectedCount}/{availableCount}</span>}
     </legend>
     <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
       {faces.map(face => {
