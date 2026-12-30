@@ -104,9 +104,12 @@ export function SelectionProvider({ children }: { children: ReactNode }) {
   const toggleSelect = useCallback((item: InventoryItem) => {
     if (getDisponibilidad(item) === 'reservado') return;
     const currentlySelected = selectedIds.has(item.canonical_id);
+    const activeFaces = (item.faces || []).filter(face => face.availability === 'disponible').map(face => face.face_key);
+    const previousFaceKeys = selectedFaceKeys[item.canonical_id] || (currentlySelected ? activeFaces : []);
+    const allFacesSelected = activeFaces.length > 0 && activeFaces.every(key => previousFaceKeys.includes(key));
+    const shouldRemove = activeFaces.length > 0 ? allFacesSelected : currentlySelected;
 
-    if (currentlySelected) {
-      const previousFaceKeys = selectedFaceKeys[item.canonical_id] || [];
+    if (shouldRemove) {
       setSelectedIds(prev => { const next = new Set(prev); next.delete(item.canonical_id); return next; });
       setSelectedFaceKeys(prev => { const next = { ...prev }; delete next[item.canonical_id]; return next; });
       showToast('Soporte eliminado del Media Kit', {
@@ -115,11 +118,19 @@ export function SelectionProvider({ children }: { children: ReactNode }) {
       });
     } else {
       setSelectedIds(prev => new Set(prev).add(item.canonical_id));
-      const activeFaces = (item.faces || []).filter(face => face.availability === 'disponible').map(face => face.face_key);
       if (activeFaces.length) setSelectedFaceKeys(prev => ({ ...prev, [item.canonical_id]: activeFaces }));
-      showToast('Soporte añadido al Media Kit', {
+      showToast(activeFaces.length ? 'Caras disponibles añadidas al Media Kit' : 'Soporte añadido al Media Kit', {
         label: 'Deshacer',
-        onClick: () => { setSelectedIds(prev => { const next = new Set(prev); next.delete(item.canonical_id); return next; }); setSelectedFaceKeys(prev => { const next = { ...prev }; delete next[item.canonical_id]; return next; }); showToast('Soporte eliminado del Media Kit'); },
+        onClick: () => {
+          if (currentlySelected && previousFaceKeys.length) {
+            setSelectedIds(prev => new Set(prev).add(item.canonical_id));
+            setSelectedFaceKeys(prev => ({ ...prev, [item.canonical_id]: previousFaceKeys }));
+          } else {
+            setSelectedIds(prev => { const next = new Set(prev); next.delete(item.canonical_id); return next; });
+            setSelectedFaceKeys(prev => { const next = { ...prev }; delete next[item.canonical_id]; return next; });
+          }
+          showToast('Selección anterior restaurada');
+        },
       });
     }
   }, [selectedIds, selectedFaceKeys, showToast]);

@@ -105,7 +105,7 @@ test.describe('UX/UI — interacción y accesibilidad', () => {
     await page.goto('/inventario?vista=catalogo');
 
     // Seleccionar con fixtures controlados.
-    await page.getByRole('button', { name: /Seleccionar/ })
+    await page.getByRole('button', { name: /Añadir caras disponibles|Añadir cara disponible|Añadir al Media Kit/ })
       .first().click();
 
     await page.reload();

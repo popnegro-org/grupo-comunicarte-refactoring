@@ -243,14 +243,14 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('selección cambia el estado visual sin perder la acción secundaria', async ({ page }, testInfo) => {
-    await page.getByRole('button', { name: 'Seleccionar', exact: true }).first().click();
+    await page.getByRole('button', { name: /Añadir caras disponibles|Añadir cara disponible|Añadir al Media Kit/ }).first().click();
     const selectedButton = page.locator('article').first().locator('button[aria-pressed="true"]');
     await page.locator('article').first().evaluate(element => element.scrollIntoView({ block: 'center', inline: 'nearest' }));
     await expect(selectedButton).toBeVisible();
     await selectedButton.hover();
-    await expect(selectedButton).toContainText('Quitar selección');
+    await expect(selectedButton).toContainText('Quitar todas las caras');
     await page.mouse.move(0, 0);
-    await expect(selectedButton).toContainText('Quitar selección');
+    await expect(selectedButton).toContainText('Quitar todas las caras');
     await expect(selectedButton.locator('svg')).toHaveCount(1);
     await expect(selectedButton).not.toContainText('✓');
     await expect(page.locator('article').first().getByRole('button', { name: 'Pórtico Acceso Norte', exact: true })).toBeVisible();
@@ -297,7 +297,7 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('el encabezado mantiene el acceso al Media Kit sin un indicador negro fijo', async ({ page }) => {
-    await page.getByRole('button', { name: 'Seleccionar' }).first().click();
+    await page.getByRole('button', { name: /Añadir caras disponibles|Añadir cara disponible|Añadir al Media Kit/ }).first().click();
     await expect(page.locator('div.fixed.inset-x-0.bottom-0')).toHaveCount(0);
     const access = page.getByRole('button', { name: 'Abrir Media Kit, 1 soporte seleccionado' });
     await expect(access).toBeVisible();
@@ -309,7 +309,7 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('la selección y el acceso al Media Kit persisten al alternar entre catálogo y mapa', async ({ page }) => {
-    await page.getByRole('button', { name: 'Seleccionar' }).first().click();
+    await page.getByRole('button', { name: /Añadir caras disponibles|Añadir cara disponible|Añadir al Media Kit/ }).first().click();
     const access = page.getByRole('button', { name: 'Abrir Media Kit, 1 soporte seleccionado' });
     await expect(access).toBeVisible();
     await openMobileViewSelector(page);
@@ -317,6 +317,27 @@ test.describe('Inventario · regresión visual', () => {
     await expect(page.locator('.leaflet-container')).toBeVisible();
     await expect(access).toBeVisible();
     await expect(page.locator('div.fixed.inset-x-0.bottom-0')).toHaveCount(0);
+  });
+
+
+  test('la selección parcial no ofrece quitar el soporte completo y el CTA completa las caras restantes', async ({ page }) => {
+    const card = page.getByRole('article').first();
+    const sur = card.getByRole('checkbox', { name: /Cara Sur/ });
+    const norte = card.getByRole('checkbox', { name: /Cara Norte/ });
+    const addAll = card.getByRole('button', { name: 'Añadir caras disponibles' });
+    await sur.check();
+    await expect(sur).toBeChecked();
+    await expect(norte).not.toBeChecked();
+    await expect(card.getByText(/1 de 2 seleccionadas/)).toBeVisible();
+    await expect(addAll).toBeVisible();
+    await addAll.click();
+    await expect(sur).toBeChecked();
+    await expect(norte).toBeChecked();
+    await expect(card.getByRole('button', { name: 'Quitar todas las caras' })).toBeVisible();
+    await norte.uncheck();
+    await expect(sur).toBeChecked();
+    await expect(norte).not.toBeChecked();
+    await expect(card.getByRole('button', { name: 'Añadir caras disponibles' })).toBeVisible();
   });
 
   test('al elegir una cara, el rotador muestra su fotografía documentada', async ({ page }) => {
@@ -362,7 +383,7 @@ test.describe('Inventario · regresión visual', () => {
   });
 
   test('el indicador del soporte seleccionado usa el icono de bolsa y no agrega texto sobre el mapa', async ({ page }, testInfo) => {
-    await page.getByRole('button', { name: 'Seleccionar', exact: true }).first().click();
+    await page.getByRole('button', { name: /Añadir caras disponibles|Añadir cara disponible|Añadir al Media Kit/ }).first().click();
     await openMobileViewSelector(page);
     await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
     const marker = page.locator('.leaflet-marker-icon').first();

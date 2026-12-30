@@ -36,7 +36,7 @@ test.describe('Inventario público · selección persistente', () => {
   });
 
   test('mantiene el acceso al Media Kit en el encabezado sin una barra negra fija', async ({ page }) => {
-    await page.getByRole('button', { name: 'Seleccionar' }).click();
+    await page.getByRole('button', { name: /Añadir caras disponibles|Añadir cara disponible|Añadir al Media Kit/ }).click();
     await expect(page.locator('div.fixed.inset-x-0.bottom-0')).toHaveCount(0);
     const access = page.getByRole('button', { name: 'Abrir Media Kit, 1 soporte seleccionado' });
     await expect(access).toBeVisible();
@@ -46,7 +46,7 @@ test.describe('Inventario público · selección persistente', () => {
   });
 
   test('conserva la selección y el acceso al Media Kit al cambiar a mapa', async ({ page }) => {
-    await page.getByRole('button', { name: 'Seleccionar' }).click();
+    await page.getByRole('button', { name: /Añadir caras disponibles|Añadir cara disponible|Añadir al Media Kit/ }).click();
     const access = page.getByRole('button', { name: 'Abrir Media Kit, 1 soporte seleccionado' });
     await expect(access).toBeVisible();
     if ((page.viewportSize()?.width ?? 1024) < 768) await page.locator('[data-inventory-toolbar] button[aria-controls="mobile-inventory-filters"]').click();

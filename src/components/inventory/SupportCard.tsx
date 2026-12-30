@@ -80,6 +80,16 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   const { isSelected, toggleSelect, isFaceSelected, toggleFaceSelect } = useSelection();
   const status = getDisponibilidad(item);
   const selected = isSelected(item.canonical_id);
+  const availableFaces = (item.faces || []).filter((face) => face.availability === 'disponible');
+  const selectedFaceCount = availableFaces.filter((face) => isFaceSelected(item.canonical_id, face.face_key)).length;
+  const allAvailableFacesSelected = availableFaces.length > 0 && selectedFaceCount === availableFaces.length;
+  const selectionActionLabel = availableFaces.length
+    ? allAvailableFacesSelected
+      ? 'Quitar todas las caras'
+      : availableFaces.length === 1
+        ? 'Añadir cara disponible'
+        : 'Añadir caras disponibles'
+    : selected ? 'Quitar del Media Kit' : 'Añadir al Media Kit';
   const slides = mediaSlides(item);
   const [slide, setSlide] = useState(0);
   const index = slides.length ? Math.min(slide, slides.length - 1) : 0;
@@ -156,8 +166,8 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
           <div className="mt-5 flex min-w-0 flex-wrap gap-2">
             {canSelectMap ? (
-              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-white hover:bg-[#007d54]'}`}>
-                {selected ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar del Media Kit' : (item.faces || []).length ? 'Añadir caras disponibles' : 'Añadir al Media Kit'}
+              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={availableFaces.length ? allAvailableFacesSelected : selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${allAvailableFacesSelected || (!availableFaces.length && selected) ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-slate-950 hover:bg-[#00a873]'}`}>
+                {allAvailableFacesSelected || (!availableFaces.length && selected) ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selectionActionLabel}
               </button>
             ) : status === 'reservado' ? (
               <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-900">
@@ -226,8 +236,8 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
         <div className="mt-5 flex min-w-0 flex-wrap gap-2">
           {canSelect ? (
-            <button type="button" onClick={() => toggleSelect(item)} aria-pressed={selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${selected ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-white hover:bg-[#007d54]'}`}>
-              {selected ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selected ? 'Quitar del Media Kit' : (item.faces || []).length ? 'Añadir caras disponibles' : 'Añadir al Media Kit'}
+            <button type="button" onClick={() => toggleSelect(item)} aria-pressed={availableFaces.length ? allAvailableFacesSelected : selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${allAvailableFacesSelected || (!availableFaces.length && selected) ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-slate-950 hover:bg-[#00a873]'}`}>
+              {allAvailableFacesSelected || (!availableFaces.length && selected) ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selectionActionLabel}
             </button>
           ) : status === 'reservado' ? (
             <button type="button" onClick={() => navigate(contactUrl)} className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-900">
