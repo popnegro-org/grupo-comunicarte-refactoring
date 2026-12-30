@@ -3,9 +3,10 @@ import { test, expect } from '@playwright/test';
 test('el buscador mantiene el foco dentro del diálogo y lo restaura al cerrarse', async ({ page }) => {
   await page.goto('/');
 
-  const trigger = page.getByRole('button', { name: 'Buscar soportes' });
+  const trigger = page.locator('header a').first();
   await expect(trigger).toBeVisible();
-  await trigger.click();
+  await trigger.focus();
+  await page.keyboard.press('Control+k');
 
   const dialog = page.getByRole('dialog', { name: 'Buscar soporte' });
   const input = dialog.getByRole('textbox', { name: 'Buscar soportes' });
