@@ -342,7 +342,7 @@ export function SupportListView(props: Props) {
               <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
               <span className="mt-2 text-xs font-semibold">Cargando inventario...</span>
             </div>
-          ) : visible.length === 0 ? (
+          ) : visible.length === 0 && !loadError ? (
             <div className="flex flex-col items-center justify-center py-12">
               <Inbox className="w-7 h-7 text-gray-300 mb-1.5" />
               <p className="text-sm font-semibold text-content-subtle">{supports.length ? 'No hay resultados' : 'Todavía no hay soportes'}</p>
