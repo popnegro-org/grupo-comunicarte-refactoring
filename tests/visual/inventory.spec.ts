@@ -56,6 +56,7 @@ test.describe('Inventario · regresión visual', () => {
     await expect(card.getByText('1 de 2 seleccionadas')).toBeVisible();
     const selected = card.locator('button[aria-pressed="true"]');
     await expect(selected).toBeVisible();
+    await expect(selected).toHaveAttribute('aria-pressed', 'true');
     await expect(selected.locator('svg')).toHaveCount(1);
     const overflow = await card.evaluate(element => ({
       client: element.clientWidth,

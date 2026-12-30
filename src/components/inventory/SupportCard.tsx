@@ -166,7 +166,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
           <div className="mt-5 flex min-w-0 flex-wrap gap-2">
             {canSelectMap ? (
-              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={availableFaces.length ? allAvailableFacesSelected : selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${allAvailableFacesSelected || (!availableFaces.length && selected) ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-slate-950 hover:bg-[#00a873]'}`}>
+              <button type="button" onClick={() => toggleSelect(item)} aria-pressed={availableFaces.length ? selectedFaceCount > 0 : selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${allAvailableFacesSelected || (!availableFaces.length && selected) ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-slate-950 hover:bg-[#00a873]'}`}>
                 {allAvailableFacesSelected || (!availableFaces.length && selected) ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selectionActionLabel}
               </button>
             ) : status === 'reservado' ? (
@@ -236,7 +236,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
         <div className="mt-5 flex min-w-0 flex-wrap gap-2">
           {canSelect ? (
-            <button type="button" onClick={() => toggleSelect(item)} aria-pressed={availableFaces.length ? allAvailableFacesSelected : selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${allAvailableFacesSelected || (!availableFaces.length && selected) ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-slate-950 hover:bg-[#00a873]'}`}>
+            <button type="button" onClick={() => toggleSelect(item)} aria-pressed={availableFaces.length ? selectedFaceCount > 0 : selected} className={`flex min-h-11 min-w-0 flex-1 basis-full items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors ${allAvailableFacesSelected || (!availableFaces.length && selected) ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : 'bg-[#009966] text-slate-950 hover:bg-[#00a873]'}`}>
               {allAvailableFacesSelected || (!availableFaces.length && selected) ? <Check className="h-4 w-4 text-[#009966]" /> : <Plus className="h-4 w-4" />}{selectionActionLabel}
             </button>
           ) : status === 'reservado' ? (

@@ -46,6 +46,16 @@ export function LocationDetail({ item }: LocationDetailProps) {
   const isAvailable = disponibilidad === 'disponible';
   const isReserved = disponibilidad === 'reservado';
   const selected = isSelected(item.canonical_id);
+  const availableFaces = (item.faces || []).filter((face) => face.availability === 'disponible');
+  const selectedFaceCount = availableFaces.filter((face) => isFaceSelected(item.canonical_id, face.face_key)).length;
+  const allAvailableFacesSelected = availableFaces.length > 0 && selectedFaceCount === availableFaces.length;
+  const selectionActionLabel = availableFaces.length
+    ? allAvailableFacesSelected
+      ? 'Quitar todas las caras'
+      : availableFaces.length === 1
+        ? 'Añadir cara disponible'
+        : 'Añadir caras disponibles'
+    : selected ? 'Quitar del Media Kit' : 'Añadir al Media Kit';
   const keyAttributes = getKeyAttributes(item);
   const cityLabel = item.ciudad === 'mendoza' ? 'Mendoza' : 'Buenos Aires';
   const typeLabel = item.tipo_soporte === 'tradicional'
@@ -149,16 +159,16 @@ export function LocationDetail({ item }: LocationDetailProps) {
               <button
                 type="button"
                 onClick={() => toggleSelect(item)}
-                aria-pressed={selected}
+                aria-pressed={availableFaces.length > 0 ? selectedFaceCount > 0 : selected}
                 className={cn(
-                  'group mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2',
-                  selected
+                  'mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2',
+                  allAvailableFacesSelected || (!availableFaces.length && selected)
                     ? 'border-emerald-600 bg-emerald-50 text-emerald-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'
                     : 'border-transparent bg-slate-900 text-white hover:bg-slate-800'
                 )}
               >
-                {selected ? <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
-                <span className={selected ? 'group-hover:hidden' : ''}>{selected ? 'En el Media Kit' : 'Añadir al Media Kit'}</span><span className={selected ? 'hidden group-hover:inline' : 'hidden'}>Quitar</span>
+                {allAvailableFacesSelected || (!availableFaces.length && selected) ? <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+                {selectionActionLabel}
               </button>
             )}
           </motion.div>
