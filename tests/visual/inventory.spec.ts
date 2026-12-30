@@ -52,6 +52,12 @@ test.describe('Inventario · regresión visual', () => {
     const card = page.getByRole('article').first();
     await expect(card.getByRole('checkbox', { name: /Cara Sur/ })).toBeVisible();
     await expect(card.getByRole('checkbox', { name: /Cara Norte/ })).toBeVisible();
+    const faceGrid = card.locator('fieldset > div.grid');
+    await expect.poll(() => faceGrid.evaluate(element => getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length)).toBe(2);
+    const faceOptions = card.locator('fieldset label');
+    await expect(faceOptions).toHaveCount(2);
+    const optionHeights = await faceOptions.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height));
+    expect(optionHeights.every(height => height >= 43.9)).toBe(true);
     await card.getByRole('checkbox', { name: /Cara Sur/ }).check();
     await expect(card.getByText('1 de 2 seleccionadas')).toBeVisible();
     const selected = card.locator('button[aria-pressed="mixed"]');
@@ -117,6 +123,8 @@ test.describe('Inventario · regresión visual', () => {
     }
     await expect(page.getByRole('button', { name: /Añadir caras disponibles|Añadir al Media Kit/ }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Consultar disponibilidad' })).toBeVisible();
+    const faceGrid = page.locator('article').first().locator('fieldset > div.grid');
+    await expect.poll(() => faceGrid.evaluate(element => getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length)).toBe(2);
     if (testInfo.project.name === 'chromium-mobile') {
       await expect.poll(() => page.getByTestId('support-card-grid').evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingLeft))).toBe(16);
       const cardContent = page.locator('article').first().locator(':scope > div').nth(1);

@@ -30,23 +30,38 @@ function FaceSelection({ item, onToggle, isSelected, onPreview }: { item: Invent
   const availableCount = faces.filter(face => face.availability === 'disponible').length;
   const selectedCount = faces.filter(face => face.availability === 'disponible' && isSelected(item.canonical_id, face.face_key)).length;
 
-  return <fieldset className="mt-4 min-w-0 rounded-xl border border-slate-200 p-3">
-    <legend className="px-1 text-xs font-bold text-slate-800">
-      Caras para tu Media Kit
-      {selectedCount > 0 && <span className="ml-1 font-semibold text-[#007d54]">· {selectedCount}/{availableCount}</span>}
-    </legend>
-    <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-      {faces.map(face => {
-        const checked = isSelected(item.canonical_id, face.face_key);
-        const available = face.availability === 'disponible';
-        return <label key={face.face_key} className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${!available ? 'border-amber-200 bg-amber-50 text-amber-900' : checked ? 'border-[#009966] bg-emerald-50 text-slate-900 ring-1 ring-[#009966]/20' : 'border-slate-200 bg-white text-slate-800'}`}>
-          <input type="checkbox" checked={checked} disabled={!available} onChange={() => { onToggle(item, face.face_key); onPreview(face.face_key); }} className="h-4 w-4 shrink-0 accent-[#009966] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2" />
-          <span className="min-w-0 flex-1 break-words">{face.label}</span>
-          <span className="shrink-0 text-[11px] font-semibold">{available ? 'Disponible' : 'Reservada'}</span>
-        </label>;
-      })}
-    </div>
-  </fieldset>;
+  return (
+    <fieldset className="mt-3 min-w-0 border-0 p-0">
+      <legend className="mb-1.5 flex w-full items-center gap-2 text-[11px] font-bold text-slate-700">
+        <span>Caras</span>
+        {selectedCount > 0 && (
+          <span className="font-semibold text-[#007d54]">{selectedCount} de {availableCount} seleccionadas</span>
+        )}
+      </legend>
+      <div className="grid min-w-0 grid-cols-2 gap-1.5">
+        {faces.map(face => {
+          const checked = isSelected(item.canonical_id, face.face_key);
+          const available = face.availability === 'disponible';
+          return (
+            <label
+              key={face.face_key}
+              className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-2 py-1.5 text-xs font-semibold leading-tight transition-colors focus-within:ring-2 focus-within:ring-[#009966] focus-within:ring-offset-1 ${!available ? 'border-amber-200 bg-amber-50 text-amber-900' : checked ? 'border-[#009966] bg-emerald-50 text-slate-900 ring-1 ring-[#009966]/20' : 'border-slate-200 bg-white text-slate-800'}`}
+            >
+              <input
+                type="checkbox"
+                checked={checked}
+                disabled={!available}
+                onChange={() => { onToggle(item, face.face_key); onPreview(face.face_key); }}
+                className="h-4 w-4 shrink-0 accent-[#009966] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2"
+              />
+              <span className="min-w-0 flex-1 break-words">{face.label}</span>
+              {!available && <span className="shrink-0 text-[10px] font-semibold">Reservada</span>}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
 }
 
 function FaceAvailability({ item }: { item: InventoryItem }) {
