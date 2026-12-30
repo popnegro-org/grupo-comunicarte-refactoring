@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useRef } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, MapPin, MoveRight, Target, TrendingUp, Users } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, MapPin, MoveRight, RefreshCw, Target, TrendingUp, Users } from 'lucide-react';
 import { useInventory } from '../hooks/useInventory';
 import { InventoryItem } from '../types';
 import { SupportCard } from '../components/inventory/SupportCard';
@@ -9,7 +9,7 @@ import { PublicPageCTA } from '../components/layout/PublicPageCTA';
 export default function Home() {
   const navigate = useNavigate();
   const featuredCarouselRef = useRef<HTMLDivElement>(null);
-  const { items: inventoryItems, loading: inventoryLoading, error: inventoryError } = useInventory();
+  const { items: inventoryItems, loading: inventoryLoading, error: inventoryError, refetch: retryInventory } = useInventory();
   const allItems: InventoryItem[] = inventoryItems;
   const featuredItems = allItems.filter(item => item.isFeatured).slice(0, 9);
 
@@ -78,9 +78,13 @@ export default function Home() {
               <p className="text-sm text-gray-700">Cargando inventario…</p>
             )}
             {inventoryError && (
-              <p role="alert" className="text-sm text-red-700">
-                No pudimos cargar el inventario en este momento. {inventoryError}
-              </p>
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-gray-700">No pudimos cargar el inventario en este momento. Probá nuevamente en unos instantes.</p>
+                <button type="button" onClick={() => void retryInventory()} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-800 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Reintentar
+                </button>
+              </div>
             )}
           </div>
         </div>

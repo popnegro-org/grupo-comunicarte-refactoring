@@ -586,6 +586,7 @@ export default function DashboardMediaKitWorkflow() {
               key={key}
               type="button"
               onClick={() => setFilter(key)}
+              aria-pressed={filter === key}
               className={`rounded-2xl border p-4 text-left transition sm:p-5 ${
                 filter === key
                   ? color === 'gray'

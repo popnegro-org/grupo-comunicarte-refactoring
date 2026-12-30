@@ -358,7 +358,19 @@ export function SupportListView(props: Props) {
                       <p className="font-bold text-primary truncate">{item.name}</p>
                       <p className="text-[11px] text-gray-500 font-mono">{item.canonical_id}</p>
                     </div>
-                    <ActionMenu items={getActionMenuItems(item)} />
+                    <div className="flex shrink-0 items-center gap-2">
+                      <label className="inline-flex min-h-10 items-center gap-1.5 text-[11px] font-semibold text-gray-700">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(item.canonical_id)}
+                          onChange={() => toggleSelected(item.canonical_id)}
+                          aria-label={`Seleccionar ${item.name}`}
+                          className="h-4 w-4 accent-[#009966] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2"
+                        />
+                        Seleccionar
+                      </label>
+                      <ActionMenu items={getActionMenuItems(item)} />
+                    </div>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                     <StatusBadge status={item.active === false ? 'archived' : item.disponibilidad} />
