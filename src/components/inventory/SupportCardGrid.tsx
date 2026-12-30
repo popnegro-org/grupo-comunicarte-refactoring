@@ -33,8 +33,8 @@ export const SupportCardGrid: React.FC<SupportCardGridProps> = ({
   }
 
   return (
-    <div className="h-full min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain bg-gray-50/50 p-4 sm:p-6 lg:p-8 pb-28" data-testid="support-card-grid">
-      <div className="mx-auto min-h-full min-w-0 max-w-7xl">
+    <div className="w-full min-w-0 overflow-visible bg-gray-50/50 p-4 sm:p-6 lg:p-8" data-testid="support-card-grid">
+      <div className="mx-auto min-w-0 max-w-7xl">
         <div className="grid min-w-0 grid-cols-1 content-start items-start gap-4 lg:grid-cols-2 xl:grid-cols-3 xl:gap-6">
           {items.map((item, index) => (
             <SupportCard
