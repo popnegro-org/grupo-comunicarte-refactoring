@@ -22,7 +22,7 @@ interface SupportCardProps {
   imagePriority?: boolean;
 }
 
-const cardBase = 'overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
+const cardBase = 'h-fit self-start overflow-visible rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
 
 function FaceSelection({ item, onToggle, isSelected, onPreview }: { item: InventoryItem; onToggle: (item: InventoryItem, faceKey: string) => void; isSelected: (supportId: string, faceKey: string) => boolean; onPreview: (faceKey: string) => void }) {
   const faces = item.faces || [];
@@ -124,7 +124,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   const openDetail = () => navigate(detailUrl);
 
   const media = (
-    <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
+    <div className="relative aspect-[16/9] overflow-hidden rounded-t-2xl bg-slate-100">
       <SupportMedia
         slides={slides}
         index={index}
