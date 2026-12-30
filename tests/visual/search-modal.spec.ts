@@ -15,6 +15,11 @@ test('el buscador mantiene el foco dentro del diálogo y lo restaura al cerrarse
   await expect(dialog).toBeVisible();
   await expect(input).toBeFocused();
 
+  // A script or browser extension can move focus outside the modal; Tab must re-enter it.
+  await trigger.focus();
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+
   await page.keyboard.press('Shift+Tab');
   await expect(closeButton).toBeFocused();
 
