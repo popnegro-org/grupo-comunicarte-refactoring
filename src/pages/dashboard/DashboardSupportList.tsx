@@ -8,6 +8,7 @@ import {
   type SupportListItem,
 } from '../../hooks/useSupportListFilters';
 import { SupportListView } from './SupportListView';
+import { archiveSupportIds } from '../../lib/supportArchive';
 
 type Support = SupportListItem;
 
@@ -84,16 +85,10 @@ export default function DashboardSupportList() {
     const ids = [...selectedIds];
     if (!ids.length) return;
     setIsArchiving(true);
-    const results = await Promise.allSettled(ids.map(async (id) => {
-      const response = await apiFetch(`/api/admin/supports/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      const json = await response.json().catch(() => null);
-      if (!response.ok || json?.status !== 'success') {
-        throw new Error(json?.message || `No se pudo archivar ${id}.`);
-      }
-      return id;
-    }));
-    const failedIds = ids.filter((_, index) => results[index].status === 'rejected');
-    const archivedCount = ids.length - failedIds.length;
+    const { archivedIds, failedIds } = await archiveSupportIds(ids, (id) =>
+      apiFetch(`/api/admin/supports/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    );
+    const archivedCount = archivedIds.length;
     setSelectedIds(new Set(failedIds));
     setBulkArchiveOpen(false);
     setIsArchiving(false);
