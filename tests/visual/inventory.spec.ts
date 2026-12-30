@@ -44,6 +44,26 @@ test.describe('Inventario · regresión visual', () => {
     await expect(card.locator('[class*="aspect-[16/9]"]')).toBeVisible();
   });
 
+  test('las cards conservan altura natural y no recortan contenido en desktop y móvil', async ({ page }) => {
+    const card = page.getByRole('article').first();
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.reload();
+      const metrics = await card.evaluate((element) => ({
+        overflowY: getComputedStyle(element).overflowY,
+        height: element.getBoundingClientRect().height,
+        clientHeight: element.clientHeight,
+        scrollHeight: element.scrollHeight,
+        alignSelf: getComputedStyle(element).alignSelf,
+      }));
+      expect(metrics.overflowY).toBe('visible');
+      expect(metrics.alignSelf).toBe('start');
+      expect(metrics.height).toBeGreaterThan(0);
+      expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight + 1);
+      await expect(card.getByRole('button', { name: /Ver soporte/ })).toBeVisible();
+    }
+  });
+
   test('a 800 px la tarjeta no recorta información y permite seleccionar caras independientes', async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 900 });
     await page.reload();
