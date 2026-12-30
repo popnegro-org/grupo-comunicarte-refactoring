@@ -1,0 +1,26 @@
+import { test, expect } from '@playwright/test';
+
+test('el buscador mantiene el foco dentro del diálogo y lo restaura al cerrarse', async ({ page }) => {
+  await page.goto('/');
+
+  const trigger = page.getByRole('button', { name: 'Buscar soportes' });
+  await expect(trigger).toBeVisible();
+  await trigger.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Buscar soporte' });
+  const input = dialog.getByRole('textbox', { name: 'Buscar soportes' });
+  const closeButton = dialog.getByRole('button', { name: 'Cerrar' });
+
+  await expect(dialog).toBeVisible();
+  await expect(input).toBeFocused();
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(closeButton).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
