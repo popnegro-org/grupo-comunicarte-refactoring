@@ -120,6 +120,7 @@ jobs:
             target="tests/visual/__snapshots__/$relative"
             test -s "$source"
             install -D "$source" "$target"
+            chmod 644 "$target"
             git add -- "$target"
           done
 
