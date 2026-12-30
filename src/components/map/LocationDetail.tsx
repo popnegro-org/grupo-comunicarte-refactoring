@@ -96,6 +96,7 @@ export function LocationDetail({ item }: LocationDetailProps) {
                   <Badge variant={item.tipo_soporte === 'led' ? 'blue' : item.tipo_soporte === 'tradicional' ? 'neutral' : 'dark'} className="text-[11px]">
                     {typeLabel}
                   </Badge>
+                  {item.technical?.format && <Badge variant="neutral" className="text-[11px]">{item.technical.format}</Badge>}
                   <StatusBadge status={disponibilidad} label={isReserved ? 'Reservado' : 'Disponible'} size="sm" />
                 </div>
               </div>
@@ -115,25 +116,7 @@ export function LocationDetail({ item }: LocationDetailProps) {
               </section>
             )}
 
-            {item.faces && (item.faces.length > 1 || item.faces.some((face) => face.availability === 'reservado')) && (
-              <section aria-label="Disponibilidad por cara" className="mb-4 rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-700">Disponibilidad por cara</h3>
-                  <span className="text-[11px] text-gray-500">{item.faces.length} {item.faces.length === 1 ? 'cara' : 'caras'}</span>
-                </div>
-                <ul className="mt-2 space-y-2">
-                  {item.faces.map((face) => (
-                    <li key={face.face_key} className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-gray-800">{face.label}</span>
-                      <span className={cn('rounded-full px-2.5 py-1 font-semibold', face.availability === 'reservado' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900')}>
-                        {face.availability === 'reservado' ? 'Reservada' : 'Disponible'}
-                        {face.availability === 'reservado' && face.reserved_from ? ` · desde ${face.reserved_from}` : ''}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+
 
             {isReserved && (
               <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
@@ -143,14 +126,24 @@ export function LocationDetail({ item }: LocationDetailProps) {
               </div>
             )}
 
-            {isAvailable && (item.faces || []).length > 1 && (
+            {isAvailable && (item.faces || []).length > 0 && (
               <fieldset className="mb-3 rounded-xl border border-gray-200 p-3">
                 <legend className="px-1 text-xs font-semibold text-gray-700">Elegí las caras para tu Media Kit</legend>
                 <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {item.faces!.map(face => <label key={face.face_key} className={cn('flex min-h-11 items-center gap-2 rounded-lg border px-3 text-xs font-medium', face.availability === 'disponible' ? 'border-gray-200 bg-white text-gray-800' : 'border-amber-200 bg-amber-50 text-amber-900')}>
-                    <input type="checkbox" checked={isFaceSelected(item.canonical_id, face.face_key)} disabled={face.availability !== 'disponible'} onChange={() => toggleFaceSelect(item, face.face_key)} className="h-4 w-4 accent-[#009966]" />
-                    <span className="min-w-0 flex-1">{face.label}</span><span>{face.availability === 'disponible' ? 'Disponible' : 'Reservada'}</span>
-                  </label>)}
+                  {item.faces!.map(face => {
+                    const available = face.availability === 'disponible';
+                    const checked = isFaceSelected(item.canonical_id, face.face_key);
+                    return (
+                      <label key={face.face_key} className={cn(
+                        'flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors focus-within:ring-2 focus-within:ring-brand-interaction focus-within:ring-offset-1',
+                        available ? checked ? 'border-[#009966] bg-emerald-50 text-gray-900' : 'border-gray-200 bg-white text-gray-800' : 'border-amber-200 bg-amber-50 text-amber-900'
+                      )}>
+                        <input type="checkbox" checked={checked} disabled={!available} onChange={() => toggleFaceSelect(item, face.face_key)} className="h-4 w-4 shrink-0 accent-[#009966] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966]" />
+                        <span className="min-w-0 flex-1 break-words">{face.label}</span>
+                        <span className="shrink-0 text-[10px] font-semibold">{available ? 'Disponible' : 'Reservada'}</span>
+                      </label>
+                    );
+                  })}
                 </div>
               </fieldset>
             )}
