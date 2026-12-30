@@ -94,6 +94,20 @@ test.describe('Inventario · regresión visual', () => {
     expect(overflow.content).toBeLessThanOrEqual(overflow.viewport + 1);
   });
 
+  test('el catálogo desplaza la página completa y no recorta las cards en contenedor interno', async ({ page }) => {
+    for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      await page.reload();
+      const grid = page.getByTestId('support-card-grid');
+      await expect(grid).toBeVisible();
+      await expect.poll(() => grid.evaluate(element => getComputedStyle(element).overflowY)).toBe('visible');
+      const lastAction = page.getByRole('article').first().getByRole('button', { name: 'Ver soporte' });
+      await lastAction.scrollIntoViewIfNeeded();
+      await expect(lastAction).toBeInViewport();
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    }
+  });
+
   test('cumple criterios automatizables WCAG 2.1 AA en el catálogo público', async ({ page }) => {
     await expect(page.getByTestId('page-transition')).toHaveCSS('opacity', '1');
     const accessibility = await new AxeBuilder({ page })
