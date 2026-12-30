@@ -331,6 +331,7 @@ test.describe('Inventario · regresión visual', () => {
     await expect(norte).not.toBeChecked();
     await expect(card.getByText(/1 de 2 seleccionadas/)).toBeVisible();
     await expect(addAll).toBeVisible();
+    await expect(addAll).toHaveAttribute('aria-pressed', 'mixed');
     await addAll.click();
     await expect(sur).toBeChecked();
     await expect(norte).toBeChecked();
@@ -339,6 +340,18 @@ test.describe('Inventario · regresión visual', () => {
     await expect(sur).toBeChecked();
     await expect(norte).not.toBeChecked();
     await expect(card.getByRole('button', { name: 'Añadir caras disponibles' })).toBeVisible();
+  });
+
+  test('el detalle del mapa expone selección parcial como estado mixto', async ({ page }) => {
+    await openMobileViewSelector(page);
+    await page.getByRole('group', { name: 'Modo de visualización del inventario' }).getByRole('button', { name: 'Mapa' }).click();
+    const markers = page.locator('.leaflet-marker-icon');
+    await expect(markers).toHaveCount(2);
+    await markers.first().click();
+    await expect(page.getByRole('heading', { name: 'Pórtico Acceso Norte' })).toBeVisible();
+    await page.getByRole('checkbox', { name: /Cara Sur/ }).check();
+    const addAll = page.getByRole('button', { name: 'Añadir caras disponibles' });
+    await expect(addAll).toHaveAttribute('aria-pressed', 'mixed');
   });
 
   test('al elegir una cara, el rotador muestra su fotografía documentada', async ({ page }) => {
