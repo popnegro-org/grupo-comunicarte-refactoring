@@ -2,6 +2,14 @@ name: Approve visual baseline (restricted)
 
 on:
   workflow_dispatch:
+    inputs:
+      snapshot_scope:
+        description: "Baseline explicitly approved for refresh"
+        required: true
+        type: choice
+        options:
+          - inventory
+          - coming-soon
 
 permissions:
   contents: read
@@ -54,7 +62,7 @@ jobs:
       - name: Upload snapshot artifact
         uses: actions/upload-artifact@v5
         with:
-          name: approved-coming-soon-snapshots
+          name: approved-${{ inputs.snapshot_scope }}-snapshots
           path: tests/visual/__snapshots__/
           if-no-files-found: error
           retention-days: 1
@@ -75,29 +83,58 @@ jobs:
       - name: Download snapshot artifact
         uses: actions/download-artifact@v5
         with:
-          name: approved-coming-soon-snapshots
+          name: approved-${{ inputs.snapshot_scope }}-snapshots
           path: /tmp/approved-snapshots
 
-      - name: Copy only the two explicitly approved snapshots
+      - name: Copy only the explicitly selected snapshot set
         shell: bash
+        env:
+          SNAPSHOT_SCOPE: ${{ inputs.snapshot_scope }}
         run: |
           set -euo pipefail
-          desktop='tests/visual/__snapshots__/chromium-desktop/coming-soon.spec.ts/coming-soon-desktop.png'
-          mobile='tests/visual/__snapshots__/chromium-mobile/coming-soon.spec.ts/coming-soon-mobile.png'
-          test -s "/tmp/approved-snapshots/chromium-desktop/coming-soon.spec.ts/coming-soon-desktop.png"
-          test -s "/tmp/approved-snapshots/chromium-mobile/coming-soon.spec.ts/coming-soon-mobile.png"
-          install -D "/tmp/approved-snapshots/chromium-desktop/coming-soon.spec.ts/coming-soon-desktop.png" "$desktop"
-          install -D "/tmp/approved-snapshots/chromium-mobile/coming-soon.spec.ts/coming-soon-mobile.png" "$mobile"
-          git add -- "$desktop" "$mobile"
-          changed="$(git diff --cached --name-only)"
-          printf '%s\n' "$changed"
-          test "$(printf '%s\n' "$changed" | wc -l)" -eq 2
-          printf '%s\n' "$changed" | grep -Fxq "$desktop"
-          printf '%s\n' "$changed" | grep -Fxq "$mobile"
+          case "$SNAPSHOT_SCOPE" in
+            inventory)
+              paths=(
+                'chromium-desktop/inventory.spec.ts/inventory-catalog-desktop.png'
+                'chromium-mobile/inventory.spec.ts/inventory-catalog-mobile.png'
+                'chromium-desktop/inventory.spec.ts/inventory-card-selected.png'
+                'chromium-mobile/inventory.spec.ts/inventory-card-selected.png'
+              )
+              expected=4
+              ;;
+            coming-soon)
+              paths=(
+                'chromium-desktop/coming-soon.spec.ts/coming-soon-desktop.png'
+                'chromium-mobile/coming-soon.spec.ts/coming-soon-mobile.png'
+              )
+              expected=2
+              ;;
+            *)
+              echo "Unsupported snapshot scope" >&2
+              exit 1
+              ;;
+          esac
 
-      - name: Commit and push the two approved snapshots
+          for relative in "${paths[@]}"; do
+            source="/tmp/approved-snapshots/$relative"
+            target="tests/visual/__snapshots__/$relative"
+            test -s "$source"
+            install -D "$source" "$target"
+            git add -- "$target"
+          done
+
+          changed="$(git diff --cached --name-only | sort)"
+          printf '%s\n' "$changed"
+          test "$(printf '%s\n' "$changed" | sed '/^$/d' | wc -l)" -eq "$expected"
+          for relative in "${paths[@]}"; do
+            printf '%s\n' "$changed" | grep -Fxq "tests/visual/__snapshots__/$relative"
+          done
+
+      - name: Commit and push the explicitly approved snapshots
+        env:
+          SNAPSHOT_SCOPE: ${{ inputs.snapshot_scope }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "visual-baseline: approve coming-soon desktop and mobile snapshots"
+          git commit -m "visual-baseline: approve $SNAPSHOT_SCOPE snapshots"
           git push origin HEAD:uxui-evolution-candidate
