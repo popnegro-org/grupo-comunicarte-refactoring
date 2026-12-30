@@ -20,17 +20,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const location = useLocation();
   const [newLeadsCount, setNewLeadsCount] = useState(0);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [authChecked, setAuthChecked] = useState(false);
-
   useEffect(() => {
-    const controller = new AbortController();
-    apiFetch('/api/admin/session', { signal: controller.signal }).then((response) => setAuthChecked(response.ok))
-      .catch((error: unknown) => { if (error instanceof DOMException && error.name === 'AbortError') return; setAuthChecked(false); });
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    if (!authChecked) return;
     const controller = new AbortController();
     const loadNewLeadsCount = async () => {
       try {
@@ -43,7 +33,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
     };
     void loadNewLeadsCount();
     return () => controller.abort();
-  }, [location.pathname, authChecked]);
+  }, [location.pathname]);
 
   useEffect(() => { setMobileNavOpen(false); }, [location.pathname]);
 
@@ -72,8 +62,6 @@ export function DashboardShell({ children }: DashboardShellProps) {
       { to: '/dashboard/mediakits/nuevo', label: 'Crear Media Kit', icon: FilePlus2 },
     ]},
   ];
-
-  if (!authChecked) return <div className="flex min-h-screen items-center justify-center bg-surface-subtle text-sm text-muted-foreground" role="status" aria-live="polite" aria-busy="true">Validando sesión…</div>;
 
   return (
     <div className="min-h-screen bg-surface-subtle font-sans text-primary">
