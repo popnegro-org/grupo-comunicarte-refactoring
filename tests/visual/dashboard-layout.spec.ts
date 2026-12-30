@@ -100,6 +100,22 @@ test.describe('Dashboard · estructura responsive', () => {
     );
     expect(hasHorizontalOverflow).toBe(false);
   });
+  test('el shell no repite la validación de sesión protegida', async ({ page }) => {
+    let sessionChecks = 0;
+    await page.unroute('**/api/admin/session');
+    await page.route('**/api/admin/session', async (route) => {
+      sessionChecks += 1;
+      await route.fulfill({
+        status: sessionChecks === 1 ? 200 : 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: sessionChecks === 1 ? 'success' : 'error', data: { authenticated: true } }),
+      });
+    });
+    await page.goto('/dashboard');
+    await expect(page.getByRole('heading', { level: 1, name: 'Panel de control' })).toBeVisible();
+    expect(sessionChecks).toBe(1);
+  });
+
   test('captura el panel completo en desktop y mobile', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1, name: 'Panel de control' })).toBeVisible();
     await expect(page.getByText('Inventario total')).toBeVisible();
