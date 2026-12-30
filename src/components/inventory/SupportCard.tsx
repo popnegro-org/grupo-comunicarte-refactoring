@@ -98,13 +98,11 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
   const availableFaces = (item.faces || []).filter((face) => face.availability === 'disponible');
   const selectedFaceCount = availableFaces.filter((face) => isFaceSelected(item.canonical_id, face.face_key)).length;
   const allAvailableFacesSelected = availableFaces.length > 0 && selectedFaceCount === availableFaces.length;
-  const selectionActionLabel = availableFaces.length
-    ? allAvailableFacesSelected
-      ? 'Quitar todas las caras'
-      : availableFaces.length === 1
-        ? 'Añadir cara disponible'
-        : 'Añadir caras disponibles'
-    : selected ? 'Quitar del Media Kit' : 'Añadir al Media Kit';
+  const selectionActionLabel = availableFaces.length > 1
+    ? allAvailableFacesSelected ? 'Quitar todas las caras' : 'Añadir caras disponibles'
+    : availableFaces.length === 1
+      ? selectedFaceCount === 1 ? 'Quitar cara del Media Kit' : 'Añadir cara disponible'
+      : selected ? 'Quitar del Media Kit' : 'Añadir al Media Kit';
   const slides = mediaSlides(item);
   const [slide, setSlide] = useState(0);
   const index = slides.length ? Math.min(slide, slides.length - 1) : 0;
