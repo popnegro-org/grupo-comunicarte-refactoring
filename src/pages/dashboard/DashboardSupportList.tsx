@@ -45,15 +45,13 @@ export default function DashboardSupportList() {
       }
       setSupports(Array.isArray(json.data) ? json.data : []);
     } catch {
-      const errorMessage = supports.length
-        ? 'No se pudo actualizar el inventario. Se conservan los últimos datos cargados.'
-        : 'No se pudo cargar el inventario. Verificá la conexión e intentá nuevamente.';
+      const errorMessage = 'No se pudo cargar o actualizar el inventario. Verificá la conexión e intentá nuevamente.';
       setLoadError(errorMessage);
       notify(errorMessage);
     } finally {
       setLoading(false);
     }
-  }, [notify, supports.length]);
+  }, [notify]);
 
   useEffect(() => {
     load();
