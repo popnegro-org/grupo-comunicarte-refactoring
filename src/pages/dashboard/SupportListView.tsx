@@ -29,6 +29,7 @@ type Props = {
   supports: Support[];
   visible: Support[];
   loading: boolean;
+  loadError: string;
   message: string;
   query: string;
   setQuery: (v: string) => void;
@@ -66,6 +67,7 @@ export function SupportListView(props: Props) {
     supports,
     visible,
     loading,
+    loadError,
     message,
     query,
     setQuery,
@@ -152,6 +154,19 @@ export function SupportListView(props: Props) {
               <span>Nuevo soporte</span>
             </button>
           </>} />
+
+        {loadError && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            <div className="min-w-0">
+              <p className="font-semibold">No se pudo confirmar el estado del inventario</p>
+              <p className="mt-1 text-xs leading-5">{loadError}</p>
+            </div>
+            <button type="button" onClick={load} disabled={loading} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-60">
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Reintentar
+            </button>
+          </div>
+        )}
 
         {supports.length > 0 && <MultimediaFolderImport supports={supports} onComplete={load} />}
 
@@ -257,7 +272,7 @@ export function SupportListView(props: Props) {
                       </div>
                     </td>
                   </tr>
-                ) : visible.length === 0 ? (
+                ) : visible.length === 0 && !loadError ? (
                   <tr>
                     <td colSpan={5} className="px-3 py-12 text-center">
                       <div className="flex flex-col items-center justify-center">

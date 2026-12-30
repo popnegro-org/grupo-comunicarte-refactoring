@@ -16,6 +16,7 @@ export default function DashboardSupportList() {
   const [supports, setSupports] = useState<Support[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
+  const [loadError, setLoadError] = useState('');
 
   const filters = useSupportListFilters(supports);
 
@@ -32,6 +33,7 @@ export default function DashboardSupportList() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const res = await apiFetch('/api/admin/supports', {
         
@@ -42,12 +44,16 @@ export default function DashboardSupportList() {
         throw new Error(json.message || 'No se pudo cargar el inventario.');
       }
       setSupports(Array.isArray(json.data) ? json.data : []);
-    } catch (e) {
-      notify(e instanceof Error ? e.message : 'No se pudo cargar el inventario.');
+    } catch {
+      const errorMessage = supports.length
+        ? 'No se pudo actualizar el inventario. Se conservan los últimos datos cargados.'
+        : 'No se pudo cargar el inventario. Verificá la conexión e intentá nuevamente.';
+      setLoadError(errorMessage);
+      notify(errorMessage);
     } finally {
       setLoading(false);
     }
-  }, [notify]);
+  }, [notify, supports.length]);
 
   useEffect(() => {
     load();
@@ -80,11 +86,24 @@ export default function DashboardSupportList() {
     const ids = [...selectedIds];
     if (!ids.length) return;
     setIsArchiving(true);
-    const results = await Promise.allSettled(ids.map((id) => apiFetch(`/api/admin/supports/${encodeURIComponent(id)}`, { method: 'DELETE' })));
-    const failed = results.filter((result) => result.status === 'rejected').length;
+    const results = await Promise.allSettled(ids.map(async (id) => {
+      const response = await apiFetch(`/api/admin/supports/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const json = await response.json().catch(() => null);
+      if (!response.ok || json?.status !== 'success') {
+        throw new Error(json?.message || `No se pudo archivar ${id}.`);
+      }
+      return id;
+    }));
+    const failedIds = ids.filter((_, index) => results[index].status === 'rejected');
+    const archivedCount = ids.length - failedIds.length;
+    setSelectedIds(new Set(failedIds));
     setBulkArchiveOpen(false);
     setIsArchiving(false);
-    notify(failed ? `${ids.length - failed} archivados; ${failed} no pudieron archivarse.` : `${ids.length} soportes archivados.`);
+    notify(
+      failedIds.length
+        ? `${archivedCount} archivados; ${failedIds.length} no pudieron archivarse. Los fallidos siguen seleccionados para reintentar.`
+        : `${archivedCount} soportes archivados.`,
+    );
     await load();
   };
 
@@ -171,6 +190,7 @@ export default function DashboardSupportList() {
       supports={supports}
       visible={filters.visible}
       loading={loading}
+      loadError={loadError}
       message={message}
       query={filters.query}
       setQuery={filters.setQuery}
