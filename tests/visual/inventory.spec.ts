@@ -15,7 +15,7 @@ const fixture = {
   status: 'success',
   data: [
     { canonical_id: 'qa-tradicional-01', name: 'Pórtico Acceso Norte', ciudad: 'mendoza', tipo_soporte: 'tradicional', family: 'traditional', address: 'Acceso Norte · Mendoza', lat: -32.86, lng: -68.83, description: 'Soporte tradicional de prueba visual.', characteristics: 'Formato premium', disponibilidad: 'disponible', imageUrls: [image], faces: [{ face_key: 'face-sur', label: 'Cara Sur', availability: 'disponible' }, { face_key: 'face-norte', label: 'Cara Norte', availability: 'disponible' }], technical: { measures: '12 × 5 m', caras: 2, monthly_impacts: 125000 } },
-    { canonical_id: 'qa-led-01', name: 'Pantalla LED Centro', ciudad: 'mendoza', tipo_soporte: 'led', family: 'led', address: 'Centro · Mendoza', lat: -32.89, lng: -68.84, description: 'Pantalla LED de prueba visual.', characteristics: 'Alta resolución', disponibilidad: 'disponible', imageUrls: [image], technical: { measures: '8 × 4 m', resolution: 'P6', monthly_impacts: 240000 } },
+    { canonical_id: 'qa-led-01', name: 'Pantalla LED Centro', ciudad: 'mendoza', tipo_soporte: 'led', family: 'led', address: 'Centro · Mendoza', lat: -32.89, lng: -68.84, description: 'Pantalla LED de prueba visual.', characteristics: 'Alta resolución', disponibilidad: 'disponible', imageUrls: [image], faces: [{ face_key: 'front', label: 'Cara principal', availability: 'disponible' }], technical: { measures: '8 × 4 m', resolution: 'P6', monthly_impacts: 240000 } },
     { canonical_id: 'qa-led-movil-01', name: 'Circuito LED Móvil', ciudad: 'mendoza', tipo_soporte: 'led_movil', family: 'led_mobile', description: 'Circuito móvil de prueba visual.', characteristics: 'Ruta urbana', disponibilidad: 'reservado', imageUrls: [image], duration: '8 h', schedule: 'Lun–Vie', waypoints: [{ name: 'Centro', lat: -32.89, lng: -68.84 }], routePath: [[-32.89, -68.84]], technical: { spot_duration_seconds: 15, monthly_impacts: 180000 } },
   ],
 };
@@ -92,6 +92,16 @@ test.describe('Inventario · regresión visual', () => {
     }));
     expect(overflow.scroll).toBeLessThanOrEqual(overflow.client + 1);
     expect(overflow.content).toBeLessThanOrEqual(overflow.viewport + 1);
+  });
+
+  test('una única cara disponible conserva una acción singular al seleccionar', async ({ page }) => {
+    const card = page.getByRole('article').nth(1);
+    const addAction = card.getByRole('button', { name: 'Añadir cara disponible' });
+    await expect(addAction).toBeVisible();
+    await addAction.click();
+    const removeAction = card.getByRole('button', { name: 'Quitar cara del Media Kit' });
+    await expect(removeAction).toBeVisible();
+    await expect(removeAction).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('el catálogo desplaza la página completa y no recorta las cards en contenedor interno', async ({ page }) => {
