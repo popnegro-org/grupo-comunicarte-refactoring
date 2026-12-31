@@ -183,6 +183,7 @@ export default function Inventario() {
   return (
     <div className={`relative flex bg-surface-subtle ${viewMode === 'catalogo' ? 'min-h-[calc(100dvh-5rem)] overflow-visible' : 'h-[calc(100dvh-5rem)] min-h-[560px] overflow-hidden'}`}>
       <div className={`relative z-10 flex min-w-0 flex-grow flex-col ${viewMode === 'mapa' ? 'h-full' : ''}`}>
+        <h1 className="sr-only">Inventario de soportes publicitarios</h1>
         <InventoryToolbar
           selectedPlaza={selectedPlaza}
           setSelectedPlaza={preserveToolbarFocus(setSelectedPlaza)}
