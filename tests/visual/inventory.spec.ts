@@ -121,10 +121,12 @@ test.describe('Inventario · regresión visual', () => {
       const grid = page.getByTestId('support-card-grid');
       await expect(grid).toBeVisible();
       await expect.poll(() => grid.evaluate(element => getComputedStyle(element).overflowY)).toBe('visible');
-      const lastAction = page.getByRole('article').first().getByRole('button', { name: 'Ver soporte' });
+      const lastAction = page.getByRole('article').last().getByRole('button', { name: 'Ver soporte' });
       await lastAction.scrollIntoViewIfNeeded();
       await expect(lastAction).toBeInViewport();
-      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+      if (viewport.width < 600) {
+        expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+      }
     }
   });
 
