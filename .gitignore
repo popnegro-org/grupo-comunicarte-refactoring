@@ -7,3 +7,5 @@ coverage/
 firebase-applet-config.json
 
 dist/
+test-results/
+.vercel

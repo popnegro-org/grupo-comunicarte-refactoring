@@ -9,6 +9,7 @@ export interface ReservationModalSupport {
   name: string;
   disponibilidad?: string;
   availableFrom?: string | null;
+  faces?: Array<{ face_key: string; label: string; availability?: 'disponible' | 'reservado'; reserved_from?: string | null; reserved_until?: string | null }>;
 }
 
 interface ReservationModalProps {
@@ -23,14 +24,6 @@ type ReservationForm = {
   from: string;
   until: string;
 };
-
-function parseLegacyPeriod(value: unknown): { from: string; until: string } {
-  const raw = typeof value === 'string' ? value.trim() : '';
-  if (!raw) return { from: '', until: '' };
-  const [from, until] = raw.split('|');
-  if (until) return { from: from || '', until: until || '' };
-  return { from: '', until: '' };
-}
 
 function displayDate(value: string) {
   if (!value) return '';
@@ -52,6 +45,8 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
     until: '',
   });
   const [supportName, setSupportName] = useState('');
+  const [faces, setFaces] = useState<NonNullable<ReservationModalSupport['faces']>>([]);
+  const [faceKey, setFaceKey] = useState('');
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -62,13 +57,14 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
 
     setError('');
     setSupportName(support.name || 'Soporte');
+    setFaces(support.faces || []);
+    setFaceKey(support.faces?.[0]?.face_key || '');
     
-    // Parse current initial period if available
-    const initialPeriod = parseLegacyPeriod(support.availableFrom);
+    const initialFace = support.faces?.[0];
     setForm({
-      disponibilidad: support.disponibilidad === 'reservado' ? 'reservado' : 'disponible',
-      from: initialPeriod.from,
-      until: initialPeriod.until,
+      disponibilidad: initialFace?.availability === 'reservado' ? 'reservado' : 'disponible',
+      from: initialFace?.reserved_from || '',
+      until: initialFace?.reserved_until || '',
     });
 
     // Fetch full fresh detail from API to ensure accurate state
@@ -76,14 +72,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
     const loadFresh = async () => {
       setLoadingDetail(true);
       try {
-        const token = localStorage.getItem('admin_token');
-        if (!token) {
-          navigate('/login');
-          return;
-        }
-        const res = await apiFetch(`/api/admin/supports/${encodeURIComponent(support.canonical_id)}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await apiFetch(`/api/admin/supports/${encodeURIComponent(support.canonical_id)}`);
         if (res.status === 401) {
           navigate('/login');
           return;
@@ -91,12 +80,15 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
         const json = await res.json();
         if (!isCancelled && res.ok && json.status === 'success' && json.data) {
           const data = json.data;
-          const period = parseLegacyPeriod(data.availableFrom);
+          const freshFaces = Array.isArray(data.faces) ? data.faces : [];
           if (data.name) setSupportName(String(data.name));
+          setFaces(freshFaces);
+          setFaceKey(freshFaces[0]?.face_key || '');
+          const selectedFace = freshFaces[0];
           setForm({
-            disponibilidad: data.disponibilidad === 'reservado' ? 'reservado' : 'disponible',
-            from: period.from,
-            until: period.until,
+            disponibilidad: selectedFace?.availability === 'reservado' ? 'reservado' : 'disponible',
+            from: selectedFace?.reserved_from || '',
+            until: selectedFace?.reserved_until || '',
           });
         }
       } catch {
@@ -133,12 +125,22 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
 
   if (!isOpen || !support) return null;
 
+  const handleFaceChange = (nextFaceKey: string) => {
+    setFaceKey(nextFaceKey);
+    const face = faces.find((entry) => entry.face_key === nextFaceKey);
+    setForm({
+      disponibilidad: face?.availability === 'reservado' ? 'reservado' : 'disponible',
+      from: face?.reserved_from || '',
+      until: face?.reserved_until || '',
+    });
+  };
+
   const handleSave = async () => {
     setError('');
 
     if (form.disponibilidad === 'reservado') {
       if (!form.from || !form.until) {
-        setError('Para marcar el soporte como reservado, completá Desde y Hasta.');
+        setError('Para reservar una cara, completá Desde y Hasta.');
         return;
       }
       if (form.until < form.from) {
@@ -147,23 +149,19 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
       }
     }
 
+    if (!faceKey) {
+      setError('Este soporte no tiene caras configuradas. Revisá su ficha técnica.');
+      return;
+    }
+
     setSaving(true);
     try {
-      const token = localStorage.getItem('admin_token');
-      if (!token) {
-        navigate('/login');
-        return;
-      }
-
-      const availableFrom =
-        form.disponibilidad === 'reservado' ? `${form.from}|${form.until}` : null;
-
       const response = await apiFetch(
-        `/api/admin/supports/${encodeURIComponent(support.canonical_id)}`,
+        `/api/admin/supports/${encodeURIComponent(support.canonical_id)}/faces/${encodeURIComponent(faceKey)}/reservation`,
         {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ disponibilidad: form.disponibilidad, availableFrom }),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ disponibilidad: form.disponibilidad, from: form.from || undefined, until: form.until || undefined }),
         }
       );
 
@@ -234,7 +232,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
           </div>
 
           <p id="reservation-modal-desc" className="mt-3 text-xs text-gray-500 leading-relaxed">
-            Registrá el período comercial vigente. Esto no automatiza la disponibilidad.
+            Registrá la disponibilidad y el período comercial de cada cara por separado.
           </p>
         </div>
 
@@ -256,9 +254,20 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
             </div>
           )}
 
+          {faces.length > 0 && (
+            <div>
+              <label htmlFor="reservation-face" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-gray-500">
+                Cara a gestionar
+              </label>
+              <select id="reservation-face" value={faceKey} disabled={loadingDetail} onChange={(event) => handleFaceChange(event.target.value)}
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100">
+                {faces.map((face) => <option key={face.face_key} value={face.face_key}>{face.label} · {face.availability === 'reservado' ? 'Reservada' : 'Disponible'}</option>)}
+              </select>
+            </div>
+          )}
           <div>
             <label className="block text-xs font-bold uppercase tracking-[0.08em] text-gray-500 mb-1.5">
-              Disponibilidad
+              Disponibilidad de {faces.find((face) => face.face_key === faceKey)?.label || 'la cara'}
             </label>
             <select
               value={form.disponibilidad}
@@ -280,7 +289,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
               <div>
                 <div className="text-xs font-bold text-gray-900">Período reservado</div>
                 <p className="mt-0.5 text-[11px] text-gray-600">
-                  Las fechas son parte de la información comercial visible en el inventario.
+                  Las fechas se aplican únicamente a esta cara; las demás conservan su disponibilidad.
                 </p>
               </div>
 
@@ -311,7 +320,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
 
               {form.from && form.until && (
                 <div className="rounded-xl border border-amber-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-800">
-                  La Card mostrará:{' '}
+                  La ficha mostrará:{' '}
                   <strong>
                     Reservado desde {displayDate(form.from)} a {displayDate(form.until)}
                   </strong>

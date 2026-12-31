@@ -79,7 +79,7 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label={triggerLabel}
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-transparent p-2 text-gray-500 transition-colors hover:border-gray-200 hover:bg-gray-50 hover:text-gray-950 focus:outline-none focus:ring-2 focus:ring-gray-300 sm:min-h-[34px] sm:min-w-[34px] sm:p-1.5"
+        className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-transparent p-2 text-content-muted transition-colors hover:border-border-muted hover:bg-surface-subtle hover:text-primary focus:outline-none focus:ring-2 focus:ring-brand-interaction sm:min-h-9 sm:min-w-9 sm:p-1.5"
       >
         <MoreHorizontal className="h-4 w-4" />
       </button>
@@ -88,23 +88,23 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({
         <div
           role="menu"
           aria-orientation="vertical"
-          className={`absolute z-40 w-48 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg shadow-gray-950/5 focus:outline-none animate-in fade-in zoom-in-95 duration-100 ${positionClasses}`}
+          className={`absolute z-40 w-48 overflow-hidden rounded-lg border border-border-muted bg-surface py-1 shadow-lg shadow-black/5 focus:outline-none animate-in fade-in zoom-in-95 duration-100 ${positionClasses}`}
         >
-          {items.map((item, index) => {
+          {items.map((item) => {
             const Icon = item.icon;
             const isDanger = item.variant === 'danger';
             const isWarning = item.variant === 'warning';
 
-            let itemColorClasses = 'text-gray-700 hover:bg-gray-50 hover:text-gray-950';
+            let itemColorClasses = 'text-content-brand-muted hover:bg-surface-subtle hover:text-primary';
             if (isDanger) {
-              itemColorClasses = 'text-red-600 hover:bg-red-50 hover:text-red-700';
+              itemColorClasses = 'text-content-brand-muted hover:bg-surface-subtle hover:text-primary';
             } else if (isWarning) {
-              itemColorClasses = 'text-amber-700 hover:bg-amber-50 hover:text-amber-800';
+              itemColorClasses = 'text-brand-amber-strong hover:bg-brand-amber-soft hover:text-brand-amber-strong';
             }
 
             return (
               <button
-                key={index}
+                key={item.label}
                 role="menuitem"
                 type="button"
                 disabled={item.disabled}

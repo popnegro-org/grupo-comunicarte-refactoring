@@ -9,9 +9,9 @@ export function Badge({ variant = 'default', className, ...props }: React.HTMLAt
       className={cn(
         'inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold leading-none',
         {
-          default: 'border-gray-200 bg-gray-50 text-gray-700',
-          success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-          warning: 'border-amber-200 bg-amber-50 text-amber-800',
+          default: 'border-border-muted bg-surface-subtle text-content-brand-muted',
+          success: 'border-brand-emerald-border bg-brand-emerald-soft text-brand-emerald-strong',
+          warning: 'border-brand-amber-border bg-brand-amber-soft text-brand-amber-strong',
           danger: 'border-red-200 bg-red-50 text-red-700',
           info: 'border-gray-200 bg-white text-gray-700',
         }[variant],

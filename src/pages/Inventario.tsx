@@ -1,16 +1,27 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import InventoryMap from '../components/map/InventoryMap';
+import { useState, useEffect, useCallback, useMemo, useLayoutEffect, useRef, lazy, Suspense } from 'react';
 import { useInventory } from '../hooks/useInventory';
-import { Plaza, TipoSoporte, Disponibilidad, InventoryItem } from '../types';
+import { Plaza, Disponibilidad, InventoryItem } from '../types';
 import { ViewMode } from '../components/inventory/ViewModeToggle';
-import { InventoryToolbar } from '../components/inventory/InventoryToolbar';
+import { InventoryToolbar, type InventoryTypeFilter } from '../components/inventory/InventoryToolbar';
+import { toInventoryPresentationItem } from '../lib/inventoryPresentationAdapter';
 import { SupportCardGrid } from '../components/inventory/SupportCardGrid';
-import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { useSelection } from '../context/SelectionContext';
 import { Button } from '../components/ui/Button';
+import { useSearchParams, useLocation } from 'react-router-dom';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 
 type DisponibilidadFilter = Disponibilidad | 'todos';
+
+const InventoryMap = lazy(() => import('../components/map/InventoryMap'));
+
+function InventoryLoadingSkeleton() {
+  return <div className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-hidden bg-gray-50 p-4 sm:grid-cols-2 lg:p-6 xl:grid-cols-3" aria-label="Cargando inventario">
+    {Array.from({ length: 6 }, (_, index) => <div key={index} className="animate-pulse overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div className="aspect-[4/3] bg-gray-200" />
+      <div className="space-y-3 p-4"><div className="h-4 w-2/3 rounded bg-gray-200" /><div className="h-3 w-1/2 rounded bg-gray-200" /><div className="h-10 rounded-lg bg-gray-200" /></div>
+    </div>)}
+  </div>;
+}
 
 function distanceKm(from: [number, number], item: InventoryItem) {
   const lat = 'lat' in item ? item.lat : item.waypoints[0]?.lat;
@@ -26,21 +37,49 @@ function distanceKm(from: [number, number], item: InventoryItem) {
 
 export default function Inventario() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const pendingToolbarFocusRef = useRef<HTMLElement | null>(null);
+  const previousSearchRef = useRef(location.search);
+
+  useLayoutEffect(() => {
+    if (previousSearchRef.current === location.search) return;
+    previousSearchRef.current = location.search;
+    const focusTarget = pendingToolbarFocusRef.current;
+    pendingToolbarFocusRef.current = null;
+    if (focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
+  }, [location.search]);
+
+  const preserveToolbarFocus = <T,>(setter: (value: T) => void) => (value: T) => {
+    const activeElement = document.activeElement;
+    if (activeElement instanceof HTMLElement && activeElement.closest('[data-inventory-toolbar]')) {
+      pendingToolbarFocusRef.current = activeElement;
+    }
+    setter(value);
+  };
   const { fixedLocations, mobileRoutes, loading, error, refetch } = useInventory();
   const plazaParam = searchParams.get('plaza') as Plaza | 'todos' | null;
-  const tipoParam = searchParams.get('tipo') as TipoSoporte | 'todos' | null;
+  const rawTipoParam = searchParams.get('tipo');
+  const tipoParam: InventoryTypeFilter | null = rawTipoParam === 'led'
+    ? 'pantallas_led'
+    : rawTipoParam === 'tradicional' || rawTipoParam === 'led_movil' || rawTipoParam === 'pantallas_led'
+      ? rawTipoParam
+      : null;
   const dispParam = searchParams.get('disponibilidad') as DisponibilidadFilter | null;
   const vistaParam = searchParams.get('vista') as ViewMode | null;
   const queryParam = searchParams.get('q') ?? '';
-  const [selectedPlaza, setSelectedPlaza] = useState<Plaza | 'todos'>(plazaParam || 'todos');
-  const [selectedTipo, setSelectedTipo] = useState<TipoSoporte | 'todos'>(tipoParam || 'todos');
-  const [selectedDisponibilidad, setSelectedDisponibilidad] = useState<DisponibilidadFilter>(dispParam || 'todos');
-  const [viewMode, setViewMode] = useState<ViewMode>(vistaParam === 'catalogo' ? 'catalogo' : 'mapa');
   const selectedSoporteId = searchParams.get('soporte');
+  const [selectedPlaza, setSelectedPlaza] = useState<Plaza | 'todos'>(plazaParam || 'todos');
+  const [selectedTipo, setSelectedTipo] = useState<InventoryTypeFilter>(tipoParam || 'todos');
+  const [selectedDisponibilidad, setSelectedDisponibilidad] = useState<DisponibilidadFilter>(dispParam || 'todos');
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    if (vistaParam === 'catalogo') return 'catalogo';
+    if (vistaParam === 'mapa' || selectedSoporteId) return 'mapa';
+    return window.matchMedia('(max-width: 767px)').matches ? 'catalogo' : 'mapa';
+  });
   const [searchText, setSearchText] = useState(queryParam);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
-  const { selectedCount, showToast } = useSelection();
+  const { showToast } = useSelection();
 
   const handleResetFilters = useCallback(() => {
     setSelectedPlaza('todos');
@@ -70,7 +109,15 @@ export default function Inventario() {
     );
   }, [showToast]);
 
-  const handleViewModeChange = useCallback((mode: ViewMode) => setViewMode(mode), []);
+  const handleViewModeChange = useCallback((mode: ViewMode) => {
+    setViewMode(mode);
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current);
+      if (mode === 'mapa') params.delete('vista');
+      else params.set('vista', mode);
+      return params;
+    }, { replace: true });
+  }, [setSearchParams]);
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -79,9 +126,9 @@ export default function Inventario() {
     if (selectedDisponibilidad !== 'todos') params.set('disponibilidad', selectedDisponibilidad);
     if (searchText.trim()) params.set('q', searchText.trim());
     if (viewMode !== 'mapa') params.set('vista', viewMode);
-    if (selectedSoporteId && viewMode === 'mapa') params.set('soporte', selectedSoporteId);
+    if (selectedSoporteId && (viewMode === 'mapa' || vistaParam === 'mapa')) params.set('soporte', selectedSoporteId);
     setSearchParams(params, { replace: true });
-  }, [selectedPlaza, selectedTipo, selectedDisponibilidad, searchText, viewMode, selectedSoporteId, setSearchParams]);
+  }, [selectedPlaza, selectedTipo, selectedDisponibilidad, searchText, viewMode, selectedSoporteId, vistaParam, setSearchParams]);
 
   useEffect(() => {
     if (plazaParam && plazaParam !== selectedPlaza) setSelectedPlaza(plazaParam);
@@ -89,28 +136,36 @@ export default function Inventario() {
     if (dispParam && dispParam !== selectedDisponibilidad) setSelectedDisponibilidad(dispParam);
     if (vistaParam && (vistaParam === 'mapa' || vistaParam === 'catalogo') && vistaParam !== viewMode) setViewMode(vistaParam);
     if (queryParam !== searchText) setSearchText(queryParam);
+  // URL hydration runs only when navigation params change; including local state here can reapply stale params over a user's filter or view selection.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plazaParam, tipoParam, dispParam, vistaParam, queryParam]);
 
   const query = searchText.trim().toLowerCase();
   const matchesSearch = useCallback((item: InventoryItem) => {
     if (!query) return true;
-    const haystack = [item.name, item.canonical_id, item.tipo_soporte, item.ciudad, 'address' in item ? item.address : ''].join(' ').toLowerCase();
+    const haystack = [item.name, item.canonical_id, item.tipo_soporte, toInventoryPresentationItem(item).tipo, item.ciudad, 'address' in item ? item.address : ''].join(' ').toLowerCase();
     return haystack.includes(query);
   }, [query]);
+  const matchesTipo = useCallback((item: InventoryItem) => {
+    if (selectedTipo === 'todos') return true;
+    const canonicalType = toInventoryPresentationItem(item).tipo;
+    if (selectedTipo === 'pantallas_led') return canonicalType === 'Pantallas LED';
+    return item.tipo_soporte === selectedTipo;
+  }, [selectedTipo]);
   const matchesDisponibilidad = useCallback((item: InventoryItem) => {
     if (selectedDisponibilidad === 'todos') return true;
     return (item.disponibilidad ?? 'disponible') === selectedDisponibilidad;
   }, [selectedDisponibilidad]);
   const filteredLocations = useMemo(() => fixedLocations.filter((loc) => {
     const matchPlaza = selectedPlaza === 'todos' || loc.ciudad === selectedPlaza;
-    const matchTipo = selectedTipo === 'todos' || loc.tipo_soporte === selectedTipo;
+    const matchTipo = matchesTipo(loc);
     return matchPlaza && matchTipo && matchesDisponibilidad(loc) && matchesSearch(loc);
-  }), [fixedLocations, selectedPlaza, selectedTipo, matchesDisponibilidad, matchesSearch]);
+  }), [fixedLocations, selectedPlaza, matchesTipo, matchesDisponibilidad, matchesSearch]);
   const filteredRoutes = useMemo(() => mobileRoutes.filter((route) => {
     const matchPlaza = selectedPlaza === 'todos' || route.ciudad === selectedPlaza;
-    const matchTipo = selectedTipo === 'todos' || route.tipo_soporte === selectedTipo;
+    const matchTipo = matchesTipo(route);
     return matchPlaza && matchTipo && matchesDisponibilidad(route) && matchesSearch(route);
-  }), [mobileRoutes, selectedPlaza, selectedTipo, matchesDisponibilidad, matchesSearch]);
+  }), [mobileRoutes, selectedPlaza, matchesTipo, matchesDisponibilidad, matchesSearch]);
   const allFilteredItems = useMemo(() => {
     const items = [...filteredLocations, ...filteredRoutes];
     if (!userLocation) return items;
@@ -118,7 +173,7 @@ export default function Inventario() {
   }, [filteredLocations, filteredRoutes, userLocation]);
 
   if (loading) {
-    return <div className="flex h-[calc(100dvh-5rem)] items-center justify-center bg-gray-50" role="status" aria-live="polite"><div className="flex flex-col items-center gap-3 text-center"><Loader2 className="h-7 w-7 animate-spin text-gray-900" aria-hidden="true" /><p className="text-sm font-semibold text-gray-600">Cargando inventario comercial...</p></div></div>;
+    return <div className="flex h-[calc(100dvh-5rem)] flex-col bg-gray-50" role="status" aria-live="polite"><div className="h-[66px] animate-pulse border-b border-gray-200 bg-white" /><InventoryLoadingSkeleton /></div>;
   }
 
   if (error) {
@@ -126,44 +181,57 @@ export default function Inventario() {
   }
 
   return (
-    <div className="relative flex h-[calc(100dvh-5rem)] overflow-hidden">
-      <div className="relative z-10 flex h-full min-w-0 flex-grow flex-col">
+    <div className={`relative flex bg-surface-subtle ${viewMode === 'catalogo' ? 'min-h-[calc(100dvh-5rem)] overflow-visible' : 'h-[calc(100dvh-5rem)] min-h-[560px] overflow-hidden'}`}>
+      <div className={`relative z-10 flex min-w-0 flex-grow flex-col ${viewMode === 'mapa' ? 'h-full' : ''}`}>
+        <h1 className="sr-only">Inventario de soportes publicitarios</h1>
         <InventoryToolbar
           selectedPlaza={selectedPlaza}
-          setSelectedPlaza={setSelectedPlaza}
+          setSelectedPlaza={preserveToolbarFocus(setSelectedPlaza)}
           selectedTipo={selectedTipo}
-          setSelectedTipo={setSelectedTipo}
+          setSelectedTipo={preserveToolbarFocus(setSelectedTipo)}
           selectedDisponibilidad={selectedDisponibilidad}
-          setSelectedDisponibilidad={setSelectedDisponibilidad}
+          setSelectedDisponibilidad={preserveToolbarFocus(setSelectedDisponibilidad)}
           searchText={searchText}
-          setSearchText={setSearchText}
-          resultsCount={allFilteredItems.length}
-          selectedCount={selectedCount}
+          setSearchText={preserveToolbarFocus(setSearchText)}
           viewMode={viewMode}
-          onViewModeChange={handleViewModeChange}
+          onViewModeChange={preserveToolbarFocus(handleViewModeChange)}
           onNearMe={handleNearMe}
           locating={locating}
           nearMeActive={Boolean(userLocation)}
           onClearNearMe={() => setUserLocation(null)}
+          hasActiveFilters={selectedPlaza !== 'todos' || selectedTipo !== 'todos' || selectedDisponibilidad !== 'todos' || Boolean(searchText.trim())}
+          onClearFilters={() => {
+            const activeElement = document.activeElement;
+            if (activeElement instanceof HTMLElement && activeElement.closest('[data-inventory-toolbar]')) {
+              pendingToolbarFocusRef.current = activeElement;
+            }
+            handleResetFilters();
+          }}
+          resultCount={allFilteredItems.length}
         />
         <div className="relative min-h-0 flex-1">
           {allFilteredItems.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 bg-gray-50 px-4 text-center" role="status">
               <p className="text-base font-semibold text-gray-950">Sin resultados con estos filtros</p>
               <p className="max-w-sm text-sm text-gray-600">
-                Probá ampliar la búsqueda o limpiar plaza, tipo y disponibilidad para ver el inventario completo.
+                {selectedTipo === 'pantallas_led'
+                  ? 'No hay pantallas LED con los filtros actuales. Probá cambiar plaza o disponibilidad.'
+                  : 'Probá ampliar la búsqueda o limpiar plaza, tipo y disponibilidad para ver el inventario completo.'}
               </p>
               <Button onClick={handleResetFilters} className="mt-2 min-h-10 rounded-lg px-4">
                 Limpiar filtros
               </Button>
             </div>
           ) : viewMode === 'mapa' ? (
-            <InventoryMap locations={filteredLocations} routes={filteredRoutes} initialSelectedId={selectedSoporteId} selectedPlaza={selectedPlaza} onResetFilters={handleResetFilters} userLocation={userLocation} />
+            <Suspense fallback={<div className="flex h-full items-center justify-center bg-gray-50 text-sm font-medium text-gray-500" role="status" aria-live="polite">Cargando mapa...</div>}>
+              <InventoryMap locations={filteredLocations} routes={filteredRoutes} initialSelectedId={selectedSoporteId} selectedPlaza={selectedPlaza} onResetFilters={handleResetFilters} userLocation={userLocation} />
+            </Suspense>
           ) : (
             <SupportCardGrid items={allFilteredItems} onResetFilters={handleResetFilters} />
           )}
         </div>
       </div>
+
     </div>
   );
 }

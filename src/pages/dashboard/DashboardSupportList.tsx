@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, Copy, Eye, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { ActionMenuItem } from '../../components/dashboard/ui/ActionMenu';
@@ -8,6 +8,7 @@ import {
   type SupportListItem,
 } from '../../hooks/useSupportListFilters';
 import { SupportListView } from './SupportListView';
+import { archiveSupportIds } from '../../lib/supportArchive';
 
 type Support = SupportListItem;
 
@@ -16,20 +17,24 @@ export default function DashboardSupportList() {
   const [supports, setSupports] = useState<Support[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
+  const [loadError, setLoadError] = useState('');
 
   const filters = useSupportListFilters(supports);
 
   const [supportForReservation, setSupportForReservation] = useState<Support | null>(null);
   const [supportToArchive, setSupportToArchive] = useState<Support | null>(null);
   const [isArchiving, setIsArchiving] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkArchiveOpen, setBulkArchiveOpen] = useState(false);
 
-  const notify = (text: string) => {
+  const notify = useCallback((text: string) => {
     setMessage(text);
     window.setTimeout(() => setMessage(''), 3000);
-  };
+  }, []);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const res = await apiFetch('/api/admin/supports', {
         
@@ -40,16 +45,18 @@ export default function DashboardSupportList() {
         throw new Error(json.message || 'No se pudo cargar el inventario.');
       }
       setSupports(Array.isArray(json.data) ? json.data : []);
-    } catch (e) {
-      notify(e instanceof Error ? e.message : 'No se pudo cargar el inventario.');
+    } catch {
+      const errorMessage = 'No se pudo cargar o actualizar el inventario. Verificá la conexión e intentá nuevamente.';
+      setLoadError(errorMessage);
+      notify(errorMessage);
     } finally {
       setLoading(false);
     }
-  };
+  }, [notify]);
 
   useEffect(() => {
     load();
-  }, [navigate]);
+  }, [load]);
 
   const handleConfirmArchive = async () => {
     if (!supportToArchive) return;
@@ -72,6 +79,25 @@ export default function DashboardSupportList() {
     } finally {
       setIsArchiving(false);
     }
+  };
+
+  const handleBulkArchive = async () => {
+    const ids = [...selectedIds];
+    if (!ids.length) return;
+    setIsArchiving(true);
+    const { archivedIds, failedIds } = await archiveSupportIds(ids, (id) =>
+      apiFetch(`/api/admin/supports/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    );
+    const archivedCount = archivedIds.length;
+    setSelectedIds(new Set(failedIds));
+    setBulkArchiveOpen(false);
+    setIsArchiving(false);
+    notify(
+      failedIds.length
+        ? `${archivedCount} archivados; ${failedIds.length} no pudieron archivarse. Los fallidos siguen seleccionados para reintentar.`
+        : `${archivedCount} soportes archivados.`,
+    );
+    await load();
   };
 
   const duplicate = async (item: Support) => {
@@ -157,6 +183,7 @@ export default function DashboardSupportList() {
       supports={supports}
       visible={filters.visible}
       loading={loading}
+      loadError={loadError}
       message={message}
       query={filters.query}
       setQuery={filters.setQuery}
@@ -182,6 +209,11 @@ export default function DashboardSupportList() {
       setSupportToArchive={setSupportToArchive}
       isArchiving={isArchiving}
       handleConfirmArchive={handleConfirmArchive}
+      selectedIds={selectedIds}
+      setSelectedIds={setSelectedIds}
+      bulkArchiveOpen={bulkArchiveOpen}
+      setBulkArchiveOpen={setBulkArchiveOpen}
+      handleBulkArchive={handleBulkArchive}
     />
   );
 }

@@ -9,11 +9,11 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   size?: ButtonSize;
 }
 
-/** Dashboard button aligned with public primary (black) language. */
+/** Shared dashboard action button aligned with the brand system. */
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-gray-950 text-white hover:bg-gray-800 focus-visible:ring-black/20',
-  secondary: 'border border-gray-200 bg-white text-gray-900 hover:bg-gray-50 focus-visible:ring-black/20',
-  ghost: 'text-gray-700 hover:bg-gray-100 hover:text-gray-950 focus-visible:ring-black/20',
+  primary: 'bg-brand-emerald text-primary-foreground hover:bg-brand-emerald-hover focus-visible:ring-brand-interaction/30',
+  secondary: 'border border-border-muted bg-surface text-foreground hover:bg-surface-subtle focus-visible:ring-brand-interaction/30',
+  ghost: 'text-content-brand-muted hover:bg-surface-subtle hover:text-primary focus-visible:ring-brand-interaction/30',
   danger: 'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500/30',
 };
 

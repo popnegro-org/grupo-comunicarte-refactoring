@@ -18,6 +18,12 @@ export function apiUrl(path: string): string {
   return `${API_URL}${path}`;
 }
 
+export interface ApiResponse<T> {
+  status: 'success' | 'error';
+  data: T;
+  message?: string;
+}
+
 /**
  * Same-origin aware fetch for API routes.
  * Sends cookies (HttpOnly session) and optional Authorization bearer.
@@ -39,10 +45,6 @@ export async function apiFetch(
     path.startsWith('/api/admin') &&
     path !== '/api/admin/login'
   ) {
-    try {
-    } catch {
-      // ignore storage errors
-    }
     if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
       window.location.assign('/login');
     }

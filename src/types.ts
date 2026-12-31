@@ -17,6 +17,15 @@ export interface SupportPricing {
   price_public: boolean;
 }
 
+export interface SupportFaceAvailability {
+  face_key: string;
+  label: string;
+  side?: string | null;
+  availability: 'disponible' | 'reservado';
+  reserved_from?: string | null;
+  reserved_until?: string | null;
+}
+
 export interface SupportMediaItem {
   id: number;
   media_type: SupportMediaType;
@@ -67,6 +76,8 @@ export interface SupportRouteData {
 
 export interface LocationRecord {
   canonical_id: string;
+  tenant_id?: string | null;
+  tenant_ownership_evidence?: string | null;
   name: string;
   ciudad: Plaza;
   tipo_soporte: TipoSoporte;
@@ -86,11 +97,14 @@ export interface LocationRecord {
   isFeatured?: boolean;
   pricing?: SupportPricing | null;
   media?: SupportMediaItem[];
+  faces?: SupportFaceAvailability[];
   technical?: SupportTechnicalData | null;
 }
 
 export interface MobileRoute {
   canonical_id: string;
+  tenant_id?: string | null;
+  tenant_ownership_evidence?: string | null;
   name: string;
   ciudad: Plaza;
   tipo_soporte: TipoSoporte;
@@ -102,6 +116,7 @@ export interface MobileRoute {
   duration: string;
   waypoints: { name: string; lat: number | null; lng: number | null }[];
   routePath: [number, number][];
+  route?: SupportRouteData;
   imageUrls?: string[];
   disponibilidad?: Disponibilidad;
   availableFrom?: string;
@@ -110,6 +125,7 @@ export interface MobileRoute {
   isFeatured?: boolean;
   pricing?: SupportPricing | null;
   media?: SupportMediaItem[];
+  faces?: SupportFaceAvailability[];
   technical?: SupportTechnicalData | null;
 }
 

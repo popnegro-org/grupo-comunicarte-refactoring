@@ -1,0 +1,23 @@
+{
+  "mode": "approved-import",
+  "source": [
+    "docs/inventario/source/mendoza/led-panamericana-pueyrredon.pptx"
+  ],
+  "changes": [
+    {
+      "canonical_id": "mza-led-02",
+      "approved": true,
+      "approved_by": "human-gate",
+      "changes": {
+        "name": "Pantalla LED Panamericana y Pueyrredón",
+        "address": "Panamericana y Pueyrredón – Luján de Cuyo, Mendoza",
+        "description": "Pantalla LED sobre Ruta Panamericana y Pueyrredón, en una intersección estratégica de Luján de Cuyo y uno de los ingresos a Chacras de Coria.",
+        "technical": {
+          "measures": "8 x 4,5 m",
+          "turn_on_schedule": "07:00 a 00:30",
+          "minimum_daily_outings": 200
+        }
+      }
+    }
+  ]
+}

@@ -37,7 +37,7 @@ export function SelectionToast() {
                     toast.action?.onClick();
                     hideToast();
                   }}
-                  className="bg-white text-black hover:bg-gray-100 font-bold text-xs px-2.5 py-1 rounded-lg transition-transform active:scale-95 shadow-sm whitespace-nowrap"
+                  className="min-h-11 rounded-lg bg-white px-3 text-xs font-bold text-black shadow-sm transition-transform hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 active:scale-95 whitespace-nowrap"
                 >
                   {toast.action.label}
                 </button>
@@ -46,7 +46,7 @@ export function SelectionToast() {
               <button
                 type="button"
                 onClick={hideToast}
-                className="text-gray-400 hover:text-white p-1 rounded-lg transition-colors"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1 text-gray-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2"
                 aria-label="Cerrar notificación"
               >
                 <X className="w-3.5 h-3.5" />

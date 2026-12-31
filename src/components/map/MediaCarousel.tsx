@@ -92,6 +92,12 @@ export function MediaCarousel({ urls, altPrefix }: MediaCarouselProps) {
           role="button"
           tabIndex={0}
           aria-label="Ampliar imagen"
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              setIsLightboxOpen(true);
+            }
+          }}
         >
           {renderMedia(currentUrl, false)}
           
@@ -108,7 +114,7 @@ export function MediaCarousel({ urls, altPrefix }: MediaCarouselProps) {
         {/* Expand Button (Top Right) */}
         <button 
           onClick={(e) => { e.stopPropagation(); setIsLightboxOpen(true); }}
-          className="absolute top-2 right-2 p-2 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/75 z-10"
+          className="absolute top-2 right-2 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/50 text-white opacity-0 transition-opacity hover:bg-black/75 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 z-10"
           aria-label="Abrir vista ampliada"
         >
           <Maximize2 className="w-4 h-4" />
@@ -129,7 +135,7 @@ export function MediaCarousel({ urls, altPrefix }: MediaCarouselProps) {
             {/* Navigation Controls */}
             <button 
               onClick={handlePrev}
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 shadow-md text-gray-800 opacity-0 group-hover:opacity-100 transition-all hover:bg-white hover:scale-105 active:scale-95 z-10"
+              className="absolute left-2 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-800 opacity-0 shadow-md transition-all hover:scale-105 hover:bg-white group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 active:scale-95 z-10"
               aria-label="Vista anterior"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -137,7 +143,7 @@ export function MediaCarousel({ urls, altPrefix }: MediaCarouselProps) {
             
             <button 
               onClick={handleNext}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 shadow-md text-gray-800 opacity-0 group-hover:opacity-100 transition-all hover:bg-white hover:scale-105 active:scale-95 z-10"
+              className="absolute right-2 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-800 opacity-0 shadow-md transition-all hover:scale-105 hover:bg-white group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 active:scale-95 z-10"
               aria-label="Siguiente vista"
             >
               <ChevronRight className="w-5 h-5" />
@@ -174,7 +180,7 @@ export function MediaCarousel({ urls, altPrefix }: MediaCarouselProps) {
           {/* Close Button */}
           <button 
             onClick={closeLightbox}
-            className="absolute top-4 right-4 p-3 rounded-full bg-white/10 text-white hover:bg-white/25 transition-colors z-50"
+            className="absolute right-4 top-4 z-50 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2"
             aria-label="Cerrar vista ampliada"
           >
             <X className="w-6 h-6" />
@@ -200,7 +206,7 @@ export function MediaCarousel({ urls, altPrefix }: MediaCarouselProps) {
             <>
               <button 
                 onClick={(e) => { e.stopPropagation(); handlePrev(); }}
-                className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 p-3 md:p-4 rounded-full bg-white/10 text-white hover:bg-white/25 transition-colors z-50"
+                className="absolute left-4 top-1/2 z-50 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 md:left-8 md:p-4"
                 aria-label="Vista anterior"
               >
                 <ChevronLeft className="w-8 h-8" />
@@ -208,7 +214,7 @@ export function MediaCarousel({ urls, altPrefix }: MediaCarouselProps) {
               
               <button 
                 onClick={(e) => { e.stopPropagation(); handleNext(); }}
-                className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 p-3 md:p-4 rounded-full bg-white/10 text-white hover:bg-white/25 transition-colors z-50"
+                className="absolute right-4 top-1/2 z-50 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction focus-visible:ring-offset-2 md:right-8 md:p-4"
                 aria-label="Siguiente vista"
               >
                 <ChevronRight className="w-8 h-8" />
