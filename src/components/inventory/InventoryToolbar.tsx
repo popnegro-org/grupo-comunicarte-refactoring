@@ -149,7 +149,7 @@ export function InventoryToolbar({
       </select>
 
       </div>
-      <div className="relative md:hidden">
+      <div className="md:hidden">
         <button ref={mobileFiltersButtonRef} type="button" aria-expanded={mobileFiltersOpen} aria-controls="mobile-inventory-filters" onClick={() => setMobileFiltersOpen(value => !value)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-interaction">
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filtros
           {activeFilterCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] text-white">{activeFilterCount}</span>}
