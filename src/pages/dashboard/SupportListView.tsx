@@ -292,8 +292,25 @@ export function SupportListView(props: Props) {
                       <tr key={item.canonical_id} className="hover:bg-surface-hover">
                         <td className="px-3 py-2.5"><input type="checkbox" checked={selectedIds.has(item.canonical_id)} onChange={() => toggleSelected(item.canonical_id)} aria-label={`Seleccionar ${item.name}`} /></td>
                         <td className="px-3 py-2.5">
-                          <p className="font-bold text-primary truncate">{item.name}</p>
-                          <p className="text-[11px] text-gray-500 font-mono">{item.canonical_id}</p>
+                          <div className="flex min-w-0 items-center gap-3">
+                            {item.imageUrls?.[0] ? (
+                              <img
+                                src={item.imageUrls[0]}
+                                alt=""
+                                aria-hidden="true"
+                                loading="lazy"
+                                className="h-12 w-16 shrink-0 rounded-lg border border-border-muted bg-surface-muted object-cover"
+                              />
+                            ) : (
+                              <div aria-hidden="true" className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg border border-border-muted bg-surface-muted text-[10px] font-semibold text-content-subtle">
+                                Sin foto
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <p className="truncate font-bold text-primary">{item.name}</p>
+                              <p className="truncate text-[11px] font-mono text-gray-500">{item.canonical_id}</p>
+                            </div>
+                          </div>
                         </td>
                         <td className="px-3 py-2.5">
                           <p className="font-semibold text-gray-800 capitalize">{item.ciudad?.replace('-', ' ')}</p>
