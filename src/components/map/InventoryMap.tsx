@@ -47,10 +47,21 @@ function MapZoomControls() {
   return null;
 }
 
-function SelectedMapUpdater({ item }: { item: InventoryItem | null }) {
+function SelectedMapUpdater({ item, locations, routes }: { item: InventoryItem | null; locations: LocationRecord[]; routes: MobileRoute[] }) {
   const map = useMap();
   useEffect(() => {
-    if (!item) return;
+    if (!item) {
+      const frame = window.requestAnimationFrame(() => {
+        map.invalidateSize({ pan: false });
+        const bounds = L.latLngBounds([]);
+        locations.forEach(location => {
+          if (location.lat !== null && location.lng !== null) bounds.extend([location.lat, location.lng]);
+        });
+        routes.forEach(route => route.routePath?.forEach(point => bounds.extend(point as [number, number])));
+        if (bounds.isValid()) map.fitBounds(bounds, { padding: [50, 50], maxZoom: 14 });
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
     const waypoint = 'waypoints' in item ? item.waypoints.find(point => point.lat != null && point.lng != null) : undefined;
     const position: [number, number] | null = 'lat' in item && item.lat != null && 'lng' in item && item.lng != null
       ? [item.lat, item.lng]
@@ -186,7 +197,7 @@ export default function InventoryMap({ locations, routes, initialSelectedId, sel
           </LayerGroup>
         ))}
         <MapUpdater locations={locations} routes={routes} userLocation={userLocation} />
-        <SelectedMapUpdater item={selectedItem} />
+        <SelectedMapUpdater item={selectedItem} locations={locations} routes={routes} />
         <MapZoomControls />
       </MapContainer>
 
