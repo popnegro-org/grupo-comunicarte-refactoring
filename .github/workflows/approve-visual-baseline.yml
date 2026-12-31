@@ -127,11 +127,23 @@ jobs:
           done
 
           changed="$(git diff --cached --name-only | sort)"
+          printf 'Changed approved snapshots (%s of %s):\n' "$(printf '%s\n' "$changed" | sed '/^$/d' | wc -l)" "$expected"
           printf '%s\n' "$changed"
-          test "$(printf '%s\n' "$changed" | sed '/^$/d' | wc -l)" -eq "$expected"
-          for relative in "${paths[@]}"; do
-            printf '%s\n' "$changed" | grep -Fxq "tests/visual/__snapshots__/$relative"
-          done
+
+          # Every selected source file was verified and copied above. Git only
+          # stages files whose bytes differ, so unchanged approved snapshots
+          # must not make the scope validation fail.
+          while IFS= read -r staged; do
+            [ -z "$staged" ] && continue
+            allowed=false
+            for relative in "${paths[@]}"; do
+              if [ "$staged" = "tests/visual/__snapshots__/$relative" ]; then
+                allowed=true
+                break
+              fi
+            done
+            test "$allowed" = true
+          done <<< "$changed"
 
       - name: Commit and push the explicitly approved snapshots
         env:
@@ -139,5 +151,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git diff --cached --name-only)" ]; then
+            echo "All explicitly approved snapshots are already identical; no commit required."
+            exit 0
+          fi
           git commit -m "visual-baseline: approve $SNAPSHOT_SCOPE snapshots"
           git push origin HEAD:uxui-evolution-candidate
