@@ -99,8 +99,10 @@ jobs:
                 'chromium-mobile/inventory.spec.ts/inventory-catalog-mobile.png'
                 'chromium-desktop/inventory.spec.ts/inventory-card-selected.png'
                 'chromium-mobile/inventory.spec.ts/inventory-card-selected.png'
+                'chromium-desktop/inventory.spec.ts/inventory-map-responsive.png'
+                'chromium-mobile/inventory.spec.ts/inventory-map-responsive.png'
               )
-              expected=4
+              expected=6
               ;;
             coming-soon)
               paths=(
@@ -125,10 +127,10 @@ jobs:
           done
 
           changed="$(git diff --cached --name-only | sort)"
-          printf '%s\n' "$changed"
-          test "$(printf '%s\n' "$changed" | sed '/^$/d' | wc -l)" -eq "$expected"
+          printf '%s\\n' "$changed"
+          test "$(printf '%s\\n' "$changed" | sed '/^$/d' | wc -l)" -eq "$expected"
           for relative in "${paths[@]}"; do
-            printf '%s\n' "$changed" | grep -Fxq "tests/visual/__snapshots__/$relative"
+            printf '%s\\n' "$changed" | grep -Fxq "tests/visual/__snapshots__/$relative"
           done
 
       - name: Commit and push the explicitly approved snapshots
