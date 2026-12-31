@@ -10,8 +10,6 @@ on:
         options:
           - inventory
           - coming-soon
-  push:
-    branches: [uxui-evolution-candidate]
 
 permissions:
   contents: read
@@ -22,7 +20,7 @@ concurrency:
 
 jobs:
   render-approved-snapshots:
-    if: github.ref == 'refs/heads/uxui-evolution-candidate' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'visual-baseline: refresh '))
+    if: github.ref == 'refs/heads/uxui-evolution-candidate'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
@@ -71,7 +69,7 @@ jobs:
 
   commit-approved-snapshots:
     needs: render-approved-snapshots
-    if: github.ref == 'refs/heads/uxui-evolution-candidate' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'visual-baseline: refresh '))
+    if: github.ref == 'refs/heads/uxui-evolution-candidate'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -91,14 +89,9 @@ jobs:
       - name: Copy only the explicitly selected snapshot set
         shell: bash
         env:
-          SNAPSHOT_INPUT: ${{ inputs.snapshot_scope }}
-          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          SNAPSHOT_SCOPE: ${{ inputs.snapshot_scope }}
         run: |
           set -euo pipefail
-          SNAPSHOT_SCOPE="$SNAPSHOT_INPUT"
-          if [[ -z "$SNAPSHOT_SCOPE" && "$COMMIT_MESSAGE" == "visual-baseline: refresh "* ]]; then
-            SNAPSHOT_SCOPE="${COMMIT_MESSAGE#visual-baseline: refresh }"
-          fi
           case "$SNAPSHOT_SCOPE" in
             inventory)
               paths=(
@@ -140,17 +133,8 @@ jobs:
 
       - name: Commit and push the explicitly approved snapshots
         env:
-          SNAPSHOT_INPUT: ${{ inputs.snapshot_scope }}
-          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          SNAPSHOT_SCOPE: ${{ inputs.snapshot_scope }}
         run: |
-          SNAPSHOT_SCOPE="$SNAPSHOT_INPUT"
-          if [[ -z "$SNAPSHOT_SCOPE" && "$COMMIT_MESSAGE" == "visual-baseline: refresh "* ]]; then
-            SNAPSHOT_SCOPE="${COMMIT_MESSAGE#visual-baseline: refresh }"
-          fi
-          case "$SNAPSHOT_SCOPE" in
-            inventory|coming-soon) ;;
-            *) echo "Unsupported snapshot scope" >&2; exit 1 ;;
-          esac
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "visual-baseline: approve $SNAPSHOT_SCOPE snapshots"
