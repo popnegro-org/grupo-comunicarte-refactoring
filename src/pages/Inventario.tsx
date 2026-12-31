@@ -183,14 +183,6 @@ export default function Inventario() {
   return (
     <div className={`relative flex bg-surface-subtle ${viewMode === 'catalogo' ? 'min-h-[calc(100dvh-5rem)] overflow-visible' : 'h-[calc(100dvh-5rem)] min-h-[560px] overflow-hidden'}`}>
       <div className={`relative z-10 flex min-w-0 flex-grow flex-col ${viewMode === 'mapa' ? 'h-full' : ''}`}>
-        <header className="relative shrink-0 overflow-hidden bg-primary px-4 py-6 text-white sm:px-6 lg:px-8 lg:py-7">
-          <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border-[3rem] border-brand-green/80 opacity-80" aria-hidden="true" />
-          <div className="relative mx-auto w-full max-w-7xl">
-            <p className="mb-2 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-green"><span className="h-px w-8 bg-brand-green" aria-hidden="true" />Medios que conectan</p>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Inventario de soportes publicitarios</h1>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-white/75 sm:text-base">Explorá nuestro catálogo de soportes disponibles en todo el país.</p>
-          </div>
-        </header>
         <InventoryToolbar
           selectedPlaza={selectedPlaza}
           setSelectedPlaza={preserveToolbarFocus(setSelectedPlaza)}
