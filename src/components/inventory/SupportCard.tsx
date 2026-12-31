@@ -257,7 +257,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
         {titleBlock}
         <div className="mt-5"><FactStrip item={item} /></div>
           {!canSelect && <FaceAvailability item={item} />}
-          {canSelect && <FaceSelection item={item} onToggle={toggleFaceSelect} isSelected={isFaceSelected} onPreview={previewFace} />}
+          {canSelect && <FaceSelection item={item} slides={slides} onToggle={toggleFaceSelect} isSelected={isFaceSelected} onPreview={previewFace} />}
         {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
         <div className="mt-5 flex min-w-0 flex-wrap gap-2">
           {canSelect ? (
