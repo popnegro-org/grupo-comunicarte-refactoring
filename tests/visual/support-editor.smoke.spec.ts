@@ -79,9 +79,11 @@ test('support flow: create → edit → preview → list filter', async ({ page 
   await expect(page.locator('h1', { hasText: 'Soporte Smoke 4x4' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Revisión de publicación' })).toBeVisible();
 
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/dashboard/soportes');
   await expect(page.getByRole('heading', { name: 'Gestión de Soportes' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Buscar soportes' }).fill('Smoke');
+  await expect(page.locator('article img[src="https://example.com/support.jpg"]')).toBeVisible();
 
   if ((page.viewportSize()?.width || 0) < 768) {
     await expect(page.locator('article').getByText('Soporte Smoke 4x4')).toBeVisible();

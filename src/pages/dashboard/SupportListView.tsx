@@ -386,9 +386,24 @@ export function SupportListView(props: Props) {
               return (
                 <article key={item.canonical_id} className="rounded-xl border border-border-muted bg-white p-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-bold text-primary truncate">{item.name}</p>
-                      <p className="text-[11px] text-gray-500 font-mono">{item.canonical_id}</p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      {item.imageUrls?.[0] ? (
+                        <img
+                          src={item.imageUrls[0]}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          className="h-12 w-16 shrink-0 rounded-lg border border-border-muted bg-surface-muted object-cover"
+                        />
+                      ) : (
+                        <div aria-hidden="true" className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg border border-border-muted bg-surface-muted text-[10px] font-semibold text-content-subtle">
+                          Sin foto
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-primary">{item.name}</p>
+                        <p className="truncate text-[11px] font-mono text-gray-500">{item.canonical_id}</p>
+                      </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <label className="inline-flex min-h-10 items-center gap-1.5 text-[11px] font-semibold text-gray-700">
