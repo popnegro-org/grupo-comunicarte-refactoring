@@ -22,7 +22,7 @@ import { StatusBadge } from '../../components/dashboard/ui/StatusBadge';
 import { Input } from '../../components/ui/Input';
 import { apiFetch } from '../../lib/api';
 import { formatProposalDuration, isProposalDurationValid, normalizeProposalDuration, proposalDurationFromOption, proposalDurationOption, ProposalDurationUnit } from '../../lib/mediakitDuration';
-import { calculateCommercialSupportTotal, calculateSupportTotal, createCommercialPricingEntry, formatSupportCurrency, type CommercialPricingEntry } from '../../lib/supportPricing';
+import { calculateCommercialSupportTotal, calculateSupportTotal, createCommercialPricingEntry, formatSupportCurrency, isLedMobileSupport, type CommercialPricingEntry } from '../../lib/supportPricing';
 import {
   createMediaKitPdf,
   createMediaKitPpt,
@@ -64,9 +64,6 @@ type LeadRequest = {
 
 type SupportForKit = ExportSupport & { pricing?: Pricing | null };
 
-function isLedMobileSupport(support: Pick<SupportForKit, 'tipo_soporte' | 'name'>): boolean {
-  return /led.?m[oó]vil/i.test(`${support.tipo_soporte} ${support.name}`);
-}
 type RelatedMediaKit = {
   kitId: string;
   sourceRequestId?: string | null;

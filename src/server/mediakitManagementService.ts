@@ -4,7 +4,7 @@ import { resolveMediaKitTenantId } from './tenantAccess.ts';
 import { validateMediaKitSourceRequestItems } from './mediakitSourceRequest.ts';
 import { MediaKitDomainError } from './mediakitErrors.ts';
 import { isProposalDurationValid, toLegacyMediaKitState } from '../lib/mediakitDuration.ts';
-import { normalizeCommercialPricingBySupport } from '../lib/supportPricing.ts';
+import { isLedMobileSupport, normalizeCommercialPricingBySupport } from '../lib/supportPricing.ts';
 
 
 export type MediaKitStatus = 'draft' | 'ready' | 'sent' | 'archived';
@@ -220,7 +220,7 @@ export async function saveMediaKit(input: SaveMediaKitInput): Promise<MediaKitRe
 
     if (supportIds.length > 0) {
       const locked = await client.query(
-        `SELECT canonical_id, tenant_id, disponibilidad, active, ciudad, tipo_soporte
+        `SELECT canonical_id, tenant_id, disponibilidad, active, ciudad, tipo_soporte, name
            FROM supports
           WHERE canonical_id = ANY($1::text[])
           FOR UPDATE`,
@@ -234,7 +234,7 @@ export async function saveMediaKit(input: SaveMediaKitInput): Promise<MediaKitRe
       const unavailable = locked.rows.find((row) => row.active !== true || row.disponibilidad !== 'disponible');
       if (unavailable) throw new MediaKitDomainError(`El soporte '${unavailable.canonical_id}' dejó de estar disponible.`, 409);
       if (status === 'ready') {
-        const missingLedMode = locked.rows.find((row) => /led.?m[oó]vil/i.test(String(row.tipo_soporte || '')) && !commercialPricingBySupport[String(row.canonical_id)]?.ledMobileMode);
+        const missingLedMode = locked.rows.find((row) => isLedMobileSupport(row) && !commercialPricingBySupport[String(row.canonical_id)]?.ledMobileMode);
         if (missingLedMode) throw new MediaKitDomainError(`Seleccioná Uso compartido o Uso exclusivo para el soporte LED móvil '${missingLedMode.canonical_id}'.`, 409);
       }
       const lockedTenantIds = locked.rows.map((row) => String(row.tenant_id));

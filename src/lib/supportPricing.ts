@@ -8,6 +8,11 @@ export interface SupportPricingValues {
 
 export type LedMobileMode = 'shared' | 'exclusive';
 
+/** Keep LED-mobile detection identical in the builder, workflow and server validation. */
+export function isLedMobileSupport(support: { tipo_soporte?: unknown; name?: unknown }): boolean {
+  return /led.?m[oó]vil/i.test(`${String(support.tipo_soporte ?? '')} ${String(support.name ?? '')}`);
+}
+
 export interface CommercialPricingEntry {
   exhibitionAmount: string;
   installationAmount: string;

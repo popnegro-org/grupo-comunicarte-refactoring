@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DashboardShell } from '../../components/dashboard/DashboardShell';
 import { DashboardPage } from '../../components/dashboard/ui/DashboardPage';
 import { Input, Label } from '../../components/ui/Input';
-import { calculateCommercialSupportTotal, calculateSupportTotal, createCommercialPricingEntry, formatSupportCurrency, type CommercialPricingEntry } from '../../lib/supportPricing';
+import { calculateCommercialSupportTotal, calculateSupportTotal, createCommercialPricingEntry, formatSupportCurrency, isLedMobileSupport, type CommercialPricingEntry } from '../../lib/supportPricing';
 import type { ExportSupport } from '../../lib/adminMediaKitExport';
 import { apiFetch } from '../../lib/api';
 import { formatProposalDuration, isProposalDurationValid, normalizeProposalDuration, proposalDurationFromOption, proposalDurationOption, ProposalDurationUnit } from '../../lib/mediakitDuration';
@@ -15,9 +15,6 @@ type MediaKitStatus = 'draft' | 'ready' | 'sent' | 'archived';
 type ProposalCurrency = 'ARS' | 'USD' | 'Por definir';
 type ProposalPeriod = { fechaInicio: string; fechaFin: string; duracionValor: string; duracionUnidad: ProposalDurationUnit };
 
-function isLedMobileSupport(support: Pick<Support, 'tipo_soporte' | 'name'>): boolean {
-  return /led.?m[oó]vil/i.test(`${support.tipo_soporte} ${support.name}`);
-}
 type PersistedKit = {
   kitId: string;
   status: MediaKitStatus;

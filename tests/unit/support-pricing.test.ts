@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   calculateCommercialSupportTotal,
+  isLedMobileSupport,
   createCommercialPricingEntry,
   normalizeCommercialPricingBySupport,
 } from '../../src/lib/supportPricing.ts';
@@ -77,4 +78,11 @@ test('normalizes shared and exclusive LED mobile modes and rejects unknown modes
   assert.throws(() => normalizeCommercialPricingBySupport({
     'other': normalized['led-1'],
   }, ['led-1']), /no seleccionado/);
+});
+
+
+test('LED mobile detection uses either the support type or its display name', () => {
+  assert.equal(isLedMobileSupport({ tipo_soporte: 'LED móvil' }), true);
+  assert.equal(isLedMobileSupport({ name: 'Camión LED Móvil Mendoza' }), true);
+  assert.equal(isLedMobileSupport({ tipo_soporte: 'Tradicional', name: 'Top Site Panamericana' }), false);
 });
