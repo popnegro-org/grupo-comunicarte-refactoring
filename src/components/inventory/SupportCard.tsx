@@ -24,7 +24,7 @@ interface SupportCardProps {
 
 const cardBase = 'h-fit self-start overflow-visible rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md';
 
-function FaceSelection({ item, onToggle, isSelected, onPreview }: { item: InventoryItem; onToggle: (item: InventoryItem, faceKey: string) => void; isSelected: (supportId: string, faceKey: string) => boolean; onPreview: (faceKey: string) => void }) {
+function FaceSelection({ item, slides, onToggle, isSelected, onPreview }: { item: InventoryItem; slides: ReturnType<typeof mediaSlides>; onToggle: (item: InventoryItem, faceKey: string) => void; isSelected: (supportId: string, faceKey: string) => boolean; onPreview: (faceKey: string) => void }) {
   const faces = item.faces || [];
   if (faces.length < 2) return null;
   const availableCount = faces.filter(face => face.availability === 'disponible').length;
@@ -42,10 +42,11 @@ function FaceSelection({ item, onToggle, isSelected, onPreview }: { item: Invent
         {faces.map(face => {
           const checked = isSelected(item.canonical_id, face.face_key);
           const available = face.availability === 'disponible';
+          const faceMedia = slides.find((entry) => entry.faceKey === face.face_key && entry.kind === 'image');
           return (
             <label
               key={face.face_key}
-              className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-2 py-1.5 text-xs font-semibold leading-tight transition-colors focus-within:ring-2 focus-within:ring-[#009966] focus-within:ring-offset-1 ${!available ? 'border-amber-200 bg-amber-50 text-amber-900' : checked ? 'border-[#009966] bg-emerald-50 text-slate-900 ring-1 ring-[#009966]/20' : 'border-slate-200 bg-white text-slate-800'}`}
+              className={`flex min-h-14 min-w-0 items-center gap-2 rounded-xl border px-2 py-2 text-xs font-semibold leading-tight transition-colors focus-within:ring-2 focus-within:ring-[#009966] focus-within:ring-offset-1 ${!available ? 'border-amber-200 bg-amber-50 text-amber-900' : checked ? 'border-[#009966] bg-emerald-50 text-slate-900 ring-1 ring-[#009966]/20' : 'border-slate-200 bg-white text-slate-800'}`}
             >
               <input
                 type="checkbox"
@@ -55,6 +56,15 @@ function FaceSelection({ item, onToggle, isSelected, onPreview }: { item: Invent
                 className="h-4 w-4 shrink-0 accent-[#009966] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#009966] focus-visible:ring-offset-2"
               />
               <span className="min-w-0 flex-1 break-words">{face.label}</span>
+              {faceMedia && (
+                <img
+                  src={faceMedia.url}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  className="h-9 w-14 shrink-0 rounded-md border border-slate-200 object-cover"
+                />
+              )}
               {!available && <span className="shrink-0 text-[10px] font-semibold">Reservada</span>}
             </label>
           );
@@ -175,7 +185,7 @@ export function SupportCard({ item, variant = 'catalog', selectable = false, onR
           {titleBlock}
           <div className="mt-5"><FactStrip item={item} /></div>
           {!canSelectMap && <FaceAvailability item={item} />}
-          {canSelectMap && <FaceSelection item={item} onToggle={toggleFaceSelect} isSelected={isFaceSelected} onPreview={previewFace} />}
+          {canSelectMap && <FaceSelection item={item} slides={slides} onToggle={toggleFaceSelect} isSelected={isFaceSelected} onPreview={previewFace} />}
           {period && status === 'reservado' && <p className="mt-3 text-xs font-medium text-slate-800">{period}</p>}
           <div className="mt-5 flex min-w-0 flex-wrap gap-2">
             {canSelectMap ? (
